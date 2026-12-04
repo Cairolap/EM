@@ -3,7 +3,7 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 
 const accountId = '08d9a36e92b96a9896b48366ad05b79a';
-const scriptName = 'electrical-maintenance';
+const scriptName = 'em';
 
 async function main() {
   console.log('========================================================');
@@ -55,7 +55,7 @@ async function main() {
   console.log('\n📥 2. กำลังดึงหน้าเว็บจริง (Frontend Assets) จาก Cloudflare Workers...');
   const pages = ['machines', 'parts', 'bom', 'users'];
   for (const page of pages) {
-    const url = `https://electrical-maintenance.eercsc.workers.dev/${page}/`;
+    const url = `https://em.eercsc.workers.dev/${page}/`;
     try {
       const pageRes = await fetch(url);
       if (pageRes.ok) {

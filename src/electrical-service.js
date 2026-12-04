@@ -153,7 +153,7 @@ export async function getElectricalNode(env, id) {
   node.driveFileId = norm.driveFileId;
 
   const children = (await db.prepare(`
-    SELECT id, node_code as nodeCode, name, node_type as nodeType, current_rating as currentRating, location
+    SELECT id, node_code as nodeCode, name, node_type as nodeType, current_rating as currentRating, voltage, location, remark
     FROM electrical_nodes
     WHERE parent_id = ? AND is_active = 1
     ORDER BY sort_order ASC, node_code ASC

@@ -1559,6 +1559,13 @@ a.el-table-code-link:hover {
   font-family: var(--font-body);
   font-size: 13.5px;
 }
+@media (max-width: 640px) {
+  .el-search-box {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}
 
 .el-filter-pills {
   display: flex;
@@ -1594,7 +1601,9 @@ a.el-table-code-link:hover {
   background: var(--el-bg-surface);
   border: 1px solid var(--el-border);
   border-radius: 10px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
   box-shadow: var(--el-shadow-sm);
 }
 

@@ -6,7 +6,7 @@ import {Repository} from './repository.js';
 import {columns,machineFields,partFields} from './model.js';
 import {fail,conflict} from './errors.js';
 import {authorizeWrite,authorizeDelete} from './auth.js';
-import {readPicture,uploadPicture} from './drive.js';
+import {readPicture,uploadPicture,trashDriveFile,fileId} from './drive.js';
 
 const machineReads=new Set(['bootstrap','getMachines','getMachine','getMachinePhoto','getMachineTypes']);
 const partReads=new Set(['bootstrap','getParts','getAllParts','getBrands','getPicture','getPart','getPartMachines']);
@@ -66,7 +66,7 @@ export async function dispatch(env,actor,scope,method,args,key){
     if(method==='getPartMachines')return repo.partWhereUsed(String(args[0]));
    if(method==='getPicture'){const p=await repo.part(String(args[0]));if(!p)fail('NOT_FOUND','ไม่พบ Part นี้',404);const source=args[1]==='full'?p.picture:p.thumbnail||p.picture;return source?readPicture(env,scope,source):null;}
    const rows=await repo.catalog(scope);
-   if(method==='bootstrap')return {parts:rows.map(publicPart),brands:(await repo.brands()).filter(b=>b.active),webAppUrl:'/parts/',role:actor.role};
+   if(method==='bootstrap')return {parts:rows.map(publicPart),brands:(await repo.brands()).filter(b=>b.active),webAppUrl:'/parts/',role:actor.role,permissions:actor.permissions};
    if(method==='getAllParts')return rows.map(publicPart);
    return args[0]?.all?{all:true,allTotal:rows.length,total:rows.length,items:rows.map(publicPart)}:{...PartCore.query(rows,args[0]||{}),items:PartCore.query(rows,args[0]||{}).items.map(publicPart)};
   }
@@ -120,15 +120,18 @@ export async function dispatch(env,actor,scope,method,args,key){
  const payload=args.findLast(x=>x && typeof x==='object' && !Array.isArray(x));
  const req=await repo.request(actor,scope+':'+method,args,payload?.requestId||key);
  if(req.replay)return req.replay;
- if(['deleteMachine','deletePart'].includes(method))fail('REFERENCE_CHECK_REQUIRED','ยังไม่เปิดการลบถาวรระหว่างย้ายระบบ กรุณาซ่อนเครื่องจักรหรือคง Part ไว้เพื่อรักษาประวัติ BOM',409);
+ if(method==='deleteMachine')fail('REFERENCE_CHECK_REQUIRED','ยังไม่เปิดการลบถาวรระหว่างย้ายระบบ กรุณาซ่อนเครื่องจักรเพื่อรักษาประวัติ BOM',409);
  if(scope==='machines'){
   if(method==='reorderMachine')return repo.reorderMachine(req,String(args[0]),Number(args[1]?.position));
   if(['createMachineType','deleteMachineType'].includes(method))return saveMachineType(repo,actor,env,req,method,args);
   return saveMachine(env,repo,req,method,args);
  }
  if(['createBrand','deleteBrand'].includes(method))return saveBrand(repo,req,method,args);
- if(['createPart','updatePart','updatePartImage'].includes(method))return savePart(env,repo,req,method,args);
- if(method==='createPartsBatch')return savePartsBatch(env,repo,req,args[0]);
+ if(scope==='parts'){
+  if(method==='deletePart')return removePart(env,repo,actor,req,args);
+  if(['createPart','updatePart','updatePartImage'].includes(method))return savePart(env,repo,req,method,args);
+  if(method==='createPartsBatch')return savePartsBatch(env,repo,req,args[0]);
+ }
  fail('NOT_FOUND','ไม่พบคำสั่งนี้',404);
 }
 
@@ -201,6 +204,36 @@ async function savePart(env,repo,req,method,args){
  else if(imageOnly)fail('VALIDATION','กรุณาเลือกรูปภาพ');
  const p={...value,id,brand:brand?.name||'',picture,thumbnail,createdAt:before?.createdAt||req.now,updatedAt:req.now,version:before?before.version+1:1,requestId:req.key};
  return repo.commit(req,'parts',id,before,{...columns(partFields,p),price_minor:value.price===null?null:Math.round(value.price*100)},{id,version:p.version,picture,thumbnail});
+}
+
+async function removePart(env,repo,actor,req,args){
+ authorizeDelete(actor,env,'parts');
+ const id=String(args[0]||'').trim();
+ if(!id)fail('VALIDATION','ไม่พบรหัส Part ที่ต้องการลบ',422);
+ const before=await repo.part(id);
+ if(!before)fail('NOT_FOUND','ไม่พบ Part นี้',404);
+ if(args[1]!==undefined&&!Number.isNaN(Number(args[1]))&&before.version!==Number(args[1]))conflict();
+
+ const whereUsed=await repo.partWhereUsed(before.id);
+ const activeBomCount=await env.DB.prepare(
+  "SELECT count(*) as count FROM equipment_records WHERE (part_id=? OR part_id=?) AND record_status='ACTIVE'"
+ ).bind(before.id,before.partNumber).first();
+
+ if(whereUsed.totalMachines>0||Number(activeBomCount?.count)>0){
+  const machineNames=(whereUsed.machines||[]).map(m=>m.machineCode||m.machineName).filter(Boolean);
+  const machineInfo=machineNames.length
+   ? ` (${machineNames.slice(0,3).join(', ')}${machineNames.length>3?` และอีก ${machineNames.length-3} เครื่อง`:''})`
+   : '';
+  fail('BOM_LINKED',`ไม่สามารถลบ Part ได้เนื่องจากผูกอยู่ใน BOM${machineInfo} กรุณาลบออกจาก BOM ก่อน`,409);
+ }
+
+ const fileIds=new Set([fileId(before.picture),fileId(before.thumbnail)].filter(Boolean));
+ for(const fid of fileIds){
+  await trashDriveFile(env,fid);
+ }
+
+ const response={id:before.id,partNumber:before.partNumber,deleted:true,success:true};
+ return repo.delete(req,'parts',before.id,before,response);
 }
 
 async function savePartsBatch(env,repo,req,rawItems){

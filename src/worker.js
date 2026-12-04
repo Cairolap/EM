@@ -2,7 +2,7 @@ import {authenticate, authenticateUser, changePassword, createSession, destroySe
 import {dispatch} from './service.js';
 import {Repository} from './repository.js';
 import {listUsers, createUser, updateUser, resetPassword, deleteUser} from './user-service.js';
-import {listAnnouncements, createAnnouncement, deleteAnnouncement, updateAnnouncementSettings, getAnnouncementMedia, forceAnnouncementSlide, reportCurrentAnnouncement, getAnnouncementState} from './announcement-service.js';
+import {listAnnouncements, createAnnouncement, deleteAnnouncement, updateAnnouncementSettings, getAnnouncementMedia, forceAnnouncementSlide, reportCurrentAnnouncement, getAnnouncementState, reorderAnnouncements} from './announcement-service.js';
 import {getPMReferences, getPMCycleData, savePMCycleOrders, listPMOverview} from './pm-service.js';
 import {listExpenses, importExpenseRecords, deleteExpenseItem, clearAllExpenses, deleteExpensesByRange, saveExpenseItem, getDashboardData, saveLineBudgets} from './pm-expense-service.js';
 import {getPRReferences, listPRItems, getPRItem, savePRItem, bulkSavePRItems, archivePRItems, bulkUpdateArea, deletePRItems, pruneOldPRItems} from './pr-service.js';
@@ -12,31 +12,86 @@ import {listDepartmentPayPlan, saveDepartmentPayItem, moveDepartmentPayItem, del
 import {AppError,fail,json} from './errors.js';
 
 export default {
- async fetch(request,env){
+ async fetch(request,env,ctx){
   try{
    const url=new URL(request.url);
 
    // Public API for TV Display (No login required)
    if(url.pathname==='/api/v1/announcements/public'){
     if(request.method!=='GET')fail('METHOD','ใช้ GET สำหรับดึงข้อมูลประชาสัมพันธ์',405);
-    const data=await listAnnouncements(env);
+    const data=await listAnnouncements(env,'main');
     return json({ok:true,data});
    }
    if(url.pathname==='/api/v1/announcements/state'){
     if(request.method!=='GET')fail('METHOD','ใช้ GET สำหรับตรวจสอบสถานะประชาสัมพันธ์',405);
-    const data=await getAnnouncementState(env);
+    const data=await getAnnouncementState(env,'main');
     return json({ok:true,data});
    }
    if(url.pathname==='/api/v1/announcements/current'){
     if(request.method!=='POST')fail('METHOD','ใช้ POST สำหรับรายงานสไลด์ปัจจุบัน',405);
     let body;
     try{ body=await request.json(); }catch{ fail('VALIDATION','รูปแบบข้อมูลไม่ถูกต้อง'); }
-    await reportCurrentAnnouncement(env, body);
+    await reportCurrentAnnouncement(env, body, 'main');
     return json({ok:true});
    }
    if(url.pathname.startsWith('/api/v1/announcements/media/')){
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const isRange = Boolean(request.headers.get('Range'));
+    const cacheKey = new Request(request.url, { method: 'GET' });
+    if(cache && request.method === 'GET' && !isRange){
+     const cached = await cache.match(cacheKey);
+     if(cached) return cached;
+    }
     const id=url.pathname.replace('/api/v1/announcements/media/','');
-    return await getAnnouncementMedia(env,id,request);
+    const response = await getAnnouncementMedia(env,id,request);
+    if(cache && response.ok && request.method === 'GET' && !isRange){
+     const responseToCache = response.clone();
+     if(ctx && typeof ctx.waitUntil === 'function'){
+      ctx.waitUntil(cache.put(cacheKey, responseToCache));
+     } else {
+      await cache.put(cacheKey, responseToCache);
+     }
+    }
+    return response;
+   }
+
+   // Public API for Energy PR TV Display (/en/tv - No login required)
+   if(url.pathname==='/api/v1/en/public'){
+    if(request.method!=='GET')fail('METHOD','ใช้ GET สำหรับดึงข้อมูลสื่อประชาสัมพันธ์พลังงาน',405);
+    const data=await listAnnouncements(env,'en');
+    return json({ok:true,data});
+   }
+   if(url.pathname==='/api/v1/en/state'){
+    if(request.method!=='GET')fail('METHOD','ใช้ GET สำหรับตรวจสอบสถานะสื่อประชาสัมพันธ์พลังงาน',405);
+    const data=await getAnnouncementState(env,'en');
+    return json({ok:true,data});
+   }
+   if(url.pathname==='/api/v1/en/current'){
+    if(request.method!=='POST')fail('METHOD','ใช้ POST สำหรับรายงานสไลด์พลังงานปัจจุบัน',405);
+    let body;
+    try{ body=await request.json(); }catch{ fail('VALIDATION','รูปแบบข้อมูลไม่ถูกต้อง'); }
+    await reportCurrentAnnouncement(env, body, 'en');
+    return json({ok:true});
+   }
+   if(url.pathname.startsWith('/api/v1/en/media/')){
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const isRange = Boolean(request.headers.get('Range'));
+    const cacheKey = new Request(request.url, { method: 'GET' });
+    if(cache && request.method === 'GET' && !isRange){
+     const cached = await cache.match(cacheKey);
+     if(cached) return cached;
+    }
+    const id=url.pathname.replace('/api/v1/en/media/','');
+    const response = await getAnnouncementMedia(env,id,request);
+    if(cache && response.ok && request.method === 'GET' && !isRange){
+     const responseToCache = response.clone();
+     if(ctx && typeof ctx.waitUntil === 'function'){
+      ctx.waitUntil(cache.put(cacheKey, responseToCache));
+     } else {
+      await cache.put(cacheKey, responseToCache);
+     }
+    }
+    return response;
    }
 
    // Public read API for Department Pay (No login required to view 12-month plan)
@@ -161,12 +216,33 @@ export default {
     const method = rawMethod.replace(/^announcements\./, '');
     const args = body?.args || [];
     let result;
-    if(method==='list') result=await listAnnouncements(env);
-    else if(method==='create') result=await createAnnouncement(env,actor,args[0],request.headers.get('Idempotency-Key')||crypto.randomUUID());
-    else if(method==='delete') result=await deleteAnnouncement(env,actor,args[0]);
-    else if(method==='updateSettings') result=await updateAnnouncementSettings(env,actor,args[0]);
-    else if(method==='forceSlide') result=await forceAnnouncementSlide(env,actor,args[0]);
+    if(method==='list') result=await listAnnouncements(env,'main');
+    else if(method==='create') result=await createAnnouncement(env,actor,args[0],request.headers.get('Idempotency-Key')||crypto.randomUUID(),'main');
+    else if(method==='delete') result=await deleteAnnouncement(env,actor,args[0],'main');
+    else if(method==='updateSettings') result=await updateAnnouncementSettings(env,actor,args[0],'main');
+    else if(method==='forceSlide') result=await forceAnnouncementSlide(env,actor,args[0],'main');
+    else if(method==='reorder') result=await reorderAnnouncements(env,actor,args[0],'main');
     else fail('NOT_FOUND','ไม่พบคำสั่งประชาสัมพันธ์นี้',404);
+    return json({ok:true,data:result});
+   }
+
+   // Energy PR Announcements Management RPC (/en)
+   if(url.pathname==='/api/v1/en/rpc'){
+    if(request.method!=='POST')fail('METHOD','ใช้ POST สำหรับคำสั่งสื่อประชาสัมพันธ์พลังงาน',405);
+    if(actor.permissions && actor.permissions.announcements==='none')fail('FORBIDDEN','ไม่มีสิทธิ์เข้าถึงโมดูลสื่อประชาสัมพันธ์พลังงาน',403);
+    let body;
+    try{ body=await request.json(); }catch{ fail('VALIDATION','รูปแบบคำขอไม่ถูกต้อง'); }
+    const rawMethod = body?.method || '';
+    const method = rawMethod.replace(/^(en|announcements)\./, '');
+    const args = body?.args || [];
+    let result;
+    if(method==='list') result=await listAnnouncements(env,'en');
+    else if(method==='create') result=await createAnnouncement(env,actor,args[0],request.headers.get('Idempotency-Key')||crypto.randomUUID(),'en');
+    else if(method==='delete') result=await deleteAnnouncement(env,actor,args[0],'en');
+    else if(method==='updateSettings') result=await updateAnnouncementSettings(env,actor,args[0],'en');
+    else if(method==='forceSlide') result=await forceAnnouncementSlide(env,actor,args[0],'en');
+    else if(method==='reorder') result=await reorderAnnouncements(env,actor,args[0],'en');
+    else fail('NOT_FOUND','ไม่พบคำสั่งสื่อประชาสัมพันธ์พลังงานนี้',404);
     return json({ok:true,data:result});
    }
 
@@ -306,7 +382,7 @@ export default {
     let body;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{fail('VALIDATION','รูปแบบคำขอไม่ถูกต้อง');}
 
     // Check deletion permission
-    const isDelete = ['deleteMachine','deleteBrand','remove','deleteMachineType'].includes(body.method);
+    const isDelete = ['deleteMachine','deleteBrand','remove','deleteMachineType','deletePart'].includes(body.method);
     if(isDelete && actor.permissions && !actor.permissions.can_delete){
       fail('FORBIDDEN','บัญชีนี้ไม่ได้รับสิทธิ์ในการลบข้อมูล',403);
     }

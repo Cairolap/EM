@@ -484,7 +484,7 @@ export async function bulkSavePRItems(env, actor, items = []) {
       : null;
     const poNo = String(item.poNo || '').trim();
     const deliveryDate = item.deliveryDate ? String(item.deliveryDate).slice(0, 10) : '';
-    const notes = String(item.notes || '').trim();
+    const notes = item.notes === undefined ? null : String(item.notes || '').trim();
 
     statements.push(
       env.DB.prepare(`
@@ -499,7 +499,7 @@ export async function bulkSavePRItems(env, actor, items = []) {
           price = ?,
           po_no = ?,
           delivery_date = ?,
-          notes = ?,
+          notes = COALESCE(?, notes),
           updated_at = ?,
           updated_by = ?
         WHERE id = ?

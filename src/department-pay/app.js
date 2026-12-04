@@ -110,7 +110,9 @@
     return await window.EM_RPC_SCOPE('department-pay', method, payload);
   }
 
+  let loadPlanSeq = 0;
   async function loadPlan() {
+    const reqSeq = ++loadPlanSeq;
     try {
       const qs = new URLSearchParams();
       if (state.startMonth) qs.set('startMonth', state.startMonth);
@@ -121,6 +123,7 @@
         credentials: 'same-origin'
       });
       const json = await res.json();
+      if (reqSeq !== loadPlanSeq) return;
       if (!json.ok) throw new Error(json.error?.message || 'โหลดข้อมูลไม่สำเร็จ');
 
       const data = json.data;
@@ -183,7 +186,7 @@
     } else if (state.filterMode === 'URGENT') {
       monthsToShow = monthsToShow.filter(m => m.items.some(i => i.isUrgent && filterItemMatchesSearch(i)));
     } else if (state.filterMode === 'OVER_BUDGET') {
-      monthsToShow = monthsToShow.filter(m => m.isOverBudget);
+      monthsToShow = monthsToShow.filter(m => m.isOverBudget && (!state.searchQuery || m.items.some(filterItemMatchesSearch)));
     } else if (state.searchQuery) {
       monthsToShow = monthsToShow.filter(m => m.items.some(filterItemMatchesSearch));
     }
@@ -436,9 +439,11 @@
     const tbody = $('dp-table-body');
     if (!tbody) return;
 
+    const overBudgetMonths = new Set(state.months.filter(m => m.isOverBudget).map(m => m.yearMonth));
     const filtered = state.items.filter(item => {
       if (!filterItemMatchesSearch(item)) return false;
       if (state.filterMode === 'URGENT' && !item.isUrgent) return false;
+      if (state.filterMode === 'OVER_BUDGET' && !overBudgetMonths.has(item.yearMonth)) return false;
       return true;
     });
 
@@ -598,7 +603,9 @@
     } else {
       $('modal-item-title').textContent = 'เพิ่มรายการค่าใช้จ่ายแผนก';
       $('item-id').value = '';
-      $('item-year-month').value = defaultMonth || state.currentMonth || state.startMonth;
+      const candidateYm = defaultMonth || state.currentMonth || state.startMonth;
+      const validYm = state.months.some(m => m.yearMonth === candidateYm) ? candidateYm : (state.months[0]?.yearMonth || candidateYm);
+      $('item-year-month').value = validYm;
       $('item-is-urgent').checked = false;
       $('item-description').value = '';
       $('item-brand').value = '';
@@ -681,6 +688,7 @@
 
       const isContinuous = $('item-continuous-add')?.checked && !id;
       if (isContinuous) {
+        if ($('item-year-month') && yearMonth) $('item-year-month').value = yearMonth;
         $('item-description').value = '';
         $('item-brand').value = '';
         $('item-price').value = '';
@@ -728,7 +736,8 @@
     populateMonthSelects();
     $('budget-default-input').value = state.defaultBudget;
 
-    const selectedYm = targetMonth || state.currentMonth || state.startMonth;
+    const candidateYm = targetMonth || state.currentMonth || state.startMonth;
+    const selectedYm = state.months.some(m => m.yearMonth === candidateYm) ? candidateYm : (state.months[0]?.yearMonth || candidateYm);
     if ($('budget-target-month')) $('budget-target-month').value = selectedYm;
     syncBudgetModalMonthFields(selectedYm);
 
@@ -738,7 +747,11 @@
 
   function syncBudgetModalMonthFields(ym) {
     const m = state.months.find(x => x.yearMonth === ym);
-    if (!m) return;
+    if (!m) {
+      $('budget-month-amount').value = '';
+      $('budget-month-note').value = '';
+      return;
+    }
     $('budget-month-amount').value = m.isCustomBudget ? m.budget : '';
     $('budget-month-note').value = m.budgetNote || '';
   }
@@ -781,6 +794,7 @@
     try {
       await rpcWrite('saveBudget', { yearMonth: ym, resetToDefault: true });
       await loadPlan();
+      if ($('budget-target-month')) $('budget-target-month').value = ym;
       syncBudgetModalMonthFields(ym);
     } catch (err) {
       alert(err.message || 'รีเซ็ตงบไม่สำเร็จ');
@@ -837,7 +851,8 @@
     ];
     XLSX.utils.book_append_sheet(wb, wsItems, 'รายการค่าใช้จ่ายแผนก');
 
-    const nowStr = new Date().toISOString().slice(0, 10);
+    const _d = new Date();
+    const nowStr = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
     XLSX.writeFile(wb, `Department_Pay_12Months_${nowStr}.xlsx`);
   }
 

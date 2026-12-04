@@ -100,7 +100,14 @@
     }
   };
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   async function rpcUsers(method, ...args) {
+    if (typeof window.EM_RPC_SCOPE === 'function') {
+      return await window.EM_RPC_SCOPE('users', method, ...args);
+    }
     const res = await fetch('/api/v1/users/rpc', {
       method: 'POST',
       credentials: 'same-origin',
@@ -112,13 +119,15 @@
     return result.data;
   }
 
+  let toastTimer = null;
   function showToast(msg, isError = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = msg;
     toast.style.background = isError ? '#dc2626' : '#0f172a';
     toast.style.display = 'flex';
-    setTimeout(() => { toast.style.display = 'none'; }, 3500);
+    toastTimer = setTimeout(() => { toast.style.display = 'none'; toastTimer = null; }, 3500);
   }
 
   async function loadUsers() {
@@ -129,7 +138,7 @@
     } catch (err) {
       showToast(err.message, true);
       const tbody = document.getElementById('user-table-body');
-      if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#dc2626;padding:32px;font-weight:600">${err.message}</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#dc2626;padding:32px;font-weight:600">${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
@@ -252,13 +261,13 @@
         <tr>
           <td>
             <div class="user-identity-cell">
-              <div class="user-avatar ${avatarClass}">${initialChar}</div>
+              <div class="user-avatar ${avatarClass}">${escapeHtml(initialChar)}</div>
               <div class="user-names">
                 <div class="user-username">
-                  ${u.username}
+                  ${escapeHtml(u.username)}
                   ${isAdmin ? '<span title="ผู้ดูแลระบบ" style="font-size:12px">👑</span>' : ''}
                 </div>
-                <div class="user-display-name" title="${u.displayName || '-'}">${u.displayName || '-'}</div>
+                <div class="user-display-name" title="${escapeHtml(u.displayName || '-')}">${escapeHtml(u.displayName || '-')}</div>
               </div>
             </div>
           </td>
@@ -434,8 +443,13 @@
 
   async function toggleUserStatus(id, currentlyActive) {
     const newActive = !currentlyActive;
+    const user = allUsers.find(u => u.id === id);
     try {
-      await rpcUsers('updateUser', id, { isActive: newActive });
+      await rpcUsers('updateUser', id, {
+        isActive: newActive,
+        userType: user?.userType || 'permanent',
+        expiresAt: user?.expiresAt || null
+      });
       showToast(`ปรับสถานะเป็น ${newActive ? 'เปิดใช้งาน' : 'ระงับการใช้งาน'} เรียบร้อย`);
       loadUsers();
     } catch (err) {

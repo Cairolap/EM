@@ -56,7 +56,7 @@ var BomService = (() => {
       const allRows=records.map(row=>({...row,part:parts.get(row.PartID)||null,age:C.age(row,parts.get(row.PartID),C.today(this.clock()))}));
       const rows=allRows.filter(r=>query.history||r.RecordStatus==='ACTIVE');
       const current=allRows.filter(r=>r.RecordStatus==='ACTIVE');
-      const totals={parts:new Set(current.map(r=>r.PartID)).size,labels:current.length,quantity:current.reduce((s,r)=>s+Number(r.Quantity),0),attention:current.filter(r=>['overdue','today','soon'].includes(r.age.status)).length};
+      const totals={parts:new Set(current.map(r=>r.PartID)).size,labels:current.length,quantity:current.reduce((s,r)=>s+Number(r.Quantity),0),attention:current.filter(r=>['overdue','today','soon'].includes(r.age.status)).length,unknown:current.filter(r=>r.age.status==='unknown').length,unspecified:current.filter(r=>{const inst=r.InstalledAt||r.installedAt;return !inst||!C.date(inst);}).length};
       const words=C.normalized(query.query).split(/\s+/).filter(Boolean);
       const filtered=rows.filter(r=>(!query.status||r.age.status===query.status)&&words.every(w=>C.normalized([r.Label,r.PartID,r.part&&r.part['Part number'],r.part&&r.part.Description,r.part&&r.part.Brand,r.Notes].join(' ')).includes(w)));
       const groups=new Map();
@@ -98,11 +98,11 @@ var BomService = (() => {
         return row;
       };
       if(kind==='add') {
-        if(!Array.isArray(payload.labels)||!payload.labels.length||payload.labels.length>50) C.fail('เพิ่มได้ครั้งละ 1–50 รายการ');
+        if(!Array.isArray(payload.labels)||!payload.labels.length||payload.labels.length>500) C.fail('เพิ่มได้ครั้งละ 1–500 รายการ');
         payload.labels.forEach(v=>additions.push(newRecord(validate(v))));
       } else if(kind==='edit') {
         const editItems = Array.isArray(payload.items) ? payload.items : [{recordId:payload.recordId, expectedVersion:payload.expectedVersion, values:payload.values}];
-        if(!editItems.length || editItems.length>50) C.fail('แก้ไขได้ครั้งละ 1–50 รายการ');
+        if(!editItems.length || editItems.length>500) C.fail('แก้ไขได้ครั้งละ 1–500 รายการ');
         if(new Set(editItems.map(t=>t.recordId)).size!==editItems.length) C.fail('รายการที่เลือกแก้ไขซ้ำ');
         editItems.forEach(item => {
           const row=target(item);
@@ -124,7 +124,7 @@ var BomService = (() => {
         changes.push({before:row,after:{...row,...first,Version:row.Version+1,UpdatedAt:now,OperationID:payload.operationId}});
         splitRows.forEach(value=>additions.push(newRecord(value)));
       } else if(kind==='replace') {
-        if(!Array.isArray(payload.targets)||!payload.targets.length||payload.targets.length>50) C.fail('เลือก 1–50 รายการต่อครั้ง');
+        if(!Array.isArray(payload.targets)||!payload.targets.length||payload.targets.length>500) C.fail('เลือก 1–500 รายการต่อครั้ง');
         if(new Set(payload.targets.map(t=>t.recordId)).size!==payload.targets.length) C.fail('รายการที่เลือกซ้ำ');
         if(!C.date(payload.installedAt)) C.fail('ระบุวันที่เปลี่ยนอุปกรณ์','VALIDATION',{InstalledAt:'ระบุวันที่เปลี่ยน'});
         payload.targets.forEach(t=> {
@@ -138,7 +138,7 @@ var BomService = (() => {
         if(!C.date(payload.endedAt)||payload.endedAt>on) C.fail('วันที่ถอดต้องอยู่ระหว่างวันติดตั้งและวันนี้','VALIDATION',{endedAt:'ตรวจวันที่ถอดอุปกรณ์'});
         if(!payload.isAdmin && !C.text(payload.reason).trim()) C.fail('กรอกเหตุผลการถอด','VALIDATION',{reason:'ระบุเหตุผลการถอด'});
         const targets = Array.isArray(payload.targets) ? payload.targets : [{recordId:payload.recordId, expectedVersion:payload.expectedVersion, quantity:payload.quantity}];
-        if(!targets.length || targets.length>50) C.fail('เลือก 1–50 รายการต่อครั้ง');
+        if(!targets.length || targets.length>500) C.fail('เลือก 1–500 รายการต่อครั้ง');
         if(new Set(targets.map(t=>t.recordId)).size!==targets.length) C.fail('รายการที่เลือกซ้ำ');
         targets.forEach(t => {
           const row=target(t);
@@ -157,7 +157,8 @@ var BomService = (() => {
       if(C.text(payload.reason).length>2000) C.fail('เหตุผลต้องไม่เกิน 2,000 ตัวอักษร');
       const result={operationId:payload.operationId,count:kind==='add'?additions.length:kind==='split'?1+additions.length:changes.length};
       const operation={OperationID:payload.operationId,Fingerprint:fingerprint,MachineID:payload.machineId,Status:'PREPARED',Plan:JSON.stringify({kind,changes,additions,reason:payload.reason||''}),Result:JSON.stringify(result),CreatedAt:now,SessionRef:sessionRef};
-      if(operation.Plan.length>45000||fingerprint.length>45000) C.fail('ข้อมูลชุดนี้ยาวเกินไป กรุณาแบ่งบันทึกเป็นชุดเล็กลง');
+      // D1/SQLite stores Plan & Fingerprint in TEXT columns (up to 1GB). Raised safety ceiling to 10MB.
+      if(operation.Plan.length>10000000||fingerprint.length>10000000) C.fail('ข้อมูลชุดนี้ยาวเกินขนาดที่ระบบรองรับ (เกิน 10MB)');
       const commitResult=this.repo.commit(ctx.location,operation);
       if(this.repo.clearLineStats){try{this.repo.clearLineStats(ctx.location);}catch(_){/* Cache invalidation is best-effort; committed data remains authoritative. */}}
       return commitResult;

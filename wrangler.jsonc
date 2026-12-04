@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "electrical-maintenance",
+  "name": "em",
   "main": "src/worker.js",
   "compatibility_date": "2026-09-20",
   "workers_dev": false,
@@ -49,7 +49,7 @@
       ]
     },
     "production": {
-      "name": "electrical-maintenance",
+      "name": "em",
       "workers_dev": true,
       "preview_urls": false,
       "vars": {

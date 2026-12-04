@@ -871,8 +871,18 @@ body {
   color: var(--danger);
 }
 
+.modal-card > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-body {
   padding: 20px 24px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
   display: flex;
@@ -1226,16 +1236,38 @@ body {
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  .em-main-nav,
+  .ac-app-container,
+  #modal-unit-form,
+  #modal-unit-detail,
+  #modal-report-issue,
+  #toast,
+  #modal-print-sticker .modal-header,
+  #modal-print-sticker .modal-footer {
+    display: none !important;
   }
-  #modal-print-sticker, #sticker-print-area, #sticker-print-area * {
-    visibility: visible;
+  #modal-print-sticker {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
+  #modal-print-sticker::backdrop,
+  dialog::backdrop {
+    display: none !important;
+  }
+  #modal-print-sticker .modal-card {
+    box-shadow: none;
+    border: none;
+    width: auto;
+    max-width: none;
+    max-height: none;
   }
   #sticker-print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
     padding: 0;
     background: none;
   }

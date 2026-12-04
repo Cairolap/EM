@@ -64,22 +64,32 @@
     return isoStr;
   };
 
+  function getLocalDateStr(d = new Date()) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
   // Two-year cutoff helper
   function getTwoYearCutoff() {
     const d = new Date();
     d.setFullYear(d.getFullYear() - 2);
-    return d.toISOString().slice(0, 10);
+    return getLocalDateStr(d);
   }
 
   // Toast Notification
+  let toastTimer = null;
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = message;
     toast.style.background = isError ? '#dc2626' : '#0f172a';
     toast.style.display = 'block';
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.style.display = 'none';
+      toastTimer = null;
     }, 3800);
   }
 
@@ -476,7 +486,9 @@
     });
   }
 
+  let tableLoadSeq = 0;
   async function refreshTable() {
+    const reqSeq = ++tableLoadSeq;
     const tbody = document.getElementById('expenses-tbody');
     const badgeTotalItems = document.getElementById('badge-total-items');
     const textTotalSum = document.getElementById('text-total-sum');
@@ -499,9 +511,17 @@
         limit: state.table.pageSize,
         offset: offset
       });
+      if (reqSeq !== tableLoadSeq) return;
 
-      state.table.items = res.items || [];
-      state.table.totalCount = res.totalCount || 0;
+      const items = res.items || [];
+      const totalCount = res.totalCount || 0;
+      if (items.length === 0 && totalCount > 0 && state.table.page > 1) {
+        state.table.page = Math.max(1, Math.ceil(totalCount / state.table.pageSize));
+        return refreshTable();
+      }
+
+      state.table.items = items;
+      state.table.totalCount = totalCount;
       state.table.totalAmount = res.totalAmount || 0;
 
       // Update counters
@@ -518,6 +538,7 @@
 
       renderTableRows();
     } catch (err) {
+      if (reqSeq !== tableLoadSeq) return;
       console.error('Error fetching expenses:', err);
       if (tbody) {
         tbody.innerHTML = `<tr><td colspan="12" class="text-center py-10 text-danger">เกิดข้อผิดพลาดในการโหลดข้อมูล: ${escapeHtml(err.message)}</td></tr>`;
@@ -840,8 +861,8 @@
     // SVG Bar Chart Dimensions
     const rowHeight = 44;
     const labelWidth = 140;
-    const paddingRight = 130;
-    const chartWidth = Math.max(680, container.clientWidth || 700);
+    const paddingRight = 200;
+    const chartWidth = Math.max(720, container.clientWidth || 740);
     const barAreaWidth = chartWidth - labelWidth - paddingRight;
     const chartHeight = sorted.length * rowHeight + 20;
 
@@ -1151,14 +1172,35 @@
       return;
     }
 
-    const lines = content.split(/\r?\n/).map(l => (l || '').trim()).filter(Boolean);
+    const lines = content.split(/\r?\n/).filter(l => l && l.trim().length > 0);
     if (!lines.length) {
       showToast('ไฟล์ว่างเปล่า ไม่มีข้อมูล', true);
       return;
     }
 
-    // Determine delimiter (tab or comma)
-    const delimiter = lines[0].includes('\t') ? '\t' : ',';
+    const splitCsvLine = (str, delim) => {
+      if (delim === '\t') return str.split('\t');
+      const cols = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let idx = 0; idx < str.length; idx++) {
+        const ch = str[idx];
+        if (ch === '"') {
+          if (inQuotes && str[idx + 1] === '"') { cur += '"'; idx++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === delim && !inQuotes) {
+          cols.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      cols.push(cur);
+      return cols;
+    };
+
+    // Determine delimiter by scanning first 10 lines for tab
+    const delimiter = lines.slice(0, 10).some(l => l.includes('\t')) ? '\t' : ',';
 
     // Find header row (usually contains Equipment or Order or Posting date)
     let headerIdx = -1;
@@ -1166,10 +1208,10 @@
 
     for (let i = 0; i < Math.min(10, lines.length); i++) {
       const lineStr = lines[i] || '';
-      const cols = lineStr.split(delimiter).map(c => (c || '').trim().toLowerCase());
+      const cols = splitCsvLine(lineStr, delimiter).map(c => (c || '').trim().toLowerCase());
       if (cols.some(c => c.includes('equipment') || c.includes('order') || c.includes('amount') || c.includes('doc'))) {
         headerIdx = i;
-        headers = lineStr.split(delimiter).map(c => (c || '').trim());
+        headers = splitCsvLine(lineStr, delimiter).map(c => (c || '').trim());
         break;
       }
     }
@@ -1219,7 +1261,7 @@
     for (let i = headerIdx + 1; i < lines.length; i++) {
       const lineStr = lines[i];
       if (!lineStr) continue;
-      const rawCols = lineStr.split(delimiter);
+      const rawCols = splitCsvLine(lineStr, delimiter);
       if (rawCols.length < 2) continue;
 
       const getCol = (idx, fallback = '') => {
@@ -1232,9 +1274,9 @@
       const rawEquip = getCol(colIndex.equipment);
       const rawOrder = getCol(colIndex.order);
       const rawDate = getCol(colIndex.date);
-      const rawAmount = getCol(colIndex.amount, '0');
+      const rawAmount = getCol(colIndex.amount, '');
       const rawDesc = getCol(colIndex.desc);
-      const rawQty = getCol(colIndex.qty, '1');
+      const rawQty = getCol(colIndex.qty, '');
       const rawDocNo = getCol(colIndex.docNo);
       const rawMat = getCol(colIndex.material);
       const rawFuncLoc = getCol(colIndex.funcLoc);
@@ -1242,12 +1284,15 @@
       // Skip non-data rows
       if (!rawEquip && !rawOrder && !rawAmount) continue;
 
-      // Normalize date (e.g. 20241012 or 2024-10-12)
+      // Normalize date (20241012, 2024-10-12, 12/10/2024, 12.10.2024)
       let docDate = '';
       if (/^\d{8}$/.test(rawDate)) {
         docDate = `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
       } else if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
         docDate = rawDate;
+      } else if (/^\d{1,2}[/.]\d{1,2}[/.]\d{4}$/.test(rawDate)) {
+        const [dd, mm, yyyy] = rawDate.split(/[/.]/);
+        docDate = `${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}`;
       } else if (rawDate) {
         docDate = rawDate;
       }
@@ -1256,7 +1301,7 @@
       const orderNo = rawOrder.replace(/^0+/, '') || rawOrder;
 
       const cleanAmount = parseSapNum(rawAmount);
-      const cleanQty = parseSapNum(rawQty) || 1;
+      const cleanQty = rawQty === '' ? 1 : parseSapNum(rawQty);
       const unitPrice = cleanQty !== 0 ? Math.abs(cleanAmount / cleanQty) : 0;
 
       // รายการ = Description (Material no. (ถ้ามี))
@@ -1393,7 +1438,7 @@
         const batch = validRecords.slice(i, i + batchSize);
         // Pass array directly as first argument to rpcExpenses
         const res = await rpcExpenses('importRecords', batch);
-        totalImported += res?.importedCount || batch.length;
+        totalImported += res?.importedCount ?? batch.length;
       }
 
       showToast(`นำเข้าสำเร็จ ${totalImported.toLocaleString()} รายการ (เชื่อมโยงเครื่องจักรอัตโนมัติ)`);
@@ -1437,10 +1482,14 @@
     btnSave?.addEventListener('click', saveBudgets);
   }
 
+  let budgetLoadSeq = 0;
   async function loadBudgetLines(year) {
+    const reqSeq = ++budgetLoadSeq;
     const tbody = document.getElementById('budget-lines-tbody');
+    const btnSave = document.getElementById('btn-save-budgets');
     if (!tbody) return;
 
+    if (btnSave) btnSave.disabled = true;
     tbody.innerHTML = `<tr><td colspan="3" class="text-center py-6 text-muted">กำลังโหลดข้อมูลงบประมาณ...</td></tr>`;
 
     try {
@@ -1449,6 +1498,7 @@
         startDate: `${year}-01-01`,
         endDate: `${year}-12-31`
       });
+      if (reqSeq !== budgetLoadSeq) return;
 
       const budgetMap = new Map();
       (dash.lineMetrics || []).forEach(m => {
@@ -1467,7 +1517,9 @@
           </tr>
         `;
       }).join('');
+      if (btnSave) btnSave.disabled = false;
     } catch (err) {
+      if (reqSeq !== budgetLoadSeq) return;
       console.error('Error loading budget lines:', err);
       tbody.innerHTML = `<tr><td colspan="3" class="text-center py-6 text-danger">ไม่สามารถโหลดข้อมูลได้</td></tr>`;
     }
@@ -1579,14 +1631,14 @@
       if (deptInput) deptInput.value = item.department_id || item.departmentId || '';
       if (lineInput) lineInput.value = item.line_id || item.lineId || '';
       if (descInput) descInput.value = item.description || '';
-      if (qtyInput) qtyInput.value = item.quantity || 1;
+      if (qtyInput) qtyInput.value = item.quantity !== undefined && item.quantity !== null ? item.quantity : 1;
       if (priceInput) priceInput.value = item.unit_price !== undefined ? item.unit_price : (item.unitPrice !== undefined ? item.unitPrice : 0);
       if (amountInput) amountInput.value = item.amount || 0;
       if (notesInput) notesInput.value = item.notes || '';
     } else {
       if (title) title.textContent = 'เพิ่มรายการค่าใช้จ่าย PM';
       if (idInput) idInput.value = '';
-      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      if (dateInput) dateInput.value = getLocalDateStr();
       if (qtyInput) qtyInput.value = '1';
       if (priceInput) priceInput.value = '0';
       if (amountInput) amountInput.value = '0';
@@ -1595,7 +1647,9 @@
     modal.style.display = 'flex';
   }
 
+  let isSavingExpense = false;
   async function saveExpenseItem() {
+    if (isSavingExpense) return;
     const id = document.getElementById('form-exp-id')?.value;
     const docDate = document.getElementById('form-exp-date')?.value;
     const machineCode = document.getElementById('form-exp-machine')?.value?.trim();
@@ -1603,7 +1657,8 @@
     const departmentId = document.getElementById('form-exp-dept')?.value;
     const lineId = document.getElementById('form-exp-line')?.value;
     const description = document.getElementById('form-exp-desc')?.value?.trim();
-    const quantity = parseFloat(document.getElementById('form-exp-qty')?.value) || 1;
+    const rawQtyVal = document.getElementById('form-exp-qty')?.value;
+    const quantity = rawQtyVal !== '' && rawQtyVal !== undefined ? (parseFloat(rawQtyVal) || 0) : 1;
     const unitPrice = parseFloat(document.getElementById('form-exp-price')?.value) || 0;
     const amount = parseFloat(document.getElementById('form-exp-amount')?.value) || 0;
     const notes = document.getElementById('form-exp-notes')?.value?.trim();
@@ -1635,6 +1690,9 @@
       notes
     };
 
+    const submitBtn = document.querySelector('#form-single-expense button[type="submit"]');
+    isSavingExpense = true;
+    if (submitBtn) submitBtn.disabled = true;
     try {
       await rpcExpenses('saveExpense', payload);
       showToast(id ? 'บันทึกการแก้ไขเรียบร้อย' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อย');
@@ -1642,6 +1700,9 @@
       await refreshCurrentView();
     } catch (err) {
       showToast('ไม่สามารถบันทึกได้: ' + err.message, true);
+    } finally {
+      isSavingExpense = false;
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
 
@@ -1692,28 +1753,28 @@
     btnClose?.addEventListener('click', closeModal);
     btnCancel?.addEventListener('click', closeModal);
 
+    let previewSeq = 0;
     async function checkPreview() {
+      const reqSeq = ++previewSeq;
       const start = inputStart?.value?.trim();
       const end = inputEnd?.value?.trim();
       const dept = selectDept?.value?.trim();
 
+      previewCount = 0;
+      previewAmount = 0;
+      if (btnConfirm) {
+        btnConfirm.disabled = true;
+        btnConfirm.style.cursor = 'not-allowed';
+        btnConfirm.style.opacity = '0.6';
+      }
+
       if (!start || !end) {
         if (previewText) previewText.textContent = 'กรุณาระบุทั้งตั้งแต่วันที่และถึงวันที่';
-        if (btnConfirm) {
-          btnConfirm.disabled = true;
-          btnConfirm.style.cursor = 'not-allowed';
-          btnConfirm.style.opacity = '0.6';
-        }
         return;
       }
 
       if (start > end) {
         if (previewText) previewText.textContent = 'วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด';
-        if (btnConfirm) {
-          btnConfirm.disabled = true;
-          btnConfirm.style.cursor = 'not-allowed';
-          btnConfirm.style.opacity = '0.6';
-        }
         return;
       }
 
@@ -1726,17 +1787,13 @@
           deptId: dept || undefined,
           limit: 1
         });
+        if (reqSeq !== previewSeq) return;
 
         previewCount = res?.totalCount || 0;
         previewAmount = res?.totalAmount || 0;
 
         if (previewCount === 0) {
           if (previewText) previewText.textContent = 'ไม่พบรายการข้อมูลในช่วงวันที่และเงื่อนไขที่ระบุ';
-          if (btnConfirm) {
-            btnConfirm.disabled = true;
-            btnConfirm.style.cursor = 'not-allowed';
-            btnConfirm.style.opacity = '0.6';
-          }
         } else {
           if (previewText) {
             const deptLabel = dept ? ` (แผนก ${escapeHtml(dept)})` : ' (ทุกแผนก)';
@@ -1749,12 +1806,8 @@
           }
         }
       } catch (err) {
+        if (reqSeq !== previewSeq) return;
         if (previewText) previewText.textContent = 'เกิดข้อผิดพลาดในการตรวจสอบข้อมูล: ' + err.message;
-        if (btnConfirm) {
-          btnConfirm.disabled = true;
-          btnConfirm.style.cursor = 'not-allowed';
-          btnConfirm.style.opacity = '0.6';
-        }
       }
     }
 

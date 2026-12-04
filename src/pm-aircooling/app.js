@@ -16,15 +16,22 @@
     qrInstanceSticker: null
   };
 
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   // Toast Notification Helper
+  let toastTimer = null;
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = message;
     toast.style.background = isError ? '#b3261e' : '#176487';
     toast.style.display = 'block';
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.style.display = 'none';
+      toastTimer = null;
     }, 3500);
   }
 
@@ -178,11 +185,7 @@
     }
 
     try {
-      const result = await rpcAirCooling('listUnits', {
-        dept: state.currentDept,
-        status: state.currentStatus,
-        search: state.searchQuery
-      });
+      const result = await rpcAirCooling('listUnits', {});
 
       state.units = result.units || [];
       state.stats = result.stats || { total: 0, normal: 0, dueSoon: 0, overdue: 0, reported: 0 };
@@ -264,24 +267,25 @@
       if (unit.cleanStatus === 'reported') tr.classList.add('row-reported');
 
       const st = STATUS_MAP[unit.cleanStatus] || STATUS_MAP.normal;
-      const deptClass = `badge-${unit.dept ? unit.dept.toLowerCase() : 'ot'}`;
+      const safeDept = (unit.dept || 'ot').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const deptClass = `badge-${safeDept || 'ot'}`;
 
       // Photo
       const photoHtml = unit.imageUrl 
-        ? `<div class="unit-thumb-cell"><img src="${unit.imageUrl}" class="unit-thumb-img" alt="${unit.idTag}" loading="lazy"></div>`
+        ? `<div class="unit-thumb-cell"><img src="${escapeHtml(unit.imageUrl)}" class="unit-thumb-img" alt="${escapeHtml(unit.idTag)}" loading="lazy"></div>`
         : `<div class="unit-thumb-cell" style="color:var(--ink-muted);font-size:1.1rem;">❄️</div>`;
 
       tr.innerHTML = `
         <td>${photoHtml}</td>
-        <td><span class="unit-tag-pill">${unit.idTag || '-'}</span></td>
-        <td><span class="badge ${deptClass}">${unit.dept || '-'}</span></td>
-        <td>${unit.line || '-'}</td>
-        <td class="font-bold">${unit.location || '-'}</td>
-        <td>${unit.brand || '-'}${unit.power ? ` (${unit.power}W)` : ''}</td>
-        <td class="text-right font-mono">${unit.power ? unit.power + ' W' : '-'}</td>
-        <td class="font-mono" style="font-size:0.76rem;">${unit.serial || '-'}</td>
-        <td class="font-mono">${formatDate(unit.lastCleanDate)}</td>
-        <td class="font-mono font-bold">${formatDate(unit.nextCleanDate)}</td>
+        <td><span class="unit-tag-pill">${escapeHtml(unit.idTag || '-')}</span></td>
+        <td><span class="badge ${deptClass}">${escapeHtml(unit.dept || '-')}</span></td>
+        <td>${escapeHtml(unit.line || '-')}</td>
+        <td class="font-bold">${escapeHtml(unit.location || '-')}</td>
+        <td>${escapeHtml(unit.brand || '-')}${unit.power ? ` (${escapeHtml(unit.power)}W)` : ''}</td>
+        <td class="text-right font-mono">${unit.power ? escapeHtml(unit.power) + ' W' : '-'}</td>
+        <td class="font-mono" style="font-size:0.76rem;">${escapeHtml(unit.serial || '-')}</td>
+        <td class="font-mono">${escapeHtml(formatDate(unit.lastCleanDate))}</td>
+        <td class="font-mono font-bold">${escapeHtml(formatDate(unit.nextCleanDate))}</td>
         <td>
           <span class="status-pill ${st.badgeClass}">
             <span>${st.icon}</span>
@@ -290,9 +294,9 @@
         </td>
         <td class="text-center">
           <div class="ac-action-group">
-            <button type="button" class="btn-icon" data-action="view" data-id="${unit.id}" title="ดูรายละเอียด / QR">🔍</button>
-            <button type="button" class="btn-icon" data-action="edit" data-id="${unit.id}" title="แก้ไขข้อมูล">✏️</button>
-            <button type="button" class="btn-icon delete" data-action="delete" data-id="${unit.id}" title="ลบรายการ">🗑️</button>
+            <button type="button" class="btn-icon" data-action="view" data-id="${escapeHtml(unit.id)}" title="ดูรายละเอียด / QR">🔍</button>
+            <button type="button" class="btn-icon" data-action="edit" data-id="${escapeHtml(unit.id)}" title="แก้ไขข้อมูล">✏️</button>
+            <button type="button" class="btn-icon delete" data-action="delete" data-id="${escapeHtml(unit.id)}" title="ลบรายการ">🗑️</button>
           </div>
         </td>
       `;
@@ -321,17 +325,18 @@
       if (unit.cleanStatus === 'reported') card.style.borderColor = 'var(--purple)';
 
       const st = STATUS_MAP[unit.cleanStatus] || STATUS_MAP.normal;
-      const deptClass = `badge-${unit.dept ? unit.dept.toLowerCase() : 'ot'}`;
+      const safeDept = (unit.dept || 'ot').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const deptClass = `badge-${safeDept || 'ot'}`;
 
       const photoHtml = unit.imageUrl 
-        ? `<div class="card-image-box"><img src="${unit.imageUrl}" alt="${unit.idTag}" loading="lazy"></div>`
+        ? `<div class="card-image-box"><img src="${escapeHtml(unit.imageUrl)}" alt="${escapeHtml(unit.idTag)}" loading="lazy"></div>`
         : `<div class="card-image-box" style="color:var(--ink-muted);font-size:2rem;">❄️</div>`;
 
       card.innerHTML = `
         <div class="card-top-row">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="unit-tag-pill">${unit.idTag || '-'}</span>
-            <span class="badge ${deptClass}">${unit.dept || '-'}</span>
+            <span class="unit-tag-pill">${escapeHtml(unit.idTag || '-')}</span>
+            <span class="badge ${deptClass}">${escapeHtml(unit.dept || '-')}</span>
           </div>
           <span class="status-pill ${st.badgeClass}">
             <span>${st.icon}</span>
@@ -342,20 +347,20 @@
         <div class="card-details-list">
           <div class="card-details-row">
             <span class="label">ตำแหน่ง:</span>
-            <span class="val font-bold">${unit.location || '-'} (${unit.line || '-'})</span>
+            <span class="val font-bold">${escapeHtml(unit.location || '-')} (${escapeHtml(unit.line || '-')})</span>
           </div>
           <div class="card-details-row">
             <span class="label">ยี่ห้อ / ไฟ:</span>
-            <span class="val">${unit.brand || '-'} / ${unit.power ? unit.power + 'W' : '-'}</span>
+            <span class="val">${escapeHtml(unit.brand || '-')} / ${unit.power ? escapeHtml(unit.power) + 'W' : '-'}</span>
           </div>
           <div class="card-details-row">
             <span class="label">กำหนดล้าง:</span>
-            <span class="val font-mono font-bold">${formatDate(unit.nextCleanDate)}</span>
+            <span class="val font-mono font-bold">${escapeHtml(formatDate(unit.nextCleanDate))}</span>
           </div>
         </div>
         <div class="ac-action-group" style="justify-content:flex-end;margin-top:4px;">
-          <button type="button" class="btn btn-secondary btn-sm" data-action="view" data-id="${unit.id}">รายละเอียด</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${unit.id}">แก้ไข</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="view" data-id="${escapeHtml(unit.id)}">รายละเอียด</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(unit.id)}">แก้ไข</button>
         </div>
       `;
 
@@ -431,12 +436,13 @@
     }
 
     // Issues
-    if (unit.reportStatus && unit.reportStatus !== 'resolved' && unit.reportInfo) {
+    if (unit.reportStatus && unit.reportStatus !== 'resolved') {
+      const info = unit.reportInfo || {};
       el.detailIssueBox.style.display = 'block';
-      el.detailIssueTime.textContent = unit.reportInfo.reportedAt || '';
-      el.detailIssueTitle.textContent = unit.reportInfo.issue || 'แจ้งปัญหา';
-      el.detailIssueDesc.textContent = unit.reportInfo.details || '';
-      el.detailIssueReporter.textContent = `ผู้แจ้ง: ${unit.reportInfo.reporter || '-'} ${unit.reportInfo.phone ? `(${unit.reportInfo.phone})` : ''}`;
+      el.detailIssueTime.textContent = info.reportedAt || '';
+      el.detailIssueTitle.textContent = info.issue || 'แจ้งปัญหา';
+      el.detailIssueDesc.textContent = info.details || '';
+      el.detailIssueReporter.textContent = `ผู้แจ้ง: ${info.reporter || '-'} ${info.phone ? `(${info.phone})` : ''}`;
     } else {
       el.detailIssueBox.style.display = 'none';
     }
@@ -474,6 +480,7 @@
     el.formNextClean.value = unit.nextCleanDate ? unit.nextCleanDate.slice(0, 10) : '';
     el.formDetails.value = unit.details || '';
     el.formNote.value = unit.note || '';
+    el.formImageFile.value = '';
     el.formImageUrl.value = unit.imageUrl || '';
     el.formDriveFileId.value = unit.driveFileId || '';
     el.formImageUrlInput.value = unit.imageUrl || '';
@@ -698,7 +705,8 @@
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'AirCoolingData');
     
-    const nowStr = new Date().toISOString().slice(0, 10);
+    const _d = new Date();
+    const nowStr = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
     XLSX.writeFile(workbook, `Air_Cooling_PM_${nowStr}.xlsx`);
     showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว');
   }
@@ -729,6 +737,8 @@
         el.imgPreviewPlaceholder.style.display = 'none';
         el.btnClearImage.style.display = 'inline-flex';
         el.formImageUrl.value = base64;
+        el.formDriveFileId.value = '';
+        el.formImageUrlInput.value = '';
       };
       reader.readAsDataURL(file);
     };
@@ -752,6 +762,14 @@
         el.imgPreviewPlaceholder.style.display = 'none';
         el.btnClearImage.style.display = 'inline-flex';
         el.formImageUrl.value = url;
+        el.formDriveFileId.value = '';
+      } else {
+        el.formImageUrl.value = '';
+        el.formDriveFileId.value = '';
+        el.imgPreviewImg.src = '';
+        el.imgPreviewImg.style.display = 'none';
+        el.imgPreviewPlaceholder.style.display = 'flex';
+        el.btnClearImage.style.display = 'none';
       }
     };
   }
@@ -915,19 +933,17 @@
     el.formReport.addEventListener('submit', handleSaveReport);
 
     setupImageUpload();
-
-    // Deep link support via ?id=...
-    const urlParams = new URLSearchParams(window.location.search);
-    const deepId = urlParams.get('id');
-    if (deepId) {
-      setTimeout(() => openUnitDetail(deepId), 500);
-    }
   }
 
   // Initialization
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     initEventListeners();
-    loadData();
+    await loadData();
+    const urlParams = new URLSearchParams(window.location.search);
+    const deepId = urlParams.get('id');
+    if (deepId) {
+      openUnitDetail(deepId);
+    }
   });
 
 })();

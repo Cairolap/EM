@@ -589,42 +589,484 @@ dialog{border:1px solid var(--border);border-radius:var(--radius-panel);padding:
   #choose-view .section-heading{margin:2px 0 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-shrink:0;flex-wrap:wrap}
   /* Where-Used Trigger Button & Dialog in BOM */
 .choose-filter-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.where-used-search-trigger{min-height:34px;height:34px;padding:0 12px;font-size:.82rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s ease}
-.where-used-search-trigger:hover{border-color:var(--primary);background:var(--tint);color:var(--primary)}
-dialog.where-used-dialog{width:min(900px,94vw);max-height:88vh;border:1px solid var(--border);border-radius:12px;padding:0;box-shadow:0 20px 45px rgba(0,0,0,0.22);background:var(--surface);color:var(--ink);overflow:hidden}
-.wu-dialog-body{padding:16px 20px;display:flex;flex-direction:column;gap:12px;max-height:calc(88vh - 120px);overflow-y:auto}
-.wu-search-control{display:flex;align-items:center;position:relative;border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:0 12px;gap:8px;min-height:42px;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:border-color .15s ease,box-shadow .15s ease}
-.wu-search-control:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px rgba(30,73,118,.15)}
-.wu-search-control input{border:0;background:transparent;font-size:14px;color:var(--ink);width:100%;height:40px;outline:none;padding:0}
-.wu-search-icon{color:var(--muted);flex-shrink:0}
-.wu-stats-bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted);padding:2px 4px}
-.wu-results-container{display:flex;flex-direction:column;gap:12px;min-height:160px}
-.wu-initial-state,.wu-empty-state,.wu-loading-state{padding:36px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--background);border:1px dashed var(--border);border-radius:8px}
-.wu-init-icon{font-size:32px;line-height:1}
-.wu-init-title{font-size:15px;font-weight:700;color:var(--ink);margin:0}
-.wu-init-hint{font-size:12.5px;color:var(--muted);margin:0;max-width:480px;line-height:1.5}
-.wu-part-card{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;box-shadow:0 1px 4px rgba(20,34,51,0.05);transition:border-color .18s ease,box-shadow .18s ease}
-.wu-part-card:hover{border-color:var(--primary);box-shadow:0 6px 16px rgba(30,73,118,0.08)}
-.wu-part-header{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:linear-gradient(180deg,var(--tint) 0%,var(--surface) 100%);border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}
-.wu-part-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
-.wu-part-pn{font-family:var(--font-mono);font-size:13px;font-weight:800;background:#ffffff;color:var(--primary);border:1.5px solid var(--primary);padding:3px 9px;border-radius:6px;box-shadow:0 1px 2px rgba(30,73,118,0.08);letter-spacing:.02em}
-.wu-part-desc{font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.4}
-.wu-part-brand{font-size:11px;font-weight:700;background:var(--surface);color:var(--ink-secondary,#475569);border:1px solid var(--border);padding:2px 8px;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,0.02)}
-.wu-usage-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;padding:4px 11px;border-radius:14px;white-space:nowrap;box-shadow:0 1px 2px rgba(22,101,52,0.06)}
-.wu-machines-list{display:flex;flex-direction:column;gap:8px;padding:10px 14px;background:var(--surface)}
-.wu-machine-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:7px;background:var(--background);transition:all .18s cubic-bezier(0.16,1,0.3,1)}
-.wu-machine-item:hover{background:#ffffff;border-color:#94b8d7;border-left-color:var(--primaryStrong,#0f3d63);box-shadow:0 3px 10px rgba(30,73,118,0.08);transform:translateX(2px)}
-.wu-m-left{display:flex;flex-direction:column;gap:5px;min-width:0}
-.wu-m-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.wu-m-code{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:12px;font-weight:800;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;padding:2px 8px;border-radius:5px;letter-spacing:.03em;box-shadow:0 1px 2px rgba(3,105,161,0.06)}
-.wu-m-name{font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
-.wu-m-loc{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:1px 7px;border-radius:4px}
-.wu-m-details{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:2px}
-.wu-m-qty{font-size:11.5px;font-weight:700;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;padding:2px 8px;border-radius:4px}
-.wu-m-label{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:600;background:#ffffff;border:1px solid #cbd5e1;color:var(--ink);padding:2px 6px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,0.03);transition:border-color .15s ease}
-.wu-m-label:hover{border-color:var(--primary);color:var(--primary)}
-.wu-goto-btn{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:6px 14px;white-space:nowrap;border-radius:6px;cursor:pointer;transition:all .15s ease;box-shadow:0 1px 3px rgba(30,73,118,0.18)}
-.wu-goto-btn:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,73,118,0.25)}
+.where-used-search-trigger{min-height:36px;height:36px;padding:0 14px;font-size:.82rem;font-weight:600;display:inline-flex;align-items:center;gap:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .18s cubic-bezier(0.16,1,0.3,1);box-shadow:0 1px 2px rgba(15,23,42,0.04)}
+.where-used-search-trigger:hover{border-color:var(--primary);background:var(--tint);color:var(--primary);transform:translateY(-1px);box-shadow:0 3px 8px rgba(23,100,135,0.12)}
+
+dialog.where-used-dialog{
+  width:min(860px,calc(100vw - 32px));
+  max-height:86vh;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:0;
+  box-shadow:0 24px 64px rgba(15,23,42,0.28),0 4px 16px rgba(15,23,42,0.08);
+  background:#ffffff;
+  color:var(--ink);
+  overflow:hidden;
+}
+dialog.where-used-dialog::backdrop{
+  background:rgba(15,23,42,0.62) !important;
+  backdrop-filter:blur(8px) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+}
+
+.wu-dialog-header{
+  padding:16px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#ffffff;
+}
+.wu-header-text{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.wu-header-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  color:var(--primary);
+  text-transform:uppercase;
+}
+.wu-dialog-header h2{
+  font-size:1.15rem;
+  font-weight:700;
+  letter-spacing:-0.015em;
+  color:var(--ink);
+  margin:2px 0 0;
+}
+.modal-close-btn{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:1px solid var(--border);
+  background:var(--surfaceMuted,#f8fafc);
+  color:var(--ink-secondary,#64748b);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all .18s cubic-bezier(0.16,1,0.3,1);
+  padding:0;
+  flex-shrink:0;
+}
+.modal-close-btn:hover{
+  background:#e2e8f0;
+  color:var(--ink);
+  border-color:#cbd5e1;
+  transform:rotate(90deg);
+}
+
+.wu-dialog-body{
+  padding:18px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  max-height:calc(86vh - 130px);
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+}
+.wu-search-control{
+  display:flex !important;
+  align-items:center !important;
+  position:relative !important;
+  border:1.5px solid var(--border) !important;
+  border-radius:12px !important;
+  background:#f8fafc !important;
+  padding:0 14px !important;
+  gap:10px !important;
+  min-height:46px !important;
+  height:46px !important;
+  box-shadow:0 1px 3px rgba(15,23,42,0.04) !important;
+  transition:all 0.18s cubic-bezier(0.16,1,0.3,1) !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+.wu-search-control:focus-within{
+  background:#ffffff !important;
+  border-color:var(--primary) !important;
+  box-shadow:0 0 0 3.5px rgba(23,100,135,0.16) !important;
+}
+.wu-search-control .wu-search-icon{
+  color:var(--muted) !important;
+  width:18px !important;
+  height:18px !important;
+  min-width:18px !important;
+  flex-shrink:0 !important;
+  transition:color 0.15s ease !important;
+}
+.wu-search-control:focus-within .wu-search-icon{
+  color:var(--primary) !important;
+}
+.wu-search-control input#wu-search-input{
+  -webkit-appearance:none !important;
+  appearance:none !important;
+  border:none !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  background:transparent !important;
+  font-size:15px !important;
+  color:var(--ink) !important;
+  width:100% !important;
+  height:42px !important;
+  min-height:42px !important;
+  outline:none !important;
+  padding:0 4px !important;
+  margin:0 !important;
+}
+.wu-search-control input#wu-search-input::placeholder{
+  color:#94a3b8;
+  font-size:14px;
+}
+.wu-search-control .clear-button{
+  position:static !important;
+  width:24px !important;
+  height:24px !important;
+  min-height:24px !important;
+  border-radius:50% !important;
+  background:#e2e8f0 !important;
+  color:#64748b !important;
+  border:none !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:16px !important;
+  line-height:1 !important;
+  cursor:pointer !important;
+  padding:0 !important;
+  flex-shrink:0 !important;
+  transition:all 0.15s ease !important;
+}
+.wu-search-control .clear-button:hover{
+  background:#cbd5e1 !important;
+  color:#0f172a !important;
+}
+
+.wu-stats-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-secondary,#64748b);
+  padding:2px 6px;
+}
+.wu-stats-bar strong{
+  color:var(--primary);
+  font-weight:700;
+}
+.wu-results-container{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-height:160px;
+}
+
+.wu-initial-state,.wu-empty-state,.wu-loading-state{
+  padding:32px 20px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  background:#f8fafc;
+  border:1.5px dashed #cbd5e1;
+  border-radius:14px;
+}
+.wu-init-graphic{
+  width:54px;
+  height:54px;
+  border-radius:16px;
+  background:linear-gradient(135deg,#e0f2fe 0%,#eaf3f7 100%);
+  border:1px solid #bae6fd;
+  color:var(--primary);
+  display:grid;
+  place-items:center;
+  box-shadow:0 4px 12px rgba(23,100,135,0.12);
+}
+.wu-init-title{
+  font-size:15px;
+  font-weight:700;
+  color:var(--ink);
+  margin:4px 0 0;
+}
+.wu-init-hint{
+  font-size:13px;
+  color:var(--ink-secondary,#64748b);
+  max-width:420px;
+  line-height:1.55;
+  margin:0;
+}
+.wu-sample-chips{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:8px;
+}
+.wu-sample-label{
+  font-size:12px;
+  color:var(--muted);
+  font-weight:500;
+  margin-right:2px;
+}
+.wu-sample-chip{
+  background:#ffffff;
+  border:1px solid #cbd5e1;
+  color:var(--primary);
+  font-size:12px;
+  font-weight:600;
+  padding:4px 10px;
+  border-radius:9999px;
+  cursor:pointer;
+  transition:all 0.15s ease;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03);
+}
+.wu-sample-chip:hover{
+  background:var(--tint,#eaf3f7);
+  border-color:var(--primary);
+  transform:translateY(-1px);
+  box-shadow:0 2px 5px rgba(23,100,135,0.12);
+}
+
+.wu-part-card{
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:#ffffff;
+  overflow:hidden;
+  box-shadow:0 2px 8px rgba(15,23,42,0.05);
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.wu-part-card:hover{
+  border-color:#94b8d7;
+  box-shadow:0 6px 18px rgba(23,100,135,0.09);
+}
+.wu-part-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 16px;
+  background:linear-gradient(180deg,#f8fafc 0%,#ffffff 100%);
+  border-bottom:1px solid var(--border);
+  gap:12px;
+  flex-wrap:wrap;
+}
+.wu-part-info{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  min-width:0;
+}
+.wu-part-pn{
+  font-family:var(--font-mono);
+  font-size:13px;
+  font-weight:800;
+  background:#ffffff;
+  color:var(--primary);
+  border:1.5px solid var(--primary);
+  padding:3px 9px;
+  border-radius:6px;
+  box-shadow:0 1px 2px rgba(23,100,135,0.08);
+  letter-spacing:.02em;
+}
+.wu-part-desc{
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink);
+  line-height:1.4;
+}
+.wu-part-brand{
+  font-size:11px;
+  font-weight:700;
+  background:#ffffff;
+  color:var(--ink-secondary,#475569);
+  border:1px solid var(--border);
+  padding:2px 8px;
+  border-radius:12px;
+}
+.wu-usage-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  font-weight:700;
+  background:#ecfdf5;
+  color:#065f46;
+  border:1px solid #a7f3d0;
+  padding:4px 11px;
+  border-radius:9999px;
+  white-space:nowrap;
+  box-shadow:0 1px 2px rgba(6,95,70,0.06);
+}
+.wu-machines-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:12px 14px;
+  background:#ffffff;
+}
+.wu-machine-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-left:3.5px solid var(--primary);
+  border-radius:10px;
+  background:#f8fafc;
+  transition:all .18s cubic-bezier(0.16,1,0.3,1);
+}
+.wu-machine-item:hover{
+  background:#ffffff;
+  border-color:#94b8d7;
+  border-left-color:var(--primaryStrong,#0f3d63);
+  box-shadow:0 4px 12px rgba(23,100,135,0.08);
+  transform:translateX(2px);
+}
+.wu-m-left{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+.wu-m-title-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.wu-m-code{
+  display:inline-flex;
+  align-items:center;
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:800;
+  background:#e0f2fe;
+  color:#0369a1;
+  border:1px solid #bae6fd;
+  padding:2px 8px;
+  border-radius:6px;
+  letter-spacing:.02em;
+}
+.wu-m-name{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink);
+}
+.wu-m-loc{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:500;
+  color:var(--muted);
+  background:#ffffff;
+  border:1px solid var(--border);
+  padding:2px 7px;
+  border-radius:5px;
+}
+.wu-m-details{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.wu-m-qty{
+  font-size:11.5px;
+  font-weight:700;
+  background:#eef2ff;
+  color:#4338ca;
+  border:1px solid #c7d2fe;
+  padding:2px 8px;
+  border-radius:5px;
+}
+.wu-m-label{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  background:#ffffff;
+  border:1px solid #cbd5e1;
+  color:var(--ink);
+  padding:2px 7px;
+  border-radius:4px;
+}
+.wu-goto-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:12.5px;
+  font-weight:600;
+  padding:8px 14px;
+  white-space:nowrap;
+  border-radius:8px;
+  cursor:pointer;
+  background:var(--primary);
+  color:#ffffff;
+  border:none;
+  transition:all .15s ease;
+  box-shadow:0 1px 3px rgba(23,100,135,0.2);
+}
+.wu-goto-btn:hover{
+  background:var(--primaryStrong,#124d68);
+  box-shadow:0 4px 10px rgba(23,100,135,0.3);
+  transform:translateY(-1px);
+}
+.dialog-footer.wu-dialog-footer{
+  padding:12px 20px;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:flex-end;
+  background:#ffffff;
+}
+.dialog-footer.wu-dialog-footer .button{
+  border-radius:10px;
+  font-size:13.5px;
+  font-weight:600;
+  padding:8px 22px;
+  min-height:40px;
+  transition:all .18s ease;
+}
+.dialog-footer.wu-dialog-footer .button:hover{
+  background:#f1f5f9;
+  border-color:#94a3b8;
+}
+
+@media(max-width:640px){
+  dialog.where-used-dialog{
+    width:calc(100vw - 20px) !important;
+    max-height:90vh !important;
+    border-radius:18px !important;
+    margin:auto !important;
+  }
+  .wu-dialog-header{
+    padding:14px 16px !important;
+  }
+  .wu-dialog-header h2{
+    font-size:1.05rem !important;
+  }
+  .wu-dialog-body{
+    padding:14px 14px !important;
+    max-height:calc(90vh - 120px) !important;
+  }
+  .wu-machine-item{
+    flex-direction:column !important;
+    align-items:stretch !important;
+    gap:10px !important;
+  }
+  .wu-goto-btn{
+    width:100% !important;
+    justify-content:center !important;
+  }
+}
   .choose-filter-search input{height:34px;width:260px;max-width:100%;padding:0 12px;font-size:.82rem;font-family:inherit;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);outline:none;transition:border-color .15s ease,box-shadow .15s ease}
   .choose-filter-search input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(30,73,118,.15)}
   .dept-filter-bar{display:flex;align-items:center;gap:8px;margin:4px 0 8px;flex-wrap:wrap;flex-shrink:0}
@@ -799,7 +1241,7 @@ dialog.where-used-dialog{width:min(900px,94vw);max-height:88vh;border:1px solid 
   #bom-view.select-mode-active .label-row{grid-template-columns:22px 1fr 1.3fr 1.2fr}
   #bom-view.select-mode-active .label-row>.actions{grid-column:2/-1}
 }
-@media(max-width:780px){.topbar{padding:14px 16px}.identity{gap:10px}.identity strong{font-size:.82rem}.identity small{font-size:.65rem}.brand-mark{font-size:23px;padding-right:12px}.topbar .button{padding:8px;font-size:.75rem}.workspace{display:block}.sidebar{width:auto;min-height:0;border:0;border-bottom:1px solid var(--border);padding:16px}.sidebar h2,.sidebar .eyebrow,.sidebar-note{display:none}.sidebar nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.department-button{width:auto;white-space:nowrap;padding:8px;font-size:.8rem}.department-button .code{min-width:28px}.content{padding:16px}.section-heading{flex-direction:column;gap:16px}.section-heading>.actions{width:100%}.totals{flex-wrap:wrap}.total{flex:1 1 50%;border-bottom:1px solid var(--border)}.total:nth-child(2){border-right:0}.total:nth-child(3){border-bottom:0}.total strong{font-size:1.4rem}.filterbar select{font-size:.82rem}.selection-bar{padding:12px 16px;gap:12px}.selection-bar .checkbox-label{flex:1 1 100%}.selection-bar>span{margin-left:0;margin-right:auto}.group summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:12px 14px}.group summary .part-image{grid-column:1;grid-row:1 / span 2;align-self:start;width:44px;height:44px}.group summary .part-info{grid-column:2;grid-row:1;min-width:0;overflow:hidden}.group summary .group-quantity{grid-column:3;grid-row:1;min-width:46px;text-align:right}.group summary:after{grid-column:4;grid-row:1}.group summary .summary-label-preview{grid-column:2 / -1;grid-row:2;min-width:0;margin-top:2px}.label-list{padding:0 16px 12px}.label-row{grid-template-columns:20px 1fr;gap:8px 12px;align-items:start}.label-row>.label-age,.label-row>.label-due,.label-row>.actions{grid-column:2}.label-row>.actions{justify-content:flex-start}.label-row small{margin-top:0}.pagination{padding:12px 16px}.pagination .page-size{width:100%}.login-layout{grid-template-columns:1fr;gap:28px;margin:20px auto;padding:16px;max-width:480px}.login-intro h1{font-size:2rem;margin:8px 0}.login-intro .journey{margin-top:16px}.login-card{padding:24px}.form-grid{grid-template-columns:1fr}.label-editor{grid-template-columns:1fr 80px;position:relative;padding-right:48px}.label-editor .button{position:absolute;right:6px;top:18px}.dialog-header,.dialog-body,.dialog-footer{padding:16px}.dialog-header h2{font-size:1.05rem}.data-fields{grid-template-columns:1fr;gap:2px}.data-fields dd{margin-bottom:10px}.part-choice{align-items:flex-start}.machine-grid{grid-template-columns:1fr}.demo-banner{font-size:.68rem}
+@media(max-width:780px){input,select,textarea{font-size:16px !important}.topbar{padding:14px 16px}.identity{gap:10px}.identity strong{font-size:.82rem}.identity small{font-size:.65rem}.brand-mark{font-size:23px;padding-right:12px}.topbar .button{padding:8px;font-size:.75rem}.workspace{display:block}.sidebar{width:auto;min-height:0;border:0;border-bottom:1px solid var(--border);padding:16px}.sidebar h2,.sidebar .eyebrow,.sidebar-note{display:none}.sidebar nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.department-button{width:auto;white-space:nowrap;padding:8px;font-size:.8rem}.department-button .code{min-width:28px}.content{padding:16px}.section-heading{flex-direction:column;gap:16px}.section-heading>.actions{width:100%}.totals{flex-wrap:wrap}.total{flex:1 1 50%;border-bottom:1px solid var(--border)}.total:nth-child(2){border-right:0}.total:nth-child(3){border-bottom:0}.total strong{font-size:1.4rem}.filterbar select{font-size:.82rem}.selection-bar{padding:12px 16px;gap:12px}.selection-bar .checkbox-label{flex:1 1 100%}.selection-bar>span{margin-left:0;margin-right:auto}.group summary{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:12px 14px}.group summary .part-image{grid-column:1;grid-row:1 / span 2;align-self:start;width:44px;height:44px}.group summary .part-info{grid-column:2;grid-row:1;min-width:0;overflow:hidden}.group summary .group-quantity{grid-column:3;grid-row:1;min-width:46px;text-align:right}.group summary:after{grid-column:4;grid-row:1}.group summary .summary-label-preview{grid-column:2 / -1;grid-row:2;min-width:0;margin-top:2px}.label-list{padding:0 16px 12px}.label-row{grid-template-columns:20px 1fr;gap:8px 12px;align-items:start}.label-row>.label-age,.label-row>.label-due,.label-row>.actions{grid-column:2}.label-row>.actions{justify-content:flex-start}.label-row small{margin-top:0}.pagination{padding:12px 16px}.pagination .page-size{width:100%}.login-layout{grid-template-columns:1fr;gap:28px;margin:20px auto;padding:16px;max-width:480px}.login-intro h1{font-size:2rem;margin:8px 0}.login-intro .journey{margin-top:16px}.login-card{padding:24px}.form-grid{grid-template-columns:1fr}.label-editor{grid-template-columns:1fr 80px;position:relative;padding-right:48px}.label-editor .button{position:absolute;right:6px;top:18px}.dialog-header,.dialog-body,.dialog-footer{padding:16px}.dialog-header h2{font-size:1.05rem}.data-fields{grid-template-columns:1fr;gap:2px}.data-fields dd{margin-bottom:10px}.part-choice{align-items:flex-start}.machine-grid{grid-template-columns:1fr}.demo-banner{font-size:.68rem}
 #detail{width:min(960px,calc(100vw - 16px));max-height:calc(100dvh - 20px);border-radius:16px;margin:auto}
 #detail .dialog-header{padding:14px 16px}
 #detail .dialog-header h2{font-size:1.05rem;font-weight:700}
@@ -969,45 +1411,115 @@ dialog#editor.mode-bulk-edit .dialog-body{flex:1;min-height:0;display:flex;flex-
 dialog#editor.mode-bulk-edit #editor-fields{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
 
-.bulk-edit-panel{display:flex;flex-direction:column;gap:10px;padding:12px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;flex-shrink:0}
-.bulk-edit-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.bulk-part-chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff;border:1px solid #cbd5e1;padding:4px 10px;border-radius:6px;font-size:.8rem;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,0.03)}
-.bulk-part-chip .chip-label{font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
-.bulk-part-chip #chosen-part{font-size:.84rem;font-weight:700;color:var(--primary);font-family:var(--font-mono, monospace);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-.bulk-part-chip .mini-btn{min-height:24px;padding:2px 8px;font-size:.72rem;border-color:#cbd5e1}
-
-.bulk-date-sync-group{display:inline-flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
-.bulk-date-sync-group .field{margin:0}
-.bulk-date-sync-group label{font-size:.7rem;font-weight:600;color:#475569;margin-bottom:3px;display:block}
-.bulk-date-sync-group input,.bulk-date-sync-group select{height:32px;min-height:32px;padding:3px 8px;font-size:.8rem;font-family:var(--font-mono);border-radius:5px;border:1px solid #cbd5e1;background:#ffffff}
-.bulk-sync-btn{height:32px;min-height:32px;padding:0 12px;font-size:.76rem;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#ffffff;background:linear-gradient(180deg,#215386,#18416c);border:1px solid #18416c;border-radius:5px;cursor:pointer;box-shadow:0 1px 2px rgba(18,50,84,0.15);transition:all .15s ease}
-.bulk-sync-btn:hover{background:#123254}
-
+.bulk-edit-panel{
+  display:flex;flex-direction:column;gap:12px;padding:14px 18px;background:#ffffff;
+  border:1.5px solid var(--border,#cbd5e1);border-radius:12px;margin-bottom:10px;
+  box-shadow:0 1px 3px rgba(15,23,42,0.04);flex-shrink:0;
+}
+.bulk-part-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #edf2f7;flex-wrap:wrap}
+.bulk-part-identity{display:inline-flex;align-items:center;gap:10px}
+.bulk-part-tag{font-family:var(--font-mono);font-size:10.5px;font-weight:800;letter-spacing:0.08em;color:var(--primary);background:#e0f2fe;padding:3px 8px;border-radius:5px}
+.bulk-part-num{font-size:1.05rem;font-weight:800;color:var(--ink);font-family:var(--font-mono);letter-spacing:-0.01em}
+.bulk-change-part-btn{min-height:28px !important;height:28px !important;padding:0 10px !important;font-size:0.75rem !important;font-weight:600 !important;border-radius:6px !important;border:1px solid #cbd5e1 !important;background:#ffffff !important;color:var(--primary) !important;display:inline-flex !important;align-items:center !important;gap:4px !important;cursor:pointer !important;transition:all 0.15s ease !important}
+.bulk-change-part-btn:hover{background:var(--tint,#eaf3f7) !important;border-color:var(--primary) !important}
+.bulk-batch-hint{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#64748b}
+.bulk-batch-hint svg{color:#f59e0b}
+.bulk-date-sync-strip{
+  display:flex !important;flex-direction:row !important;align-items:flex-end !important;gap:12px !important;
+  flex-wrap:nowrap !important;background:#f8fafc !important;border:1px solid #e2e8f0 !important;
+  border-radius:10px !important;padding:12px 14px !important;width:100% !important;box-sizing:border-box !important;
+}
+.bulk-date-sync-strip .field{
+  margin:0 !important;flex:1 1 180px !important;min-width:140px !important;max-width:none !important;
+}
+.bulk-date-sync-strip .field:nth-child(2){
+  flex:1.2 1 210px !important;min-width:170px !important;max-width:none !important;
+}
+.bulk-date-sync-strip .field:nth-child(3){
+  flex:1 1 180px !important;min-width:140px !important;max-width:none !important;
+}
+.bulk-date-sync-strip .field-error:empty{display:none !important}
+.bulk-date-sync-strip label{
+  font-size:0.74rem !important;font-weight:700 !important;color:#475569 !important;margin-bottom:5px !important;
+  display:block !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+}
+.bulk-date-sync-strip input,.bulk-date-sync-strip select{
+  height:38px !important;min-height:38px !important;padding:4px 10px !important;font-size:0.84rem !important;
+  border-radius:7px !important;border:1px solid #cbd5e1 !important;background:#ffffff !important;
+  width:100% !important;box-sizing:border-box !important;box-shadow:0 1px 2px rgba(0,0,0,0.03) !important;
+  transition:border-color .15s ease,box-shadow .15s ease !important;
+}
+.bulk-date-sync-strip input:focus,.bulk-date-sync-strip select:focus{
+  border-color:var(--primary) !important;box-shadow:0 0 0 2.5px rgba(23,100,135,0.16) !important;outline:none !important;
+}
+.bulk-sync-btn{
+  height:38px !important;min-height:38px !important;padding:0 16px !important;font-size:0.82rem !important;
+  font-weight:700 !important;white-space:nowrap !important;display:inline-flex !important;align-items:center !important;
+  justify-content:center !important;gap:6px !important;color:#ffffff !important;
+  background:linear-gradient(180deg,#1e5a8a 0%,#154368 100%) !important;border:1px solid #154368 !important;
+  border-radius:7px !important;cursor:pointer !important;box-shadow:0 1px 3px rgba(15,23,42,0.16) !important;
+  transition:all 0.18s cubic-bezier(0.16,1,0.3,1) !important;flex:0 0 auto !important;margin:0 !important;
+  align-self:flex-end !important;
+}
+.bulk-sync-btn:hover{
+  background:linear-gradient(180deg,#174b75 0%,#0f3453 100%) !important;box-shadow:0 4px 12px rgba(21,67,104,0.28) !important;
+  transform:translateY(-1px) !important;
+}
+.bulk-sync-btn:active{transform:translateY(0) !important}
 .bulk-edit-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bulk-edit-meta-row .field{margin:0}
-.bulk-edit-meta-row label{font-size:.72rem;font-weight:600;color:#475569;margin-bottom:3px;display:block}
-.bulk-edit-meta-row input{height:32px;min-height:32px;padding:4px 10px;font-size:.8rem;border-radius:5px;border:1px solid #cbd5e1;background:#ffffff;width:100%}
+.bulk-edit-meta-row label{font-size:0.74rem;font-weight:700;color:#475569;margin-bottom:5px;display:block}
+.bulk-edit-meta-row input{height:38px !important;min-height:38px !important;padding:4px 12px !important;font-size:0.84rem !important;border-radius:7px !important;border:1px solid #cbd5e1 !important;background:#ffffff !important;width:100% !important;box-sizing:border-box !important;box-shadow:0 1px 2px rgba(0,0,0,0.03) !important}
+.bulk-edit-meta-row input:focus{border-color:var(--primary) !important;box-shadow:0 0 0 2.5px rgba(23,100,135,0.16) !important;outline:none !important}
 .bulk-edit-meta-row .field-error:empty{display:none}
-
-.multi-edit-head{display:grid;grid-template-columns:36px minmax(180px,1.5fr) 75px 145px;gap:8px;align-items:center;padding:8px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-bottom:2px solid #cbd5e1;border-radius:8px 8px 0 0;font-size:.74rem;font-weight:600;color:#475569;letter-spacing:.02em;flex-shrink:0;z-index:2}
-.multi-edit-head.has-manual-expiry{grid-template-columns:36px minmax(160px,1.35fr) 70px 135px 135px}
+.multi-edit-head{display:grid;grid-template-columns:42px minmax(180px,1.5fr) 80px 160px;gap:10px;align-items:center;padding:10px 14px;background:#f1f5f9;border:1px solid #cbd5e1;border-bottom:2px solid #94a3b8;border-radius:10px 10px 0 0;font-size:0.76rem;font-weight:700;color:#334155;letter-spacing:0.02em;flex-shrink:0;z-index:2}
+.multi-edit-head.has-manual-expiry{grid-template-columns:42px minmax(160px,1.35fr) 75px 140px 140px}
 .multi-edit-head span:first-child,.multi-edit-head span:nth-child(3){text-align:center}
-
-.multi-edit-list{display:flex;flex-direction:column;gap:0;flex:1;min-height:0;margin:0;overflow-y:auto;padding:0;background:#ffffff;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 8px 8px;scrollbar-gutter:stable}
-.multi-edit-row{display:grid;grid-template-columns:36px minmax(180px,1.5fr) 75px 145px;gap:8px;align-items:center;padding:7px 12px;border:none;border-bottom:1px solid #edf2f7;border-radius:0;background:#ffffff;transition:background .15s ease}
-.multi-edit-list.has-manual-expiry .multi-edit-row{grid-template-columns:36px minmax(160px,1.35fr) 70px 135px 135px}
+.multi-edit-list{display:flex;flex-direction:column;gap:0;flex:1;min-height:0;margin:0;overflow-y:auto;padding:0;background:#ffffff;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 10px 10px;scrollbar-gutter:stable}
+.multi-edit-row{display:grid;grid-template-columns:42px minmax(180px,1.5fr) 80px 160px;gap:10px;align-items:center;padding:7px 14px;border:none;border-bottom:1px solid #f1f5f9;background:#ffffff;transition:background 0.15s ease}
+.multi-edit-list.has-manual-expiry .multi-edit-row{grid-template-columns:42px minmax(160px,1.35fr) 75px 140px 140px}
 .multi-edit-row:nth-child(even){background:#f8fafc}
 .multi-edit-row:hover,.multi-edit-row:nth-child(even):hover{background:#f0f7ff !important}
 .multi-edit-row:last-child{border-bottom:none}
-
-.multi-edit-row input{font-size:.82rem;font-family:var(--font-mono);font-variant-numeric:tabular-nums;padding:4px 8px;min-height:32px;height:32px;border-radius:5px;border:1px solid #d0dbe5;background:#ffffff;color:var(--ink);box-shadow:inset 0 1px 1px rgba(0,0,0,0.03);transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.multi-edit-row input{font-size:.84rem;font-family:var(--font-mono);font-variant-numeric:tabular-nums;padding:4px 10px;min-height:36px;height:36px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;color:var(--ink);box-shadow:inset 0 1px 1px rgba(0,0,0,0.03);transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
 .multi-edit-row input:hover{border-color:#94a3b8}
 .multi-edit-row input:focus{border-color:var(--primary);background:#ffffff;box-shadow:0 0 0 2px rgba(30,73,118,0.16);outline:none}
 .multi-edit-row .field:nth-of-type(2) input{text-align:center;font-weight:600}
 .multi-edit-row .field-error:empty{display:none}
-.multi-edit-row .row-num{font:600 .74rem/1 var(--font-mono);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;height:32px;color:#64748b;background:transparent;border:none}
+.multi-edit-row .row-num{font:700 .78rem/1 var(--font-mono);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;color:#64748b}
 @media(min-width:781px){.multi-edit-row label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
-@media(max-width:780px){dialog#editor.mode-bulk-edit{height:calc(100dvh - 16px)}dialog#editor.mode-bulk-edit .dialog-body{overflow-y:auto}.mode-bulk-edit #editor-fields{display:block;overflow:visible}.bulk-edit-topbar{flex-direction:column;align-items:stretch;gap:6px}.bulk-part-chip{max-width:100%}.bulk-date-sync-group{margin-left:0;width:100%;justify-content:space-between}.bulk-sync-btn{width:100%;justify-content:center;margin-top:2px}.bulk-edit-meta-row{grid-template-columns:1fr;gap:6px}.multi-edit-head{display:none}.multi-edit-list{display:grid;overflow:visible;padding:0;border:none}.multi-edit-row,.multi-edit-list.has-manual-expiry .multi-edit-row{grid-template-columns:32px 1fr 84px;gap:8px;padding:8px;border-bottom:1px solid #e2e8f0}.multi-edit-row .row-num{grid-row:1;margin-top:19px}.multi-edit-row>.field:nth-of-type(1){grid-column:2}.multi-edit-row>.field:nth-of-type(2){grid-column:3}.multi-edit-row>.field:nth-of-type(n+3){grid-column:2/-1}.multi-edit-row label{font-size:.72rem;margin-bottom:2px}}
+@media(max-width:780px){
+  dialog#editor.mode-bulk-edit{width:100% !important;max-width:100% !important;height:100dvh !important;max-height:100dvh !important;border-radius:0 !important;border:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important}
+  dialog#editor.mode-bulk-edit form{height:100dvh !important;max-height:100dvh !important;display:flex !important;flex-direction:column !important;overflow:hidden !important;margin:0 !important}
+  dialog#editor.mode-bulk-edit .dialog-header{padding:12px 16px !important;flex-shrink:0 !important;border-bottom:1px solid var(--border-subtle,#edf2f7) !important;background:var(--surface) !important}
+  dialog#editor.mode-bulk-edit .dialog-header .modal-close-btn{width:36px !important;height:36px !important}
+  dialog#editor.mode-bulk-edit .dialog-body{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;overscroll-behavior:contain !important;padding:12px 14px 20px !important;display:block !important;gap:0 !important}
+  dialog#editor.mode-bulk-edit #editor-fields{display:block !important;overflow:visible !important;flex:none !important;height:auto !important;min-height:auto !important}
+  .bulk-edit-panel{padding:12px 14px !important;border-radius:10px !important;margin-bottom:12px !important}
+  .bulk-part-header{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;padding-bottom:8px !important}
+  .bulk-part-identity{display:flex !important;align-items:center !important;justify-content:space-between !important;gap:8px !important;width:100% !important;flex-wrap:wrap !important}
+  .bulk-part-num{font-size:0.96rem !important;word-break:break-all !important;flex:1 1 auto !important}
+  .bulk-change-part-btn{white-space:nowrap !important;flex-shrink:0 !important;width:auto !important;min-height:32px !important;height:32px !important;padding:0 10px !important;font-size:0.74rem !important}
+  .bulk-batch-hint{font-size:11.5px !important;color:#64748b !important}
+  .bulk-date-sync-strip{display:grid !important;grid-template-columns:1fr 1fr !important;align-items:stretch !important;gap:8px !important;padding:10px 12px !important;background:#f8fafc !important;border:1px solid #e2e8f0 !important;border-radius:10px !important}
+  .bulk-date-sync-strip .field{max-width:none !important;flex:none !important;width:100% !important;min-width:0 !important}
+  .bulk-date-sync-strip .field:nth-child(3){grid-column:1/-1 !important}
+  .bulk-sync-btn{grid-column:1/-1 !important;width:100% !important;min-height:40px !important;height:40px !important;justify-content:center !important;font-size:0.82rem !important}
+  .bulk-edit-meta-row{grid-template-columns:1fr !important;gap:8px !important}
+  .bulk-edit-meta-row input{height:38px !important;min-height:38px !important;font-size:0.82rem !important}
+  .multi-edit-head{display:none !important}
+  .multi-edit-list{display:flex !important;flex-direction:column !important;gap:10px !important;overflow:visible !important;padding:0 !important;border:none !important;margin-top:10px !important;margin-bottom:16px !important}
+  .multi-edit-row,.multi-edit-list.has-manual-expiry .multi-edit-row{display:grid !important;grid-template-columns:36px 1fr 88px !important;gap:8px !important;padding:10px 12px !important;border:1px solid #e2e8f0 !important;border-radius:10px !important;background:#ffffff !important;box-shadow:0 1px 3px rgba(15,23,42,0.03) !important}
+  .multi-edit-row:nth-child(even){background:#f8fafc !important}
+  .multi-edit-row .row-num{grid-row:1 !important;margin-top:20px !important;font-size:0.84rem !important;font-weight:800 !important;color:var(--primary) !important}
+  .multi-edit-row>.field:nth-of-type(1){grid-column:2 !important}
+  .multi-edit-row>.field:nth-of-type(2){grid-column:3 !important}
+  .multi-edit-row>.field:nth-of-type(n+3){grid-column:2/-1 !important}
+  .multi-edit-row label{font-size:.72rem !important;margin-bottom:2px !important}
+  .multi-edit-row input{height:36px !important;min-height:36px !important;font-size:0.84rem !important;border-radius:6px !important}
+  dialog#editor.mode-bulk-edit .dialog-footer{position:sticky !important;bottom:0 !important;background:var(--surface) !important;border-top:1px solid var(--border) !important;padding:10px 16px !important;padding-bottom:max(10px,env(safe-area-inset-bottom)) !important;z-index:10 !important;display:flex !important;justify-content:space-between !important;gap:10px !important;box-shadow:0 -4px 16px rgba(0,0,0,0.06) !important;flex-shrink:0 !important}
+  dialog#editor.mode-bulk-edit .dialog-footer .button{flex:1 !important;min-height:42px !important;font-size:0.85rem !important;font-weight:600 !important;border-radius:8px !important}
+}
 .edit-part-labels-button, .edit-part-button{min-height:30px;padding:3px 10px;font-size:.75rem;background:var(--surface)}
 .mini-btn{min-height:26px;padding:2px 8px;font-size:.72rem;border-radius:4px}
 .part-image-button{display:grid;place-items:center;width:52px;height:52px;border-radius:8px;flex:0 0 auto}
@@ -1103,9 +1615,86 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
 
 @media(max-width:780px){.header-logo-wrap{width:122px;height:38px;padding-right:10px}.header-logo{width:110px;height:38px}.app-identity small{display:none}}
 
+/* Unspecified Install Date & Interactive Status Badges */
+.total.clickable{cursor:pointer;user-select:none;transition:background-color .18s ease,box-shadow .18s ease}
+.total.clickable:hover{background:#f8fafc}
+.total.clickable:active{transform:scale(0.995)}
+.total.clickable.is-active{background:#f0f9ff !important;box-shadow:inset 0 -3px 0 0 var(--primary) !important}
+.total.attention.clickable.is-active{background:#fef2f2 !important;box-shadow:inset 0 -3px 0 0 var(--danger) !important}
+.total.unspecified strong{color:#b45309 !important}
+.total.unspecified.clickable.is-active{background:#fefce8 !important;box-shadow:inset 0 -3px 0 0 #eab308 !important}
+.total-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-right:7px;vertical-align:middle}
+.total-dot.red{background:#ef4444;box-shadow:0 0 0 3px #fee2e2}
+.total-dot.yellow{background:#eab308;box-shadow:0 0 0 3px #fef08a}
+.total.unknown strong{color:#b45309 !important}
+.total.unknown.clickable.is-active{background:#fefce8 !important;box-shadow:inset 0 -3px 0 0 #eab308 !important}
+.quick-filter-pill.yellow-pill{
+  display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;font-size:.82rem;font-weight:600;
+  border-radius:8px;border:1.5px solid #fde047;background:#fefce8;color:#854d0e;cursor:pointer;
+  transition:all .18s cubic-bezier(0.16,1,0.3,1);box-shadow:0 1px 2px rgba(202,138,4,0.08);white-space:nowrap;
+}
+.quick-filter-pill.yellow-pill:hover{background:#fef9c3;border-color:#eab308;transform:translateY(-1px);box-shadow:0 3px 8px rgba(202,138,4,0.16)}
+.quick-filter-pill.yellow-pill.is-active{background:#fef08a;border-color:#ca8a04;box-shadow:0 0 0 2.5px rgba(202,138,4,0.25);color:#713f12;font-weight:700}
+.quick-filter-pill .qf-count.yellow-count{font-size:.72rem;font-family:var(--font-mono);font-weight:700;padding:1px 6px;border-radius:9999px;background:#fef08a;color:#713f12}
+.quick-filter-pill.yellow-pill.is-active .qf-count.yellow-count{background:#ca8a04;color:#ffffff}
+.summary-label-preview .label-tag.unknown,
+.label-tag.unknown{
+  background:#fefce8 !important;color:#854d0e !important;border-color:#fde047 !important;font-weight:600 !important;
+}
+.summary-label-preview .label-tag.unknown:hover,
+.label-tag.unknown:hover{
+  background:#fef9c3 !important;border-color:#eab308 !important;
+}
+.badge.unknown{
+  background:#fefce8 !important;color:#854d0e !important;border:1px solid #fde047 !important;font-weight:600 !important;
+}
+
+.quick-filter-pill{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;font-size:.8rem;font-weight:600;
+  border-radius:8px;border:1px solid #fde047;background:#fefce8;color:#854d0e;cursor:pointer;
+  transition:all .18s cubic-bezier(0.16,1,0.3,1);box-shadow:0 1px 2px rgba(202,138,4,0.08);white-space:nowrap;
+}
+.quick-filter-pill:hover{background:#fef9c3;border-color:#eab308;transform:translateY(-1px);box-shadow:0 3px 8px rgba(202,138,4,0.15)}
+.quick-filter-pill.is-active{background:#fef08a;border-color:#ca8a04;box-shadow:0 0 0 2.5px rgba(202,138,4,0.25)}
+.quick-filter-pill svg{color:#d97706;flex-shrink:0}
+.quick-filter-pill .qf-count{font-family:var(--font-mono);font-size:.76rem;font-weight:700;padding:1px 6px;border-radius:9999px;background:rgba(202,138,4,0.15);color:#854d0e}
+
+.summary-label-preview .label-tag.no-install-date,
+.label-tag.no-install-date{
+  background:#fefce8 !important;color:#854d0e !important;border-color:#fde047 !important;font-weight:600 !important;
+}
+.summary-label-preview .label-tag.no-install-date:hover,
+.label-tag.no-install-date:hover{
+  background:#fef9c3 !important;border-color:#eab308 !important;
+}
+.badge.no-install-date{
+  background:#fefce8 !important;color:#854d0e !important;border:1px solid #fde047 !important;font-weight:600 !important;
+}
+
+@media (max-width: 780px) {
+  .totals {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0 !important;
+  }
+  .total {
+    flex: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    border-right: 1px solid var(--border) !important;
+    padding: 12px 14px !important;
+  }
+  .total:nth-child(2n) {
+    border-right: none !important;
+  }
+  .total:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+    border-bottom: none !important;
+    border-right: none !important;
+  }
+}
+
 /* Mobile BOM Presentation & Responsive Components */
-.mobile-filter-btn { display: none; }
-.mobile-selection-bar { display: none; }
+.mobile-filter-btn, .mobile-select-btn, .mobile-selection-bar { display: none !important; }
 #mobile-filters { display: none; }
 #mobile-filters[open] { display: flex; flex-direction: column; }
 
@@ -1115,22 +1704,125 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
 
 @media (max-width: 780px) {
   .desktop-filter { display: none !important; }
-  .mobile-filter-btn { display: inline-flex !important; min-height: 38px; align-items: center; gap: 6px; padding: 6px 12px; font-size: .8rem; }
-  .mobile-filter-btn.has-filters { border-color: var(--primary); background: var(--selection); color: var(--primary); font-weight: 600; }
-  .mobile-select-btn { display: inline-flex !important; min-height: 38px; align-items: center; gap: 6px; padding: 6px 12px; font-size: .8rem; font-weight: 600; cursor: pointer; border-radius: 6px; }
-  .mobile-select-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .filterbar { display: flex !important; align-items: center !important; padding: 10px 14px !important; gap: 8px !important; }
-  .filterbar .search-field { flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; }
-  .filterbar .mobile-filter-btn, .filterbar .mobile-select-btn { flex: 0 0 auto !important; }
+  .mobile-filter-btn {
+    display: inline-flex !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    position: relative !important;
+    flex: 0 0 38px !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-filter-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0284c7;
+    border: 2px solid var(--surface, #ffffff);
+    pointer-events: none;
+  }
+  .mobile-filter-btn.has-filters { border-color: var(--primary); background: var(--selection); color: var(--primary); }
+  .mobile-select-btn {
+    display: inline-flex !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    flex: 0 0 38px !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-select-btn.active {
+    background: var(--primary, #0369a1) !important;
+    color: #ffffff !important;
+    border-color: var(--primary, #0369a1) !important;
+  }
+  .mobile-done-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    flex: 0 0 36px !important;
+    box-sizing: border-box !important;
+  }
+  .filterbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    padding: 10px 14px !important;
+    gap: 8px !important;
+  }
+  .filterbar .search-field { flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; }
+  .filterbar .mobile-filter-btn, .filterbar .mobile-select-btn { flex: 0 0 38px !important; margin: 0 !important; }
   .filterbar .search-field label { display: none; }
+
+  /* Selection bar on mobile */
   .selection-bar { display: none !important; }
+  #bom-view.select-mode-active .selection-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 14px !important;
+    background: #f0f9ff !important;
+    border-top: 1px solid #bae6fd !important;
+    border-bottom: 1px solid #bae6fd !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+  }
+  #bom-view.select-mode-active .selection-bar-left {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+  #bom-view.select-mode-active .selection-bar-right,
+  #bom-view.select-mode-active #btn-toggle-select,
+  #bom-view.select-mode-active #selection-divider,
+  #bom-view.select-mode-active #select-mode-hint {
+    display: none !important;
+  }
+  #bom-view.select-mode-active .select-page-label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    color: var(--primary, #0369a1) !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+  }
+  #bom-view.select-mode-active .select-page-label input[type="checkbox"] {
+    width: 18px !important;
+    height: 18px !important;
+    cursor: pointer !important;
+  }
+  #bom-view.select-mode-active #selected-count {
+    display: inline-flex !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: var(--ink, #1e293b) !important;
+  }
 
-  body.has-mobile-selection .content { padding-bottom: 90px; }
-  .mobile-selection-bar { display: flex !important; position: fixed; bottom: 0; left: 0; right: 0; z-index: 99; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(20,34,51,0.14); padding: 10px 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)); align-items: center; justify-content: space-between; gap: 12px; }
-  .mobile-selection-info strong { font-size: .85rem; color: var(--ink); }
-  .mobile-selection-actions { display: flex; gap: 8px; align-items: center; }
-
-  /* Mobile Machine Header Card */
+  /* Mobile Machine Header Card (Balanced 2x2 Clean Layout) */
   #bom-view .section-heading {
     display: flex !important;
     flex-direction: column !important;
@@ -1138,11 +1830,11 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
     text-align: left !important;
     gap: 12px !important;
     margin: 0 0 14px 0 !important;
-    padding: 12px 14px !important;
-    background: var(--surface) !important;
+    padding: 14px 16px !important;
+    background: var(--surface, #ffffff) !important;
     border: 1px solid var(--border) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 1px 3px rgba(20,34,51,0.04) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(20,34,51,0.04) !important;
     width: 100% !important;
     box-sizing: border-box !important;
   }
@@ -1153,58 +1845,178 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
     text-align: left !important;
     width: 100% !important;
     min-width: 0 !important;
+    gap: 3px !important;
+    margin-bottom: 2px !important;
   }
   #bom-view #machine-code {
-    display: inline-block !important;
-    font: 700 0.72rem/1 var(--font-mono) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    font: 700 0.75rem/1 var(--font-mono) !important;
     color: #0369a1 !important;
     background: #e0f2fe !important;
     border: 1px solid #bae6fd !important;
     padding: 3px 8px !important;
-    border-radius: 5px !important;
+    border-radius: 6px !important;
     letter-spacing: 0.02em !important;
-    margin: 0 0 6px 0 !important;
+    margin: 0 !important;
     width: fit-content !important;
   }
   #bom-view #machine-name {
     font-size: 1.25rem !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
+    line-height: 1.3 !important;
     color: var(--ink) !important;
-    margin: 0 0 4px 0 !important;
+    margin: 2px 0 0 0 !important;
     text-align: left !important;
     word-break: break-word !important;
   }
   #bom-view #machine-context {
-    font-size: 0.76rem !important;
+    font-size: 0.78rem !important;
     color: var(--muted) !important;
     margin: 0 !important;
     text-align: left !important;
     line-height: 1.35 !important;
   }
+
+  /* 2x2 Balanced Responsive Grid for Header Actions */
   #bom-view .section-heading .actions {
     display: grid !important;
-    grid-template-columns: auto 1fr auto !important;
+    grid-template-columns: 1fr 1fr !important;
     gap: 8px !important;
     width: 100% !important;
-    margin-top: 2px !important;
-    align-items: center !important;
+    margin-top: 4px !important;
+    align-items: stretch !important;
   }
   #bom-view .section-heading .actions .button {
-    min-height: 36px !important;
-    padding: 4px 10px !important;
-    font-size: 0.78rem !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 8px !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
     justify-content: center !important;
+    gap: 6px !important;
+    border-radius: 8px !important;
     white-space: nowrap !important;
-    border-radius: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
-  @media (max-width: 440px) {
-    #bom-view .section-heading .actions {
-      grid-template-columns: auto 1fr !important;
-    }
-    #bom-view .section-heading .actions #add {
-      grid-column: 1 / -1 !important;
-    }
+  #bom-view .section-heading .actions #add {
+    order: 1 !important;
+    font-weight: 600 !important;
+    background: var(--primary, #0369a1) !important;
+    color: #ffffff !important;
+    border-color: var(--primary, #0369a1) !important;
+  }
+  #bom-view .section-heading .actions #back-machines {
+    order: 2 !important;
+  }
+  #bom-view .section-heading .actions #btn-bom-where-used,
+  #bom-view .section-heading .actions #where-used-btn {
+    order: 3 !important;
+  }
+  #bom-view .section-heading .actions #refresh {
+    order: 4 !important;
+  }
+
+  /* Floating Bottom Selection Dock */
+  .mobile-selection-bar {
+    display: none !important;
+  }
+  .mobile-selection-bar[hidden],
+  body:has(dialog[open]) .mobile-selection-bar,
+body:not(.has-mobile-selection) .mobile-selection-bar {
+    display: none !important;
+  }
+  body.has-mobile-selection .content {
+    padding-bottom: 90px !important;
+  }
+  body.has-mobile-selection .mobile-selection-bar:not([hidden]) {
+    display: flex !important;
+    position: fixed !important;
+    bottom: 12px !important;
+    left: 12px !important;
+    right: 12px !important;
+    z-index: 99 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(203, 213, 225, 0.9) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(15, 23, 42, 0.08) !important;
+    padding: 8px 12px !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .mobile-selection-info {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+  }
+  .mobile-count-badge {
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    color: var(--ink, #0f172a) !important;
+    white-space: nowrap !important;
+    background: #f1f5f9 !important;
+    padding: 5px 10px !important;
+    border-radius: 20px !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+  .mobile-selection-actions {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+  }
+  .mobile-action-btn {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+    border: 1px solid var(--border, #cbd5e1) !important;
+    background: var(--surface, #ffffff) !important;
+    color: var(--muted, #64748b) !important;
+    transition: all 0.15s ease !important;
+    flex: 0 0 38px !important;
+  }
+  .mobile-action-btn:disabled {
+    opacity: 0.35 !important;
+    cursor: not-allowed !important;
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    color: #94a3b8 !important;
+  }
+  .mobile-action-btn.copy-btn:not(:disabled) {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-color: #bae6fd !important;
+  }
+  .mobile-action-btn.replace-btn:not(:disabled) {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35) !important;
+  }
+  .mobile-action-btn.remove-btn:not(:disabled) {
+    background: #fee2e2 !important;
+    color: #dc2626 !important;
+    border-color: #fecaca !important;
+  }
+  .mobile-action-btn.done-btn {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-color: #0f172a !important;
   }
 
   /* Mobile Part Cards */
@@ -1241,8 +2053,15 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
   .mobile-part-qty span { font-size: .68rem !important; color: var(--muted) !important; margin-top: 2px !important; }
   .mobile-part-label-count { display: inline-block !important; margin-top: 3px !important; font-size: .65rem !important; color: #475569 !important; background: #f1f5f9 !important; padding: 1px 5px !important; border-radius: 4px !important; white-space: nowrap !important; }
 
-  .mobile-part-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 12px; background: var(--surface); }
-  .mobile-part-actions .button { width: 100%; min-height: 38px; font-size: .78rem; padding: 4px 8px; justify-content: center; }
+  .mobile-part-actions { display: flex !important; align-items: center !important; gap: 8px !important; padding: 8px 12px !important; background: var(--surface) !important; border-top: 1px solid var(--border-subtle, #edf2f7) !important; }
+  .mobile-part-actions .button, .mobile-part-actions .mini-btn { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; min-height: 38px !important; font-size: .78rem !important; padding: 4px 8px !important; justify-content: center !important; white-space: nowrap !important; }
+  .mobile-part-actions .mobile-edit-labels-btn { display: inline-flex !important; align-items: center !important; gap: 5px !important; color: var(--primary) !important; font-weight: 600 !important; border-color: #cbd5e1 !important; }
+  .mobile-part-actions .mobile-edit-labels-btn:hover { background: var(--tint, #eaf3f7) !important; border-color: var(--primary) !important; }
+  .mobile-edit-labels-icon { display: inline-flex !important; align-items: center !important; gap: 3px !important; font-size: 13px !important; line-height: 1 !important; color: var(--primary) !important; }
+  @media (max-width: 520px) {
+    .mobile-part-actions .mobile-edit-labels-btn { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; padding: 0 !important; justify-content: center !important; }
+    .mobile-part-actions .mobile-edit-labels-btn .mobile-edit-labels-text { display: none !important; }
+  }
   .mobile-part-footer { padding: 8px 12px; background: var(--surfaceMuted); border-top: 1px solid var(--border); }
   .mobile-part-footer .button { width: 100%; min-height: 38px; font-size: .8rem; justify-content: center; background: var(--surface); }
 
@@ -1397,7 +2216,7 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
   padding: 8px 12px;
   background: var(--surface, #ffffff);
   color: var(--ink, #142233);
-  font-size: 0.9rem;
+  font-size: 16px;
   box-sizing: border-box;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -1409,16 +2228,164 @@ dialog#editor.mode-bulk-edit .dialog-footer{padding:10px 20px}
   box-shadow: 0 0 0 3px rgba(30, 73, 118, 0.18);
 }
 @media (max-width: 640px) {
+  #part-quick-editor {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 12px;
+    margin: auto;
+  }
+  #part-quick-editor .dialog-body {
+    padding: 14px 16px;
+    max-height: calc(100dvh - 130px);
+  }
   .part-qe-hero {
     flex-direction: column;
     align-items: flex-start;
+    padding: 10px 12px;
+    gap: 12px;
   }
   .part-qe-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 12px;
+  }
+  .part-qe-field input,
+  .part-qe-field select,
+  .part-qe-field textarea {
+    font-size: 16px !important;
   }
 }
 
+
+/* --- PICKER DIALOG RESPONSIVE HEADER --- */
+.picker-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.picker-title-box {
+  flex: 1;
+  min-width: 0;
+}
+.picker-title-box .eyebrow {
+  margin-bottom: 2px;
+  font-size: 0.72rem;
+  color: var(--primary, #0284c7);
+  font-weight: 600;
+}
+.picker-title-box h2 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink, #142233);
+  margin: 0;
+  line-height: 1.3;
+}
+.picker-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.picker-btn-add {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary, #0284c7);
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #f0f9ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.picker-btn-add:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+.picker-btn-refresh {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted, #64748b);
+}
+
+@media (max-width: 640px) {
+  #picker {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 14px;
+    margin: auto;
+  }
+  #picker .dialog-body {
+    padding: 14px 16px;
+  }
+  #picker .dialog-footer {
+    padding: 12px 16px;
+  }
+  .picker-dialog-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 12px 8px;
+    padding: 14px 16px;
+    align-items: center;
+  }
+  .picker-title-box {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+  .picker-title-box .eyebrow {
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+  }
+  .picker-title-box h2 {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #picker-close {
+    grid-column: 2;
+    grid-row: 1;
+    width: 38px;
+    height: 38px;
+    justify-self: end;
+  }
+  .picker-toolbar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .picker-btn-add {
+    flex: 1;
+    height: 38px;
+    min-height: 38px;
+    font-size: 0.82rem;
+  }
+  .picker-btn-refresh {
+    height: 38px;
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+}
 </style>
 </head>
 <body>
@@ -2428,7 +3395,8 @@ html, body {
             <button id="back-machines" class="button outline" data-ready="true" disabled>เลือกเครื่องจักร</button><button id="add" class="button primary" data-ready="true" disabled>+ เพิ่มอุปกรณ์</button></div></div>
           <div id="totals" class="totals"></div>
           <div class="register">
-            <div class="filterbar"><div class="search-field"><label for="query">ค้นหาในเครื่องจักร</label><div class="search-control"><input id="query" type="search" placeholder="Part number, Description หรือ Label"><button type="button" id="clear-query" class="clear-button" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา" hidden>×</button></div></div><div class="desktop-filter"><label for="status">สถานะอายุ</label><select id="status"><option value="">ทุกสถานะ</option><option value="overdue">เกินกำหนด</option><option value="today">ครบกำหนดวันนี้</option><option value="soon">ใกล้ครบกำหนด</option><option value="normal">ปกติ</option><option value="unknown">ยังไม่ทราบกำหนด</option></select></div><div class="desktop-filter"><label for="history-view">ข้อมูลที่แสดง</label><select id="history-view"><option value="">ติดตั้งปัจจุบัน</option><option value="all">รวมรอบที่ผ่านมา</option></select></div><button type="button" id="mobile-filter-btn" class="button outline mobile-filter-btn" aria-haspopup="dialog" hidden>ตัวกรอง</button><button type="button" id="mobile-toggle-select" class="button outline mobile-select-btn" hidden>เลือก</button></div>
+            <div class="filterbar"><div class="search-field"><label for="query">ค้นหาในเครื่องจักร</label><div class="search-control"><input id="query" type="search" placeholder="Part number, Description หรือ Label"><button type="button" id="clear-query" class="clear-button" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา" hidden>×</button></div></div><div class="desktop-filter"><label for="status">สถานะอายุ</label><select id="status"><option value="">ทุกสถานะ</option><option value="attention">🔴 รายการที่ควรตรวจ</option><option value="unknown">🟡 ยังไม่ทราบกำหนด</option><option value="overdue">เกินกำหนด</option><option value="today">ครบกำหนดวันนี้</option><option value="soon">ใกล้ครบกำหนด</option><option value="normal">ปกติ</option></select></div><div class="desktop-filter" style="flex:0 0 auto;width:auto;"><label style="visibility:hidden">ทางลัด</label><button type="button" id="btn-quick-unknown" class="quick-filter-pill yellow-pill" title="คลิกเพื่อดูเฉพาะอุปกรณ์ที่ยังไม่ทราบกำหนด (สีเหลือง)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>ยังไม่ทราบกำหนด</span><span class="qf-count yellow-count" id="qf-unknown-val">0</span></button></div>
+<div class="desktop-filter"><label for="history-view">ข้อมูลที่แสดง</label><select id="history-view"><option value="">ติดตั้งปัจจุบัน</option><option value="all">รวมรอบที่ผ่านมา</option></select></div><button type="button" id="mobile-filter-btn" class="button outline mobile-filter-btn" aria-haspopup="dialog" aria-label="ตัวกรอง" title="ตัวกรอง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg><span class="mobile-filter-dot" hidden></span></button><button type="button" id="mobile-toggle-select" class="button outline mobile-select-btn" aria-label="เลือกรายการ" title="เลือกรายการ"><svg class="mobile-select-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M9 12l2 2 4-4"></path></svg></button></div>
             <div class="selection-bar" id="selection-bar">
               <div class="selection-bar-left">
                 <button type="button" id="btn-toggle-select" class="select-toggle-btn" title="เปิด/ปิดโหมดเลือกรายการ">
@@ -2462,12 +3430,12 @@ html, body {
             <div id="groups" class="groups" aria-busy="false"></div>
             <footer class="pagination"><span id="range"></span><div class="actions"><button id="previous" class="button ghost" data-ready="true" disabled>ก่อนหน้า</button><span id="page-number"></span><button id="next" class="button ghost" data-ready="true" disabled>ถัดไป</button></div><label class="page-size">Part ต่อหน้า<select id="page-size"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="all">ทั้งหมด</option></select></label></footer>
             <div id="mobile-selection-bar" class="mobile-selection-bar" hidden>
-              <div class="mobile-selection-info"><strong id="mobile-selected-count">เลือก 0 รายการ</strong></div>
+              <div class="mobile-selection-info"><span class="mobile-count-badge" id="mobile-selected-count">เลือก 0 รายการ</span></div>
               <div class="mobile-selection-actions">
-                <button type="button" id="mobile-copy" class="button outline mini-btn" disabled>📋 คัดลอก</button>
-                <button type="button" id="mobile-replace" class="button primary mini-btn" disabled>🔄 เปลี่ยน</button>
-                <button type="button" id="mobile-remove" class="button danger mini-btn" disabled>🗑 ถอดออก</button>
-                <button type="button" id="mobile-done" class="button outline mini-btn">เสร็จสิ้น</button>
+                <button type="button" id="mobile-copy" class="mobile-action-btn copy-btn" disabled title="คัดลอกไปเครื่องอื่น" aria-label="คัดลอกไปเครื่องอื่น"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+                <button type="button" id="mobile-replace" class="mobile-action-btn replace-btn" disabled title="บันทึกการเปลี่ยนอะไหล่" aria-label="บันทึกการเปลี่ยนอะไหล่"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>
+                <button type="button" id="mobile-remove" class="mobile-action-btn remove-btn" disabled title="ถอดอะไหล่ออก" aria-label="ถอดอะไหล่ออก"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                <button type="button" id="mobile-done" class="mobile-action-btn done-btn" title="เสร็จสิ้นการเลือก" aria-label="เสร็จสิ้นการเลือก"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>
               </div>
             </div>
           </div>
@@ -2476,14 +3444,17 @@ html, body {
       </div>
     </section>
   </main>
-  <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form" novalidate><header class="dialog-header"><div><p class="eyebrow">อุปกรณ์ประจำเครื่องจักร</p><h2 id="editor-title"></h2><div id="mobile-editor-step-bar" class="mobile-editor-step-bar" hidden><span id="mobile-editor-step-text">ขั้น 1 จาก 3</span></div></div><button type="button" id="editor-close" class="modal-close-btn" aria-label="ปิดหน้าต่าง" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><p id="editor-context" class="muted"></p><div id="editor-fields"></div><div id="editor-error" class="field-error" role="alert" tabindex="-1"></div><div id="review" class="review" hidden></div></div><footer class="dialog-footer"><button type="button" id="editor-step-prev" class="button outline" hidden>ย้อนกลับ</button><button type="button" id="editor-step-next" class="button primary" hidden>ถัดไป</button><button type="button" id="editor-retry-new" class="button ghost" hidden data-ready="true" disabled>ลองเป็นคำสั่งใหม่</button><button type="button" id="editor-cancel" class="button outline" data-ready="true" disabled>ยกเลิก</button><button id="save" class="button primary" type="submit">บันทึก</button></footer></form></dialog>
-  <dialog id="mobile-filters" aria-labelledby="mobile-filters-title"><header class="dialog-header"><div><p class="eyebrow">ตัวกรองรายการ</p><h2 id="mobile-filters-title">กรองอุปกรณ์</h2></div><button type="button" id="mobile-filters-close" class="modal-close-btn" aria-label="ปิดหน้าต่างตัวกรอง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><div class="mobile-filter-field"><label for="mobile-filter-status">สถานะอายุ</label><select id="mobile-filter-status"><option value="">ทุกสถานะ</option><option value="overdue">เกินกำหนด</option><option value="today">ครบกำหนดวันนี้</option><option value="soon">ใกล้ครบกำหนด</option><option value="normal">ปกติ</option><option value="unknown">ยังไม่ทราบกำหนด</option></select></div><div class="mobile-filter-field" style="margin-top:16px;"><label for="mobile-filter-history">ข้อมูลที่แสดง</label><select id="mobile-filter-history"><option value="">ติดตั้งปัจจุบัน</option><option value="all">รวมรอบที่ผ่านมา</option></select></div></div><footer class="dialog-footer"><button type="button" id="mobile-filters-clear" class="button outline">ล้างตัวกรอง</button><button type="button" id="mobile-filters-apply" class="button primary">แสดงผล</button></footer></dialog>
+  <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form" novalidate><header class="dialog-header wu-dialog-header"><div><p class="eyebrow">อุปกรณ์ประจำเครื่องจักร</p><h2 id="editor-title"></h2><div id="mobile-editor-step-bar" class="mobile-editor-step-bar" hidden><span id="mobile-editor-step-text">ขั้น 1 จาก 3</span></div></div><button type="button" id="editor-close" class="modal-close-btn" aria-label="ปิดหน้าต่าง" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><p id="editor-context" class="muted"></p><div id="editor-fields"></div><div id="editor-error" class="field-error" role="alert" tabindex="-1"></div><div id="review" class="review" hidden></div></div><footer class="dialog-footer"><button type="button" id="editor-step-prev" class="button outline" hidden>ย้อนกลับ</button><button type="button" id="editor-step-next" class="button primary" hidden>ถัดไป</button><button type="button" id="editor-retry-new" class="button ghost" hidden data-ready="true" disabled>ลองเป็นคำสั่งใหม่</button><button type="button" id="editor-cancel" class="button outline" data-ready="true" disabled>ยกเลิก</button><button id="save" class="button primary" type="submit">บันทึก</button></footer></form></dialog>
+  <dialog id="mobile-filters" aria-labelledby="mobile-filters-title"><header class="dialog-header"><div><p class="eyebrow">ตัวกรองรายการ</p><h2 id="mobile-filters-title">กรองอุปกรณ์</h2></div><button type="button" id="mobile-filters-close" class="modal-close-btn" aria-label="ปิดหน้าต่างตัวกรอง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><div class="mobile-filter-field"><label for="mobile-filter-status">สถานะอายุ</label><select id="mobile-filter-status"><option value="">ทุกสถานะ</option><option value="overdue">เกินกำหนด</option><option value="today">ครบกำหนดวันนี้</option><option value="soon">ใกล้ครบกำหนด</option><option value="no-install-date">🟡 ยังไม่ระบุวันติดตั้ง</option><option value="normal">ปกติ</option><option value="unknown">ยังไม่ทราบกำหนด</option></select></div><div class="mobile-filter-field" style="margin-top:16px;"><label for="mobile-filter-history">ข้อมูลที่แสดง</label><select id="mobile-filter-history"><option value="">ติดตั้งปัจจุบัน</option><option value="all">รวมรอบที่ผ่านมา</option></select></div></div><footer class="dialog-footer"><button type="button" id="mobile-filters-clear" class="button outline">ล้างตัวกรอง</button><button type="button" id="mobile-filters-apply" class="button primary">แสดงผล</button></footer></dialog>
   <dialog id="legacy-import" aria-labelledby="legacy-import-title"><header class="dialog-header"><div><p class="eyebrow">นำเข้าข้อมูล</p><h2 id="legacy-import-title">นำเข้าจากฐานข้อมูลเดิม (.xls / .xlsx / .csv)</h2></div><button type="button" id="legacy-import-close" class="modal-close-btn" aria-label="ปิดหน้าต่างนำเข้า" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><input type="file" id="legacy-file-input" accept=".xls,.xlsx,.csv,.tsv,.json" hidden><div id="legacy-dropzone" class="legacy-dropzone" role="button" tabindex="0" aria-label="เลือกไฟล์เพื่อนำเข้า"><div class="dropzone-content"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="dropzone-icon" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><p class="dropzone-title">คลิกเพื่อเลือกไฟล์ หรือ ลากไฟล์มาวางที่นี่</p><p class="dropzone-hint">รองรับไฟล์ <strong>.xls</strong> (เช่น PRS224.xls), <strong>.xlsx</strong> หรือ <strong>.csv</strong></p></div></div><div id="legacy-preview-section" hidden><div class="legacy-file-bar"><div class="legacy-file-info"><span class="file-icon" aria-hidden="true">📄</span><div><strong id="legacy-filename"></strong><small id="legacy-filesize" class="muted"></small></div></div><button type="button" id="legacy-change-file" class="button outline mini-btn" data-ready="true" disabled>เลือกไฟล์ใหม่</button></div><div class="legacy-preview-summary"><span id="legacy-item-count" class="badge normal"></span><span id="legacy-match-summary" class="muted"></span><span id="legacy-unmatched-badge" class="badge soon" hidden></span></div><div id="legacy-matched-only-wrap" class="legacy-filter-wrap" hidden><label class="checkbox-label"><input type="checkbox" id="legacy-matched-only" checked><span>นำเข้าเฉพาะรายการที่ตรงทะเบียน (ข้ามรายการที่ไม่พบในทะเบียน)</span></label></div><div class="legacy-table-wrap"><table class="legacy-preview-table"><thead><tr><th>#</th><th>Part Number</th><th>ชื่อ Part ในระบบ</th><th>Label</th><th>วันติดตั้ง</th><th>จำนวน</th><th>สถานะ</th></tr></thead><tbody id="legacy-preview-body"></tbody></table></div><p id="legacy-table-hint" class="muted footnote" style="margin-top:6px;margin-bottom:8px;" hidden></p><div id="legacy-progress-container" class="legacy-progress-container" hidden><div class="legacy-progress-header"><span id="legacy-progress-title" class="legacy-progress-title">กำลังนำเข้าข้อมูลสู่ระบบ…</span><span id="legacy-progress-percent" class="legacy-progress-percent">0%</span></div><div class="legacy-progress-bar"><div id="legacy-progress-fill" class="legacy-progress-fill" style="width: 0%;"></div></div><p id="legacy-progress-status" class="legacy-progress-status muted"></p></div><div id="legacy-import-mode-wrap" class="legacy-mode-wrap" hidden><span class="legacy-mode-label">รูปแบบการนำเข้าสู่ตาราง:</span><div class="legacy-mode-options"><label><input type="radio" name="legacy-mode" value="replace" checked> ล้างตารางเดิมและแทนที่ทั้งหมด</label><label><input type="radio" name="legacy-mode" value="append"> เพิ่มต่อท้ายรายการเดิมในตาราง</label></div></div></div><div id="legacy-import-error" class="field-error" role="alert"></div></div><footer class="dialog-footer"><button type="button" id="legacy-import-cancel" class="button outline" data-ready="true" disabled>ยกเลิก</button><button type="button" id="legacy-import-to-editor" class="button outline" hidden data-ready="true" disabled>📝 ใส่ลงตารางแก้ไข</button><button type="button" id="legacy-import-apply" class="button primary" disabled data-ready="true">🚀 นำเข้าสู่ระบบอัตโนมัติ</button></footer></dialog>
   <!-- Where-Used Part Lookup Dialog -->
   <dialog id="where-used-dialog" class="where-used-dialog" aria-labelledby="wu-dialog-title">
     <header class="dialog-header">
       <div>
-        <p class="eyebrow">WHERE-USED LOOKUP</p>
+        <span class="wu-header-eyebrow">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        WHERE-USED LOOKUP
+      </span>
         <h2 id="wu-dialog-title">ค้นหา Part ใช้ในเครื่องจักรไหนบ้าง</h2>
       </div>
       <button type="button" id="wu-dialog-close" class="modal-close-btn" aria-label="ปิดหน้าต่าง">
@@ -2511,7 +3482,7 @@ html, body {
       <button type="button" id="wu-dialog-dismiss" class="button outline">ปิดหน้าต่าง</button>
     </footer>
   </dialog>
-  <dialog id="picker" aria-labelledby="picker-title"><header class="dialog-header"><div><p class="eyebrow">ทะเบียนอุปกรณ์</p><h2 id="picker-title">เลือกอุปกรณ์จาก Part list</h2></div><div class="actions" style="display:flex;align-items:center;gap:8px;"><button type="button" id="picker-add-part" class="button outline mini-btn" title="เพิ่ม Part ใหม่เข้าสู่ Master List จากหน้านี้" data-ready="true" disabled style="padding:4px 10px;font-size:.78rem;font-weight:600;color:var(--accent,#0284c7);border-color:var(--accent,#0284c7);white-space:nowrap;">+ เพิ่ม Part Master List จากหน้านี้</button><button type="button" id="part-refresh" class="button ghost" title="รีเฟรชข้อมูล Part จากชีต" data-ready="true" disabled style="padding:4px 10px;font-size:.78rem">รีเฟรช Part</button><button id="picker-close" class="modal-close-btn" aria-label="ปิดรายการ Part" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div></header><div class="dialog-body"><label for="part-query">ค้นหา Part</label><div class="search-control"><input id="part-query" type="search" placeholder="ID, Part number, Description หรือ Brand"><button type="button" id="clear-part-query" class="clear-button" aria-label="ล้างคำค้นหา Part" title="ล้างคำค้นหา Part" hidden>×</button></div><p id="picker-status" class="list-status" role="status"></p><div id="part-results" class="part-results"></div><button id="part-retry" class="button outline" hidden data-ready="true" disabled>ลองใหม่</button></div><footer class="dialog-footer"><button id="part-previous" class="button outline" data-ready="true" disabled>ก่อนหน้า</button><span id="part-page"></span><button id="part-next" class="button outline" data-ready="true" disabled>ถัดไป</button></footer></dialog>
+  <dialog id="picker" aria-labelledby="picker-title"><header class="dialog-header picker-dialog-header"><div class="picker-title-box"><p class="eyebrow">ทะเบียนอุปกรณ์</p><h2 id="picker-title">เลือกอุปกรณ์จาก Part list</h2></div><div class="picker-toolbar"><button type="button" id="picker-add-part" class="button outline mini-btn picker-btn-add" title="เพิ่ม Part ใหม่เข้าสู่ Master List จากหน้านี้" data-ready="true" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>+ เพิ่ม Part Master List</button><button type="button" id="part-refresh" class="button ghost picker-btn-refresh" title="รีเฟรชข้อมูล Part จากชีต" data-ready="true" disabled><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>รีเฟรช Part</button></div><button id="picker-close" class="modal-close-btn" aria-label="ปิดรายการ Part" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div class="dialog-body"><label for="part-query">ค้นหา Part</label><div class="search-control"><input id="part-query" type="search" placeholder="ID, Part number, Description หรือ Brand"><button type="button" id="clear-part-query" class="clear-button" aria-label="ล้างคำค้นหา Part" title="ล้างคำค้นหา Part" hidden>×</button></div><p id="picker-status" class="list-status" role="status"></p><div id="part-results" class="part-results"></div><button id="part-retry" class="button outline" hidden data-ready="true" disabled>ลองใหม่</button></div><footer class="dialog-footer"><button id="part-previous" class="button outline" data-ready="true" disabled>ก่อนหน้า</button><span id="part-page"></span><button id="part-next" class="button outline" data-ready="true" disabled>ถัดไป</button></footer></dialog>
   <dialog id="detail" aria-labelledby="detail-title"><header class="dialog-header"><div><p class="eyebrow">ทะเบียนการติดตั้ง</p><h2 id="detail-title">รายละเอียดและประวัติ</h2></div><button id="detail-close" class="modal-close-btn" aria-label="ปิดรายละเอียด" data-ready="true" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></header><div id="detail-body" class="dialog-body"></div></dialog>
   <dialog id="discard" aria-labelledby="discard-title"><div class="dialog-body"><h2 id="discard-title">ปิดโดยไม่บันทึก?</h2><p>ข้อมูลที่แก้ไขในฟอร์มนี้ยังไม่ได้บันทึก</p></div><footer class="dialog-footer"><button id="keep-editing" class="button outline" autofocus data-ready="true" disabled>กลับไปแก้ไข</button><button id="discard-changes" class="button danger" data-ready="true" disabled>ปิดโดยไม่บันทึก</button></footer></dialog>
 
@@ -3026,6 +3997,10 @@ if (typeof module!=='undefined') module.exports=BomCore;
   }
   function backMachines(){
     try{sessionStorage.removeItem('BOM_LAST_MACHINE');}catch(_){}
+    state.selectMode=false;
+    state.selected.clear();
+    updateSelection();
+    if($('bom-view')) $('bom-view').classList.remove('select-mode-active');
     showMachines();document.title='เลือกเครื่องจักร | อุปกรณ์ประจำเครื่องจักร';
   }
   function computeTotals(rawRows){
@@ -3065,7 +4040,7 @@ if (typeof module!=='undefined') module.exports=BomCore;
     const paged=C.page(ordered,{page:state.page,pageSize});
     state.result={
       ...paged,
-      totals:m.totals||computeTotals(m.rawRows),
+      totals:computeTotals(m.rawRows),
       machine:m.machine,
       line:m.line,
       department:m.department,
@@ -3079,7 +4054,9 @@ if (typeof module!=='undefined') module.exports=BomCore;
   function openMachine(id){
     state.machineId=id;state.page=1;$('query').value='';$('clear-query').hidden=true;$('status').value='';$('history-view').value='';
     state.selectMode=false;
+    state.selected.clear();
     if($('bom-view')) $('bom-view').classList.remove('select-mode-active');
+    updateSelection();
     const m=state.reference?.machines?.find(item=>item.MachineID===id);
     if(m){
       state.deptId=m.DeptID;
@@ -3102,7 +4079,7 @@ if (typeof module!=='undefined') module.exports=BomCore;
       const result=await transport('list',{machineId:state.machineId,history:true,refreshParts:Boolean(refreshParts)});
       if(seq!==state.listSequence)return;
       const rawRows=result.rawRows||result.items.flatMap(g=>g.labels);
-      state.machineData={machine:result.machine,line:result.line,department:result.department,editable:result.editable,asOf:result.asOf,totals:result.totals||computeTotals(rawRows),rawRows};
+      state.machineData={machine:result.machine,line:result.line,department:result.department,editable:result.editable,asOf:result.asOf,totals:computeTotals(rawRows),rawRows};
       state.machineCache[state.machineId]=state.machineData;
       applyClientFilter();
     }catch(e){if(seq===state.listSequence){cleanupSummaryObserver();$('groups').replaceChildren();$('list-status').textContent='โหลดข้อมูลไม่สำเร็จ';pageError(e);}}
@@ -3244,29 +4221,37 @@ if (typeof module!=='undefined') module.exports=BomCore;
         Notes: r.Notes ? `คัดลอกจาก ${state.result?.machine?.MachineCode || ''} · ${r.Notes}` : `คัดลอกจาก ${state.result?.machine?.MachineCode || ''}`
       }));
 
-      try {
+      const BATCH_SIZE = 20;
+      const totalBatches = Math.ceil(labels.length / BATCH_SIZE);
+      for (let b = 0; b < totalBatches; b++) {
+        const batchLabels = labels.slice(b * BATCH_SIZE, (b + 1) * BATCH_SIZE);
+        if (totalBatches > 1) {
+          $('copy-submit-text').textContent = `กำลังคัดลอกชุดที่ ${b + 1}/${totalBatches} (${batchLabels.length} รายการ)…`;
+        }
         const payload = {
           machineId: targetMachineId,
           operationId: crypto.randomUUID(),
-          labels,
-          reason: `คัดลอก ${labels.length} รายการจากเครื่อง ${state.result?.machine?.MachineCode || ''}`
+          labels: batchLabels,
+          reason: `คัดลอก ${labels.length} รายการ${totalBatches > 1 ? ` (ชุดที่ ${b + 1}/${totalBatches})` : ''} จากเครื่อง ${state.result?.machine?.MachineCode || ''}`
         };
-        await transport('add', payload);
-      } catch (addErr) {
-        if (autoSuffix && addErr.message && addErr.message.includes('Label ซ้ำ')) {
-          const suffixed = labels.map(l => ({
-            ...l,
-            Label: l.Label ? `${l.Label}-COPY` : ''
-          }));
-          const retryPayload = {
-            machineId: targetMachineId,
-            operationId: crypto.randomUUID(),
-            labels: suffixed,
-            reason: `คัดลอก ${labels.length} รายการจากเครื่อง ${state.result?.machine?.MachineCode || ''}`
-          };
-          await transport('add', retryPayload);
-        } else {
-          throw addErr;
+        try {
+          await transport('add', payload);
+        } catch (addErr) {
+          if (autoSuffix && addErr.message && addErr.message.includes('Label ซ้ำ')) {
+            const suffixed = batchLabels.map(l => ({
+              ...l,
+              Label: l.Label ? `${l.Label}-COPY` : ''
+            }));
+            const retryPayload = {
+              machineId: targetMachineId,
+              operationId: crypto.randomUUID(),
+              labels: suffixed,
+              reason: `คัดลอก ${labels.length} รายการ${totalBatches > 1 ? ` (ชุดที่ ${b + 1}/${totalBatches})` : ''} จากเครื่อง ${state.result?.machine?.MachineCode || ''}`
+            };
+            await transport('add', retryPayload);
+          } else {
+            throw addErr;
+          }
         }
       }
 
@@ -3304,7 +4289,12 @@ if (typeof module!=='undefined') module.exports=BomCore;
       mobileBtn.classList.toggle('active',next);
       mobileBtn.classList.toggle('primary',next);
       mobileBtn.classList.toggle('outline',!next);
-      mobileBtn.textContent=next?'เสร็จสิ้น':'เลือก';
+      const mIcon=next
+        ? '<svg class="mobile-select-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+        : '<svg class="mobile-select-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M9 12l2 2 4-4"></path></svg>';
+      mobileBtn.innerHTML=mIcon;
+      mobileBtn.title=next?'เสร็จสิ้นการเลือก':'เปิดโหมดเลือกรายการ';
+      mobileBtn.setAttribute('aria-label',next?'เสร็จสิ้นการเลือก':'เปิดโหมดเลือกรายการ');
     }
     const pageWrap=$('select-page-wrap');
     if(pageWrap) pageWrap.hidden=!next;
@@ -3333,14 +4323,14 @@ if (typeof module!=='undefined') module.exports=BomCore;
   function updateSelection(){
     const available=visibleRows().filter(r=>r.RecordStatus==='ACTIVE'&&state.result?.editable);
     const count=state.selected.size;
-    const txt=`เลือก ${count} รายการ${count>50?' · ไม่เกิน 50':''}`;
+    const txt=`เลือก ${count} รายการ${count>500?' · ไม่เกิน 500':''}`;
     const badge=$('selected-count');
     if(badge){
       badge.textContent=txt;
       badge.classList.toggle('has-items',count>0);
     }
     if($('mobile-selected-count')) $('mobile-selected-count').textContent=txt;
-    const canMutate=count>0&&count<=50&&!state.busy;
+    const canMutate=count>0&&count<=500&&!state.busy;
     if($('replace')) $('replace').disabled=!canMutate;
     if($('remove-selected')) $('remove-selected').disabled=!canMutate;
     if($('copy-selected')) $('copy-selected').disabled=!canMutate;
@@ -3478,8 +4468,11 @@ if (typeof module!=='undefined') module.exports=BomCore;
     let filterCount=0;
     if(statusVal) filterCount++;
     if(historyVal) filterCount++;
-    btn.textContent=filterCount>0?`ตัวกรอง (${filterCount})`:'ตัวกรอง';
+    const dot=btn.querySelector('.mobile-filter-dot');
+    if(dot) dot.hidden=(filterCount===0);
     btn.classList.toggle('has-filters',filterCount>0);
+    btn.title=filterCount>0?`ตัวกรอง (${filterCount})`:'ตัวกรอง';
+    btn.setAttribute('aria-label',filterCount>0?`ตัวกรอง (${filterCount})`:'ตัวกรอง');
   }
   function renderDesktopGroup(group,r){
     const details=el('details','group');
@@ -3671,6 +4664,22 @@ if (typeof module!=='undefined') module.exports=BomCore;
       actions.append(missing);
     }
 
+    const activeLabels=(group.labels||[]).filter(row=>row.RecordStatus==='ACTIVE');
+    if(r.editable&&group.part&&activeLabels.length>0){
+      const editLabelsBtn=button('',()=>openEditor('edit',activeLabels,group.part),'button outline mini-btn mobile-edit-labels-btn');
+      editLabelsBtn.title = 'แก้ไข Label ใน Part นี้ (' + activeLabels.length + ' รายการ)';
+      editLabelsBtn.setAttribute('aria-label', 'แก้ไข Label ใน Part นี้ (' + activeLabels.length + ' รายการ)');
+      const iconWrap=el('span','mobile-edit-labels-icon');
+      const tagIcon=svgIcon([
+        ['path',{d:'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'}],
+        ['line',{x1:'7',y1:'7',x2:'7.01',y2:'7'}]
+      ],15);
+      iconWrap.append(el('span','','✎'),tagIcon);
+      const text=el('span','mobile-edit-labels-text','แก้ไข Label');
+      editLabelsBtn.append(iconWrap,text);
+      actions.append(editLabelsBtn);
+    }
+
     const labelList=el('div','mobile-label-list');
     group.labels.forEach(row=>labelList.append(renderMobileLabelCard(row)));
 
@@ -3687,7 +4696,56 @@ if (typeof module!=='undefined') module.exports=BomCore;
     cleanupSummaryObserver();
     const r=state.result;$('machine-code').textContent=r.machine.MachineCode;$('machine-name').textContent=r.machine.MachineName;
     $('machine-context').textContent=r.department.DeptName+' / '+r.line.LineName+(r.editable?'':' • อ่านประวัติเท่านั้น');renderBreadcrumb();document.title=r.machine.MachineCode+' | อุปกรณ์ประจำเครื่องจักร';
-    $('totals').replaceChildren();[[r.totals.parts,'ชนิดอุปกรณ์'],[r.totals.labels,'รายการติดตั้ง'],[r.totals.quantity,'ชิ้นทั้งหมด'],[r.totals.attention,'รายการที่ควรตรวจ']].forEach(([value,label],i)=>{const item=el('div','total'+(i===3?' attention':''));item.append(el('strong','',value),el('span','',label));$('totals').append(item);});
+    $('totals').replaceChildren();
+    const currentStatusFilter = $('status')?.value || '';
+    const activeRows = (state.machineData?.rawRows || []).filter(row => row.RecordStatus === 'ACTIVE');
+    const unknownCount = r.totals.unknown !== undefined 
+      ? r.totals.unknown 
+      : activeRows.filter(row => row.age?.status === 'unknown').length;
+    const totalDefs = [
+      { val: r.totals.parts, label: 'ชนิดอุปกรณ์', filter: '' },
+      { val: r.totals.labels, label: 'รายการติดตั้ง', filter: '' },
+      { val: r.totals.quantity, label: 'ชิ้นทั้งหมด', filter: '' },
+      { val: r.totals.attention, label: 'รายการที่ควรตรวจ', filter: 'attention', isAttention: true },
+      { val: unknownCount, label: 'ยังไม่ทราบกำหนด', filter: 'unknown', isUnknown: true }
+    ];
+    totalDefs.forEach(def => {
+      const isAttention = def.isAttention;
+      const isUnknown = def.isUnknown;
+      const isActive = def.filter && (currentStatusFilter === def.filter);
+      const item = el('div', 'total' + (isAttention ? ' attention' : '') + (isUnknown ? ' unknown' : '') + (def.filter ? ' clickable' : '') + (isActive ? ' is-active' : ''));
+      const strong = el('strong', '');
+      if (isAttention) {
+        strong.innerHTML = '<span class="total-dot red" aria-hidden="true"></span>' + def.val;
+      } else if (isUnknown) {
+        strong.innerHTML = '<span class="total-dot yellow" aria-hidden="true"></span>' + def.val;
+      } else {
+        strong.textContent = def.val;
+      }
+      item.append(strong, el('span', '', def.label));
+      if (def.filter) {
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+        item.title = 'คลิกเพื่อดู' + def.label;
+        item.addEventListener('click', () => {
+          if ($('status').value === def.filter) {
+            $('status').value = '';
+          } else {
+            $('status').value = def.filter;
+          }
+          applyClientFilter();
+        });
+        item.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            item.click();
+          }
+        });
+      }
+      $('totals').append(item);
+    });
+    if ($('qf-unknown-val')) $('qf-unknown-val').textContent = unknownCount;
+    if ($('btn-quick-unknown')) $('btn-quick-unknown').classList.toggle('is-active', currentStatusFilter === 'unknown');
     $('add').disabled=!r.editable;$('select-page').disabled=!r.editable||!r.items.length;if($('btn-toggle-select'))$('btn-toggle-select').disabled=!r.editable||!r.items.length;if($('mobile-toggle-select'))$('mobile-toggle-select').disabled=!r.editable||!r.items.length;if($('bom-view'))$('bom-view').classList.toggle('select-mode-active',state.selectMode);
     const root=$('groups');root.replaceChildren();
     if(!r.items.length){
@@ -4162,45 +5220,48 @@ if (typeof module!=='undefined') module.exports=BomCore;
 
         const panel = el('section', 'bulk-edit-panel');
 
-        // Row 1: Part Info + Inline Date Sync Strip
-        const topBar = el('div', 'bulk-edit-topbar');
-
-        const partChip = el('div', 'bulk-part-chip');
-        const partLabel = el('span', 'chip-label', 'Part');
-        const chosenPart = el('strong', 'chip-value', currentPartNumbers.length === 1 ? currentPartNumbers[0] : 'ใช้ Part เดิมของแต่ละรายการ');
+        // Row 1: Part Info Header
+        const partHeader = el('div', 'bulk-part-header');
+        const partIdentity = el('div', 'bulk-part-identity');
+        const partTag = el('span', 'bulk-part-tag', 'PART MASTER');
+        const chosenPart = el('strong', 'bulk-part-num', currentPartNumbers.length === 1 ? currentPartNumbers[0] : 'ใช้ Part เดิมของแต่ละรายการ');
         chosenPart.id = 'chosen-part';
-        const changePartBtn = button('เปลี่ยน Part', () => openPicker({type: 'edit'}), 'button outline mini-btn');
-        partChip.append(partLabel, chosenPart, changePartBtn);
+        const changePartBtn = button('⇄ เปลี่ยน Part', () => openPicker({type: 'edit'}), 'bulk-change-part-btn');
+        partIdentity.append(partTag, chosenPart, changePartBtn);
 
-        const syncStrip = el('div', 'bulk-date-sync-group');
+        const batchHint = el('span', 'bulk-batch-hint');
+        batchHint.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> กำหนดค่าพร้อมกันทุกรายการ';
+        partHeader.append(partIdentity, batchHint);
+
+        // Row 2: Unified Batch Date Sync Strip (all elements in 1 continuous row, no gap)
+        const syncStrip = el('div', 'bulk-date-sync-strip');
         const defaultDate = rows[0]?.InstalledAt || '';
         const fInstShared = field('InstalledAt', 'วันติดตั้งเริ่มต้น', defaultDate, 'date');
         const fDueShared = field('DueMode', 'กำหนดวันหมดอายุ', rows[0]?.DueMode || 'PART_LIFE', 'select', [['PART_LIFE', 'ตามอายุจาก Part list'], ['MANUAL', 'ระบุวันหมดอายุเอง']]);
         const fManualExpShared = field('ManualExpiryDate', 'วันหมดอายุที่ระบุเอง', rows[0]?.ManualExpiryDate || '', 'date');
 
-        const syncBtn = button('⚡ ปรับใช้วันที่กับทุกรายการ', () => {
+        const syncBtn = button('⚡ นำวันที่ไปใส่ทุกแถว', () => {
           rows.forEach((_, i) => {
             if($('f-InstalledAt-' + i)) $('f-InstalledAt-' + i).value = fv('InstalledAt');
             if($('f-ManualExpiryDate-' + i)) $('f-ManualExpiryDate-' + i).value = fv('ManualExpiryDate');
           });
           editorChanged();
-        }, 'button outline bulk-sync-btn');
-        syncBtn.title = 'นำวันติดตั้งด้านบนไปใส่ในทุกแถวด้านล่าง';
+        }, 'button primary bulk-sync-btn');
+        syncBtn.title = 'นำวันติดตั้งและวันหมดอายุด้านบนไปใส่ในทุกแถวด้านล่าง';
 
         syncStrip.append(fInstShared, fDueShared, fManualExpShared, syncBtn);
-        topBar.append(partChip, syncStrip);
 
-        // Row 2: Slim compact inputs for Reason and Notes
+        // Row 3: Reason and Notes Inputs
         const metaRow = el('div', 'bulk-edit-meta-row');
         const fReason = field('reason', 'เหตุผลการแก้ไข (เว้นว่างได้)', '', 'text');
         const rInput = fReason.querySelector('input');
-        if(rInput) rInput.placeholder = 'ระบุเหตุผล (เว้นว่างได้)';
+        if(rInput) rInput.placeholder = 'ระบุเหตุผล เช่น ย้ายตำแหน่ง, เปลี่ยนสเปค, บันทึกประวัติ...';
         const fNotes = field('Notes', 'หมายเหตุการติดตั้ง (เว้นว่างเพื่อคงข้อมูลเดิม)', '', 'text');
         const nInput = fNotes.querySelector('input');
-        if(nInput) nInput.placeholder = 'เว้นว่างเพื่อคงข้อมูลเดิม';
+        if(nInput) nInput.placeholder = 'เว้นว่างไว้เพื่อคงหมายเหตุเดิมของแต่ละรายการ';
         metaRow.append(fReason, fNotes);
 
-        panel.append(topBar, metaRow);
+        panel.append(partHeader, syncStrip, metaRow);
 
         const listHead = el('div', 'multi-edit-head');
         listHead.id = 'multi-edit-head';
@@ -4650,13 +5711,58 @@ if (typeof module!=='undefined') module.exports=BomCore;
     }
     root.hidden=false;state.reviewed=true;$('save').textContent=e.kind==='remove'?'ยืนยันถอดอุปกรณ์':e.kind==='replace'?'ยืนยันการเปลี่ยน':'ยืนยันบันทึก';
   }
+  async function executeChunkedMutation(kind, payload) {
+    const BATCH_SIZE = 20;
+    if (kind === 'replace' && Array.isArray(payload.targets) && payload.targets.length > BATCH_SIZE) {
+      const targets = payload.targets;
+      const total = Math.ceil(targets.length / BATCH_SIZE);
+      for (let i = 0; i < total; i++) {
+        $('save').textContent = `กำลังเปลี่ยนชุดที่ ${i + 1}/${total}…`;
+        const chunk = targets.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+        await transport('replace', { ...payload, operationId: crypto.randomUUID(), targets: chunk });
+      }
+      return;
+    }
+    if (kind === 'remove' && Array.isArray(payload.targets) && payload.targets.length > BATCH_SIZE) {
+      const targets = payload.targets;
+      const total = Math.ceil(targets.length / BATCH_SIZE);
+      for (let i = 0; i < total; i++) {
+        $('save').textContent = `กำลังถอดชุดที่ ${i + 1}/${total}…`;
+        const chunk = targets.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+        await transport('remove', { ...payload, operationId: crypto.randomUUID(), targets: chunk });
+      }
+      return;
+    }
+    if (kind === 'add' && Array.isArray(payload.labels) && payload.labels.length > BATCH_SIZE) {
+      const labels = payload.labels;
+      const total = Math.ceil(labels.length / BATCH_SIZE);
+      for (let i = 0; i < total; i++) {
+        $('save').textContent = `กำลังบันทึกชุดที่ ${i + 1}/${total}…`;
+        const chunk = labels.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+        await transport('add', { ...payload, operationId: crypto.randomUUID(), labels: chunk });
+      }
+      return;
+    }
+    if (kind === 'edit' && Array.isArray(payload.items) && payload.items.length > BATCH_SIZE) {
+      const items = payload.items;
+      const total = Math.ceil(items.length / BATCH_SIZE);
+      for (let i = 0; i < total; i++) {
+        $('save').textContent = `กำลังบันทึกชุดที่ ${i + 1}/${total}…`;
+        const chunk = items.slice(i * BATCH_SIZE, (i + 1) * BATCH_SIZE);
+        await transport('edit', { ...payload, operationId: crypto.randomUUID(), items: chunk });
+      }
+      return;
+    }
+    await transport(kind, payload);
+  }
+
   async function save(e){
     e.preventDefault();if(state.busy||e.isComposing)return;
     try{
       const payload=state.pendingPayload||buildPayload();
       if(!state.reviewed){reviewPayload(payload);return;}
       state.pendingPayload=payload;state.busy=true;setEditorBusy(true);$('editor-error').textContent='';
-      await transport(state.editor.kind,payload);
+      await executeChunkedMutation(state.editor.kind,payload);
       state.dirty=false;state.editor=null;state.pendingPayload=null;closeDialog('editor');toast('บันทึกข้อมูลแล้ว');delete state.machineCache[state.machineId];await loadBOM(true);$('machine-name').focus();
     }catch(err){
       if(['VALIDATION','CONFLICT','FORBIDDEN','NOT_FOUND','SCHEMA','MOVED','RECOVERY_REQUIRED'].includes(err.code)){state.pendingPayload=null;if(state.editor)state.editor.operationId=crypto.randomUUID();state.reviewed=false;$('review').hidden=true;$('save').textContent='ตรวจข้อมูลก่อนบันทึก';}
@@ -5035,10 +6141,12 @@ if (typeof module!=='undefined') module.exports=BomCore;
     renderQeImagePreview(null);
 
     dialog.showModal();
-    if (initialPartNumber) {
-      $('part-qe-desc').focus();
-    } else {
-      $('part-qe-number').focus();
+    if (window.innerWidth > 640) {
+      if (initialPartNumber) {
+        $('part-qe-desc').focus();
+      } else {
+        $('part-qe-number').focus();
+      }
     }
   }
 
@@ -5104,7 +6212,9 @@ if (typeof module!=='undefined') module.exports=BomCore;
     renderQeImagePreview(currentImgUrl);
 
     dialog.showModal();
-    $('part-qe-number').focus();
+    if (window.innerWidth > 640) {
+      $('part-qe-number').focus();
+    }
   }
 
   function initPartQuickEditorEvents() {
@@ -5551,11 +6661,36 @@ if (typeof module!=='undefined') module.exports=BomCore;
     $("wu-stats-bar").hidden = true;
     $("wu-results").innerHTML = `
       <div class="wu-initial-state">
-        <div class="wu-init-icon" aria-hidden="true">🔍</div>
+        <div class="wu-init-graphic" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
         <p class="wu-init-title">ค้นหาอะไหล่เพื่อดูว่าติดตั้งอยู่ที่เครื่องจักรใดบ้าง</p>
         <p class="wu-init-hint">พิมพ์รหัส Part number, รายละเอียด หรือ Brand เพื่อค้นหาตำแหน่งที่ติดตั้งและจำนวนที่ใช้งานจริงทั่วทั้งโรงงาน</p>
+        <div class="wu-sample-chips">
+          <span class="wu-sample-label">ตัวอย่างค้นหา:</span>
+          <button type="button" class="wu-sample-chip" data-search="Relay">Relay</button>
+          <button type="button" class="wu-sample-chip" data-search="MCB">MCB</button>
+          <button type="button" class="wu-sample-chip" data-search="Sensor">Sensor</button>
+          <button type="button" class="wu-sample-chip" data-search="PLC">PLC</button>
+          <button type="button" class="wu-sample-chip" data-search="Power Supply">Power Supply</button>
+        </div>
       </div>
     `;
+    $("wu-results").querySelectorAll(".wu-sample-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const query = btn.dataset.search;
+        const input = $("wu-search-input");
+        if (input) {
+          input.value = query;
+          $("wu-clear-search").hidden = false;
+          input.focus();
+          performWhereUsedSearch(query);
+        }
+      });
+    });
   }
   function openMachineForPart(machineId, partNumber) {
     $("where-used-dialog")?.close();

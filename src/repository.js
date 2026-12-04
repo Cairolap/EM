@@ -59,6 +59,27 @@ export class Repository {
   }
   return response;
  }
+ async delete(req,table,id,before,response){
+  const statements=[
+   this.db.prepare("INSERT INTO requests VALUES(?,?,?,?,'DONE',?,?)").bind(req.key,req.actor,req.operation,req.payloadHash,JSON.stringify(response),req.now)
+  ];
+  if(table==='parts'){
+   statements.push(this.db.prepare("DELETE FROM equipment_records WHERE part_id=?").bind(id));
+  }
+  statements.push(
+   this.db.prepare(`DELETE FROM ${table} WHERE id=? AND version=?`).bind(id,before.version),
+   this.db.prepare('INSERT INTO mutation_guards VALUES(?,changes())').bind(req.key),
+   this.db.prepare('DELETE FROM mutation_guards WHERE id=?').bind(req.key),
+   this.db.prepare('INSERT INTO audit_events(request_key,actor,operation,entity_id,before_json,after_json,created_at) VALUES(?,?,?,?,?,?,?)').bind(req.key,req.actor,req.operation,id,JSON.stringify(before),null,req.now)
+  );
+  try{await this.db.batch(statements);}catch(error){
+   const replay=await this.db.prepare('SELECT * FROM requests WHERE key=?').bind(req.key).first();
+   if(replay?.status==='DONE'&&replay.payload_hash===req.payloadHash)return JSON.parse(replay.response_json);
+   if(/mutation_guards|changed=1/.test(error.message))conflict();
+   throw error;
+  }
+  return response;
+ }
  async bomRecords(machineId){
   const rows=await this.all('SELECT * FROM equipment_records WHERE machine_id=? ORDER BY created_at ASC',machineId);
   return rows.map(bomRecord);
@@ -237,7 +258,9 @@ export class Repository {
     .bind(req.key,actorId,req.operation,op.MachineID,JSON.stringify(changes.map(c=>c.before)),JSON.stringify({changes:changes.map(c=>c.after),additions}),now)
   );
   try{
-   await this.db.batch(statements);
+   for (let i = 0; i < statements.length; i += 80) {
+    await this.db.batch(statements.slice(i, i + 80));
+   }
   }catch(error){
    if(/mutation_guards|changed=1/.test(error.message))conflict();
    throw error;

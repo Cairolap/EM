@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อประชาสัมพันธ์พลังงาน - Electrical Maintenance</title>
+  <link rel="icon" type="image/png" href="__APP_FAVICON__">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap">
+  <!-- APP_STYLE -->
+</head>
+<body>
+  <div class="en-container">
+    <header class="en-header">
+      <div class="header-left">
+        <div class="title-row">
+          <div class="title-icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="page-title">สื่อประชาสัมพันธ์พลังงาน</h1>
+            <p class="page-subtitle">จัดการรูปภาพและวิดีโอประชาสัมพันธ์ด้านพลังงานสำหรับแสดงผลบนจอ TV</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="/en/tv" target="_blank" class="btn btn-primary btn-tv-launch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          เปิดหน้าจอประชาสัมพันธ์พลังงาน
+        </a>
+      </div>
+    </header>
+
+    <div class="en-grid-layout">
+      <!-- Main Content Left: Media Upload & List -->
+      <main class="en-main-content">
+        <section class="card en-upload-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              จัดการสื่อประชาสัมพันธ์พลังงาน (รูปภาพ / วิดีโอ)
+            </h2>
+          </div>
+
+          <div class="upload-area" id="upload-dropzone">
+            <input type="file" id="file-input" accept="image/jpeg,image/png,video/mp4" style="display:none">
+            <div class="upload-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M12 12v9"></path>
+                <path d="m16 16-4-4-4 4"></path>
+              </svg>
+            </div>
+            <p class="upload-text">คลิก หรือลากไฟล์มาวางเพื่ออัปโหลด</p>
+            <p class="upload-hint">รองรับรูปภาพ (JPG, PNG) และวิดีโอ (MP4) | กด Ctrl + V เพื่อวางรูปภาพ</p>
+            <div id="upload-progress-container" style="display:none" class="upload-progress-bar">
+              <div id="upload-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <form id="form-youtube" class="youtube-add-bar">
+            <input type="url" id="youtube-url-input" placeholder="วางลิงก์ YouTube (เช่น https://www.youtube.com/watch?v=...)" required>
+            <input type="text" id="youtube-title-input" placeholder="ชื่อเรื่อง (ไม่บังคับ)">
+            <button type="submit" class="btn btn-primary btn-youtube-add">เพิ่ม YouTube</button>
+          </form>
+
+          <div class="media-list-header">
+            <span class="media-count" id="media-count-label">0 รายการ</span>
+          </div>
+
+          <div class="media-grid" id="media-grid">
+            <div class="loading-state">กำลังโหลดสื่อประชาสัมพันธ์พลังงาน...</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar: Display Settings (No Safety Stats) -->
+      <aside class="en-sidebar">
+        <section class="card en-settings-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              ตั้งค่าการแสดงผลหน้า TV
+            </h2>
+          </div>
+
+          <form id="form-settings" class="settings-form">
+            <div class="settings-group-box">
+              <h3 class="group-title">สไลด์และเวลา</h3>
+              <div class="form-group">
+                <label for="slide_interval_sec">เวลาเปลี่ยนสไลด์ (วินาที)</label>
+                <input type="number" id="slide_interval_sec" min="5" max="600" value="60">
+              </div>
+              <div class="checkbox-group">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="show_clock" checked>
+                  <span>แสดงนาฬิกาและวันที่บนหน้าจอ TV</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-save-settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              บันทึกการตั้งค่า
+            </button>
+          </form>
+
+          <div class="tv-link-box">
+            <div class="tv-link-label">ลิงก์หน้าจอประชาสัมพันธ์พลังงาน</div>
+            <div class="tv-link-row">
+              <code id="tv-url-display">/en/tv</code>
+              <button type="button" id="btn-copy-tv-url" class="btn-copy" title="คัดลอกลิงก์หน้า TV">คัดลอก</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <!-- APP_SCRIPT -->
+</body>
+</html>

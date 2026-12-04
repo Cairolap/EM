@@ -2,7 +2,7 @@ import {fail} from './errors.js';
 let tokenCache=null;
 export function fileId(source){
  if(!source)return '';
- if(/^[\w-]{20,}$/.test(source))return source;
+ if(/^[\w-]{10,}$/.test(source))return source;
  try{const url=new URL(source);if(!['drive.google.com','docs.google.com'].includes(url.hostname))return '';return url.searchParams.get('id')||url.pathname.match(/\/d\/([\w-]+)/)?.[1]||'';}catch{return '';}
 }
 export function fastBase64Decode(b64) {
@@ -121,6 +121,17 @@ export async function deleteDriveFile(env, fileIdInput){
   return res.ok || res.status===404;
  } catch(_){ return false; }
 }
+export async function trashDriveFile(env, fileIdInput){
+ const id=fileId(fileIdInput); if(!id) return false;
+ try {
+  const res=await call(env,`/drive/v3/files/${encodeURIComponent(id)}?supportsAllDrives=true`,{
+   method:'PATCH',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({trashed:true})
+  });
+  return res.ok || res.status===404;
+ } catch(_){ return false; }
+}
 export async function readPicture(env,scope,source){
  const id=fileId(source);if(!id)fail('IMAGE_SOURCE','รูปนี้ยังไม่ใช่ลิงก์ Drive ที่รองรับ กรุณาตรวจแหล่งรูปเดิม',422);
  const parent=folder(env,scope),meta=await metadata(env,id);
@@ -132,6 +143,15 @@ export async function readPicture(env,scope,source){
  let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
  return {mime:meta.mimeType,base64:btoa(binary)};
 }
+let saTokenCache=null;
+async function serviceAccountToken(env) {
+ if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_PRIVATE_KEY) return null;
+ if (saTokenCache?.client === env.GOOGLE_SERVICE_ACCOUNT_EMAIL && saTokenCache.expires > Date.now()) return saTokenCache.value;
+ const data = await getServiceAccountToken(env.GOOGLE_SERVICE_ACCOUNT_EMAIL, env.GOOGLE_PRIVATE_KEY);
+ saTokenCache = { client: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, value: data.access_token, expires: Date.now() + (data.expires_in - 60) * 1000 };
+ return data.access_token;
+}
+
 export async function streamMedia(env,scope,source,request){
  const id=fileId(source);if(!id)fail('IMAGE_SOURCE','รูปนี้ยังไม่ใช่ลิงก์ Drive ที่รองรับ กรุณาตรวจแหล่งรูปเดิม',422);
  const parent=folder(env,scope),meta=await metadata(env,id);
@@ -140,7 +160,30 @@ export async function streamMedia(env,scope,source,request){
  const headers={};
  const range=request?.headers?.get('Range');
  if(range)headers['Range']=range;
- const response=await call(env,`/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`,{headers});
+ let response=await call(env,`/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`,{headers});
+ if(!response.ok){
+  try {
+   const saAccess = await serviceAccountToken(env);
+   if (saAccess) {
+    response = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media&supportsAllDrives=true`, {
+     headers: { ...headers, Authorization: 'Bearer ' + saAccess },
+     signal: AbortSignal.timeout(25000)
+    });
+   }
+  } catch (_) {}
+ }
+ if(!response.ok){
+  try {
+   const pubRes = await fetch(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`, {
+    headers,
+    signal: AbortSignal.timeout(25000)
+   });
+   const pubCt = pubRes.headers.get('Content-Type') || '';
+   if (pubRes.ok && !pubCt.includes('text/html')) {
+    response = pubRes;
+   }
+  } catch (_) {}
+ }
  if(!response.ok)fail('DRIVE_UNAVAILABLE','อ่านไฟล์ไม่ได้ กรุณาลองใหม่',503);
  const resHeaders=new Headers();
  resHeaders.set('Content-Type',meta.mimeType||'video/mp4');

@@ -48,7 +48,8 @@ test('announcements service CRUD operations', async () => {
           return {
             async all() {
               if (query.includes('FROM announcements')) {
-                return { results: store.announcements };
+                const ch = args[0] || 'main';
+                return { results: store.announcements.filter(a => (a.channel || 'main') === ch) };
               }
               if (query.includes('FROM announcement_settings')) {
                 return { results: [store.settings] };
@@ -58,10 +59,14 @@ test('announcements service CRUD operations', async () => {
             async first() {
               if (query.includes('FROM announcements')) {
                 const id = args[0];
-                return store.announcements.find(a => a.id === id) || null;
+                const ch = args[1] || 'main';
+                return store.announcements.find(a => a.id === id && (a.channel || 'main') === ch) || null;
+              }
+              if (query.includes('FROM announcement_settings')) {
+                return store.settings;
               }
               if (query.includes('FROM image_operations')) {
-                return store.image_ops[0] || null;
+                return store.image_ops.find(op => op.request_key === args[0]) || null;
               }
               return null;
             },
@@ -75,7 +80,8 @@ test('announcements service CRUD operations', async () => {
                   file_name: args[4],
                   file_url: args[5],
                   sort_order: args[6],
-                  is_active: args[7]
+                  is_active: 1,
+                  channel: args[11] || 'main'
                 });
               } else if (query.includes('INSERT OR IGNORE INTO image_operations')) {
                 store.image_ops.push({
@@ -90,7 +96,8 @@ test('announcements service CRUD operations', async () => {
                 });
               } else if (query.includes('DELETE FROM announcements')) {
                 const id = args[0];
-                store.announcements = store.announcements.filter(a => a.id !== id);
+                const ch = args[1] || 'main';
+                store.announcements = store.announcements.filter(a => !(a.id === id && (a.channel || 'main') === ch));
               }
               return { success: true };
             }
@@ -153,5 +160,31 @@ test('announcements service CRUD operations', async () => {
   );
 
   assert.equal(deleteRes.success, true);
+  assert.equal(store.announcements.length, 0);
+
+  // 4. Energy channel ('en') isolation
+  const validPngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const enCreate = await createAnnouncement(
+    mockEnv,
+    mockUser,
+    {
+      title: 'energy-poster.png',
+      mediaType: 'image',
+      image: { name: 'energy-poster.png', mime: 'image/png', base64: validPngBase64 }
+    },
+    'req_en_1',
+    'en'
+  );
+  assert.equal(enCreate.channel, 'en');
+  assert.ok(enCreate.id.startsWith('EN-'));
+
+  const mainList = await listAnnouncements(mockEnv, 'main');
+  const enList = await listAnnouncements(mockEnv, 'en');
+  assert.equal(mainList.items.length, 0);
+  assert.equal(enList.items.length, 1);
+  assert.equal(enList.items[0].title, 'energy-poster.png');
+
+  const enDelete = await deleteAnnouncement(mockEnv, mockUser, enCreate.id, 'en');
+  assert.equal(enDelete.success, true);
   assert.equal(store.announcements.length, 0);
 });

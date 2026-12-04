@@ -18,8 +18,48 @@
   function init() {
     loadAnnouncementsData();
     setupUploadHandlers();
+    setupYouTubeForm();
     setupSettingsForm();
     setInterval(checkLiveState, 3000);
+  }
+
+  function extractYouTubeId(url) {
+    if (!url || typeof url !== 'string') return '';
+    const match = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return match ? match[1] : '';
+  }
+
+  function setupYouTubeForm() {
+    const form = document.getElementById('form-youtube');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const urlInput = document.getElementById('youtube-url-input');
+      const titleInput = document.getElementById('youtube-title-input');
+      const ytUrl = urlInput.value.trim();
+      const ytId = extractYouTubeId(ytUrl);
+      if (!ytId) {
+        showToast('ลิงก์ YouTube ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+        return;
+      }
+      try {
+        const res = await callRPC('announcements.create', {
+          title: titleInput.value.trim() || `YouTube (${ytId})`,
+          media_type: 'video',
+          youtube_url: ytUrl
+        });
+        if (res && res.success) {
+          urlInput.value = '';
+          titleInput.value = '';
+          showToast('เพิ่มวิดีโอ YouTube สำเร็จ');
+          loadAnnouncementsData();
+        } else {
+          showToast(res?.error || 'ไม่สามารถเพิ่มวิดีโอ YouTube ได้');
+        }
+      } catch (err) {
+        showToast(err.message || 'เกิดข้อผิดพลาดในการเพิ่มวิดีโอ YouTube');
+      }
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -65,14 +105,27 @@
       card.className = `media-card ${item.is_active ? 'is-active' : ''} ${isNowPlaying ? 'is-now-playing' : ''}`;
       card.setAttribute('data-id', item.id);
       
-      const mediaUrl = `/api/v1/announcements/media/${item.id}`;
+      const ytId = extractYouTubeId(item.file_url);
+      const mediaUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : `/api/v1/announcements/media/${item.id}`;
       const isVideo = item.media_type === 'video';
 
-      const previewHtml = isVideo
-        ? `<video src="${mediaUrl}" muted preload="metadata"></video>`
-        : `<img src="${mediaUrl}" alt="${escapeHtml(item.title)}" loading="lazy">`;
+      const previewHtml = ytId
+        ? `<img src="${mediaUrl}" alt="${escapeHtml(item.title)}" loading="lazy">`
+        : isVideo
+        ? `<video src="${mediaUrl}" muted preload="metadata" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"></video>
+           <div class="media-error-placeholder" style="display:none;">
+             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+             <span>ไม่พบไฟล์บน Drive</span>
+           </div>`
+        : `<img src="${mediaUrl}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+           <div class="media-error-placeholder" style="display:none;">
+             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+             <span>ไม่พบไฟล์บน Drive</span>
+           </div>`;
 
-      const typeBadge = isVideo
+      const typeBadge = ytId
+        ? `<span class="media-badge" style="background:rgba(220,38,38,0.88)">▶ YouTube</span>`
+        : isVideo
         ? `<span class="media-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Video</span>`
         : `<span class="media-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg> Image</span>`;
 
@@ -88,7 +141,7 @@
         </div>
         <div class="media-card-body">
           <div class="media-filename" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
-          <div class="media-meta">${formatFileSize(item.file_size)} • ${isVideo ? 'MP4' : 'JPG/PNG'}</div>
+          <div class="media-meta">${(() => { if (ytId) return 'YouTube Video'; const s = formatFileSize(item.file_size); return s ? `${s} • ${isVideo ? 'MP4' : 'JPG/PNG'}` : (isVideo ? 'Video MP4' : 'รูปภาพ JPG/PNG'); })()}</div>
           <div class="media-actions">
             <button class="btn-force-show" data-id="${item.id}" title="สั่งให้หน้าจอ TV ข้ามมาเล่นรายการนี้ทันที">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -360,17 +413,20 @@
     });
   }
 
+  let toastTimer = null;
   function showToast(msg) {
     const toast = document.getElementById('toast');
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = msg;
     toast.style.display = 'block';
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.style.display = 'none';
+      toastTimer = null;
     }, 3500);
   }
 
   function formatFileSize(bytes) {
-    if (!bytes || bytes === 0) return '0 B';
+    if (!bytes || bytes === 0 || isNaN(bytes)) return '';
     const k = 1024;
     const sizes = ['B', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));

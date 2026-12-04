@@ -69,7 +69,7 @@ export async function updateUser(env, actor, id, payload) {
 
   const displayName = payload.displayName?.trim() || user.display_name;
   const role = payload.role || user.role;
-  const userType = payload.userType === 'temporary' ? 'temporary' : 'permanent';
+  const userType = payload.userType !== undefined ? (payload.userType === 'temporary' ? 'temporary' : 'permanent') : (user.user_type || 'permanent');
   const expiresAt = userType === 'temporary' ? (payload.expiresAt || user.expires_at) : null;
   const permissions = payload.permissions || JSON.parse(user.permissions_json || '{}');
   const isActive = typeof payload.isActive === 'boolean' ? (payload.isActive ? 1 : 0) : user.is_active;

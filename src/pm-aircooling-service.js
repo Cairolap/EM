@@ -406,14 +406,12 @@ export async function saveAirCoolingUnit(env, actor, data = {}) {
 
   let imageUrl = existing?.image_url || '';
   if (data.imageUrl !== undefined || data.image_url !== undefined) {
-    const passed = String(data.imageUrl || data.image_url || '').trim();
-    if (passed !== '' || isNew) imageUrl = passed;
+    imageUrl = String(data.imageUrl ?? data.image_url ?? '').trim();
   }
 
   let driveFileId = existing?.drive_file_id || '';
   if (data.driveFileId !== undefined || data.drive_file_id !== undefined) {
-    const passed = String(data.driveFileId || data.drive_file_id || '').trim();
-    if (passed !== '' || isNew) driveFileId = passed;
+    driveFileId = String(data.driveFileId ?? data.drive_file_id ?? '').trim();
   }
 
   if (!idTag) fail('VALIDATION', 'กรุณาระบุ ID Tag (เช่น CC-01)');

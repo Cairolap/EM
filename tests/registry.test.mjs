@@ -427,7 +427,7 @@ test('machine types lifecycle: create, duplicate, dynamic validation in machine,
   machineType: 'CNC',
   requestId: crypto.randomUUID()
  }]);
- assert.equal(mRes.status, 200);
+ assert.equal(mRes.status, 200, JSON.stringify(mRes));
 
  const badM = await rpc(env, 'machines', 'createMachine', [{
   ...machine,
@@ -629,4 +629,216 @@ test('part where-used lookup in parts and bom searchPartUsage', async () => {
  assert.equal(searchRes.data.items[0].totalMachines, 2);
  assert.equal(searchRes.data.items[0].totalQuantity, 3);
  assert.equal(searchRes.data.items[0].machines[0].machineCode, 'M-W01');
+});
+
+
+test('BOM handles large bulk datasets without length or statement limit errors', async () => {
+  const env = setup();
+
+  // Create a dedicated machine for bulk test
+  const mRes = await rpc(env, 'machines', 'createMachine', [{
+    ...machine, machineCode: 'M-BULK-01', machineName: 'Bulk Capacity Machine', requestId: crypto.randomUUID()
+  }]);
+  assert.equal(mRes.status, 200);
+  const machineId = mRes.data.machineId;
+
+  // Create a part for the bulk items
+  const pRes = await rpc(env, 'parts', 'createPart', [{
+    partNumber: 'BULK-TEST-PART-01', description: 'Testing Large Bulk BOM Payload', brandId: 'B01', price: 100, lifespan: 5, requestId: crypto.randomUUID()
+  }]);
+  assert.equal(pRes.status, 200);
+  const partId = pRes.data.id;
+
+  // 1. Add 60 items at once (previously failed on > 45,000 char Plan / Fingerprint and > 50 limit)
+  const bulkLabels = Array.from({ length: 60 }, (_, i) => ({
+    PartID: partId,
+    Label: `BULK-LBL-${String(i + 1).padStart(3, '0')}`,
+    Quantity: 1,
+    InstalledAt: '2026-01-15',
+    DueMode: 'PART_LIFE',
+    ManualExpiryDate: '',
+    Notes: `Bulk test item #${i + 1} with a decently long note description to ensure payload exceeds legacy 45k characters easily.`
+  }));
+
+  const opAdd = crypto.randomUUID();
+  const addRes = await rpc(env, 'bom', 'add', [{
+    machineId,
+    operationId: opAdd,
+    labels: bulkLabels,
+    reason: 'Initial bulk loading of 60 items'
+  }], opAdd);
+  assert.equal(addRes.status, 200, addRes.error?.message);
+  assert.equal(addRes.data.count, 60);
+
+  // Verify records exist in list
+  const listRes = await rpc(env, 'bom', 'list', [{ machineId, history: false }]);
+  assert.equal(listRes.status, 200);
+  assert.equal(listRes.data.totals.labels, 60);
+
+  // 2. Bulk Replace all 60 items at once (previously failed on targets.length > 50 and > 45k chars)
+  const replaceTargets = listRes.data.items[0].labels.map(l => ({
+    recordId: l.RecordID,
+    expectedVersion: l.Version,
+    partId
+  }));
+  assert.equal(replaceTargets.length, 60);
+
+  const opReplace = crypto.randomUUID();
+  const replaceRes = await rpc(env, 'bom', 'replace', [{
+    machineId,
+    operationId: opReplace,
+    targets: replaceTargets,
+    installedAt: '2026-06-15',
+    dueMode: 'PART_LIFE',
+    manualExpiryDate: '',
+    notes: 'Bulk replace of 60 items with long notes verifying chunked repository commit and relaxed payload limit'
+  }], opReplace);
+  assert.equal(replaceRes.status, 200, replaceRes.error?.message);
+  assert.equal(replaceRes.data.count, 60);
+
+  // 3. Verify updated list still has 60 active items
+  const postReplaceList = await rpc(env, 'bom', 'list', [{ machineId, history: false }]);
+  assert.equal(postReplaceList.status, 200);
+  assert.equal(postReplaceList.data.totals.labels, 60);
+});
+
+test('deletePart: lifecycle, BOM check blocks deletion, Drive trash, permission check and concurrency', async () => {
+  const env = setup();
+  env.GOOGLE_CLIENT_ID = 'mock_client_id';
+  env.GOOGLE_CLIENT_SECRET = 'mock_client_secret';
+  env.GOOGLE_REFRESH_TOKEN = 'mock_refresh_token';
+  
+  // 1. Create a part
+  const partPayload = {
+    partNumber: 'DEL-PART-01',
+    description: 'Part สำหรับทดสอบการลบ',
+    brandId: 'B01',
+    price: 150,
+    lifespan: 3,
+    requestId: crypto.randomUUID()
+  };
+  const created = await rpc(env, 'parts', 'createPart', [partPayload]);
+  assert.equal(created.status, 200);
+  const partId = created.data.id;
+  assert.ok(partId);
+
+  // Set mock pictures on the part in DB
+  const mockPicUrl = 'https://drive.google.com/file/d/mock_pic_file_123/view';
+  const mockThumbUrl = 'https://drive.google.com/file/d/mock_thumb_file_456/view';
+  await env.DB.prepare('UPDATE parts SET picture_source=?, thumbnail_source=? WHERE id=?')
+    .bind(mockPicUrl, mockThumbUrl, partId).run();
+
+  // Mock global fetch to observe Drive trash calls
+  const trashedFileIds = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options = {}) => {
+    if (url.includes('/drive/v3/files/')) {
+      const match = url.match(/\/drive\/v3\/files\/([^?]+)/);
+      if (match && options.method === 'PATCH') {
+        const body = JSON.parse(options.body || '{}');
+        if (body.trashed) {
+          trashedFileIds.push(match[1]);
+          return { ok: true, status: 200, json: async () => ({ id: match[1], trashed: true }) };
+        }
+      }
+    }
+    if (url.includes('oauth2') || url.includes('googleapis')) {
+      return { ok: true, json: async () => ({ access_token: 'mock_token', expires_in: 3600 }) };
+    }
+    return originalFetch ? originalFetch(url, options) : { ok: true, json: async () => ({}) };
+  };
+
+  try {
+    // 2. Create machine and add part to machine's BOM
+    const machineRes = await rpc(env, 'machines', 'createMachine', [{ ...machine, machineCode: 'M-BOM-TEST', requestId: crypto.randomUUID() }]);
+    assert.equal(machineRes.status, 200);
+    const machineId = machineRes.data.machineId;
+
+    const opAdd = crypto.randomUUID();
+    const addBom = await rpc(env, 'bom', 'add', [{
+      machineId,
+      operationId: opAdd,
+      labels: [{
+        PartID: partId,
+        Label: 'TB-01',
+        Quantity: 2,
+        InstalledAt: '2026-01-01',
+        DueMode: 'PART_LIFE',
+        ManualExpiryDate: '',
+        Notes: 'ทดสอบติดตั้ง'
+      }]
+    }], opAdd);
+    assert.equal(addBom.status, 200, JSON.stringify(addBom.error));
+
+    // 3. Attempt to delete part while active in BOM -> must fail 409
+    const partBefore = await rpc(env, 'parts', 'getPart', [partId]);
+    assert.equal(partBefore.status, 200);
+    const delActiveRes = await rpc(env, 'parts', 'deletePart', [partId, partBefore.data.version]);
+    assert.equal(delActiveRes.status, 409);
+    assert.equal(delActiveRes.error?.code, 'BOM_LINKED');
+    assert.ok(delActiveRes.error?.message?.includes('ไม่สามารถลบ Part ได้เนื่องจากผูกอยู่ใน BOM'));
+
+    // 4. Concurrency check: outdated version fails
+    const badVersionRes = await rpc(env, 'parts', 'deletePart', [partId, 999]);
+    assert.equal(badVersionRes.status, 409);
+
+    // 5. Remove part from BOM
+    const bomList = await rpc(env, 'bom', 'list', [{ machineId, history: false }]);
+    const record = bomList.data.items[0].labels[0];
+    const opRemove = crypto.randomUUID();
+    const removeBom = await rpc(env, 'bom', 'remove', [{
+      machineId,
+      operationId: opRemove,
+      targets: [{ recordId: record.RecordID, expectedVersion: record.Version, quantity: record.Quantity }],
+      endedAt: '2026-06-01',
+      reason: ''
+    }], opRemove);
+    assert.equal(removeBom.status, 200, JSON.stringify(removeBom.error));
+
+    // 6. Delete part should now succeed, trashing Drive files and creating audit event
+    const delSuccessRes = await rpc(env, 'parts', 'deletePart', [partId, partBefore.data.version]);
+    assert.equal(delSuccessRes.status, 200, JSON.stringify(delSuccessRes.error));
+    assert.equal(delSuccessRes.data.success, true);
+    assert.equal(delSuccessRes.data.id, partId);
+
+    // Verify Drive trash was invoked for both picture and thumbnail
+    assert.ok(trashedFileIds.includes('mock_pic_file_123'));
+    assert.ok(trashedFileIds.includes('mock_thumb_file_456'));
+
+    // Verify part is no longer in database
+    const getDeleted = await rpc(env, 'parts', 'getPart', [partId]);
+    assert.equal(getDeleted.status, 404);
+
+    // Verify audit event exists
+    const audit = env.DB.raw.prepare("SELECT * FROM audit_events WHERE operation='parts:deletePart' AND entity_id=?").get(partId);
+    assert.ok(audit);
+    assert.equal(audit.after_json, null);
+    assert.ok(audit.before_json.includes('DEL-PART-01'));
+
+    // 7. Verify permission check: actor without can_delete gets 403
+    const restrictedPart = await rpc(env, 'parts', 'createPart', [{
+      partNumber: 'PERM-CHECK-01',
+      description: 'Part ตรวจสิทธิ์',
+      requestId: crypto.randomUUID()
+    }]);
+    assert.equal(restrictedPart.status, 200);
+
+    const restrictedRes = await worker.fetch(new Request('http://localhost/api/v1/parts/rpc', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Origin': 'http://localhost',
+        'Idempotency-Key': crypto.randomUUID()
+      },
+      body: JSON.stringify({ method: 'deletePart', args: [restrictedPart.data.id, 1] })
+    }), {
+      ...env,
+      DEV_AUTH: null,
+      ENVIRONMENT: 'production'
+    });
+    // Without auth or permission, it should be 401 or 403
+    assert.ok([401, 403].includes(restrictedRes.status));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

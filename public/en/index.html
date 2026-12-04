@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สื่อประชาสัมพันธ์พลังงาน - Electrical Maintenance</title>
+  <link rel="icon" type="image/png" href="/Logo%20small.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap">
+  <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 38%, #f8fafc 100%);
+  min-height: 100vh;
+  color: #0f172a;
+  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.en-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.en-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 18px 22px;
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(2, 132, 199, 0.08);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.title-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.3);
+  flex-shrink: 0;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0c4a6e;
+  margin: 0 0 2px 0;
+  line-height: 1.25;
+}
+
+.page-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  color: #475569;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.en-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #bae6fd;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.06);
+  padding: 22px;
+}
+
+.card-header {
+  margin-bottom: 18px;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0c4a6e;
+  margin: 0;
+}
+
+/* Upload Dropzone */
+.upload-area {
+  border: 2px dashed #7dd3fc;
+  border-radius: 14px;
+  padding: 34px 20px;
+  text-align: center;
+  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
+}
+
+.upload-icon {
+  margin-bottom: 10px;
+}
+
+.upload-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0c4a6e;
+  margin: 0 0 4px 0;
+}
+
+.upload-hint {
+  font-size: 12.5px;
+  color: #64748b;
+  margin: 0;
+}
+
+.upload-progress-bar {
+  width: 100%;
+  height: 7px;
+  background: #e0f2fe;
+  border-radius: 4px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #38bdf8, #0284c7);
+  transition: width 0.2s ease;
+}
+
+.youtube-add-bar {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.youtube-add-bar input[type="url"] {
+  flex: 2;
+  min-width: 220px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  border: 1px solid #bae6fd;
+  border-radius: 9px;
+  background: #f0f9ff;
+  color: #0f172a;
+  outline: none;
+}
+
+.youtube-add-bar input[type="text"] {
+  flex: 1;
+  min-width: 140px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  border: 1px solid #bae6fd;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #0f172a;
+  outline: none;
+}
+
+.youtube-add-bar input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16);
+}
+
+.btn-youtube-add {
+  white-space: nowrap;
+  padding: 9px 16px;
+}
+
+/* Media Cards Grid */
+.media-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  margin-bottom: 14px;
+}
+
+.media-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.media-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #e0f2fe;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.06);
+  cursor: grab;
+}
+
+.media-card:active {
+  cursor: grabbing;
+}
+
+.media-card.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+}
+
+.media-card.drag-over {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.32) !important;
+}
+
+.media-order-badge {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.14);
+  z-index: 4;
+}
+
+.media-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.12);
+}
+
+.media-card.is-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+
+.media-card.is-now-playing {
+  border-color: #0284c7 !important;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.35), 0 8px 20px rgba(2, 132, 199, 0.18) !important;
+}
+
+.media-preview-box {
+  width: 100%;
+  height: 126px;
+  background: #f0f9ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.media-preview-box img,
+.media-preview-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  background: rgba(12, 74, 110, 0.78);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.media-live-badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+  animation: pulse-badge 2s infinite ease-in-out;
+  z-index: 5;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: blink-dot 1s infinite alternate;
+}
+
+@keyframes blink-dot {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+.media-card-body {
+  padding: 11px;
+  background: #ffffff;
+  border-top: 1px solid #e0f2fe;
+}
+
+.media-filename {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0c4a6e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+
+.media-meta {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 9px;
+}
+
+.media-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.btn-force-show {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+}
+
+.btn-force-show:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+}
+
+.media-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.media-order-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.btn-order {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  color: #0369a1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0;
+}
+
+.btn-order:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.btn-order:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-toggle-pill {
+  flex: 1;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  padding: 0 6px;
+}
+
+.btn-toggle-pill.active {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+.btn-toggle-pill:hover {
+  border-color: #0284c7;
+}
+
+.btn-delete {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #ef4444;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.btn-delete:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Sidebar Settings Form */
+.settings-group-box {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0369a1;
+  margin: 0 0 12px 0;
+  letter-spacing: 0.02em;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #334155;
+  margin-bottom: 5px;
+}
+
+.form-group input[type="number"] {
+  width: 100%;
+  padding: 9px 11px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18);
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.custom-checkbox input[type="checkbox"] {
+  accent-color: #0284c7;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.tv-link-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e0f2fe;
+}
+
+.tv-link-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.tv-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 6px 8px 6px 10px;
+}
+
+.tv-link-row code {
+  flex: 1;
+  font-size: 12px;
+  color: #0369a1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-copy {
+  background: #ffffff;
+  color: #0284c7;
+  border: 1px solid #7dd3fc;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.btn-copy:hover {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0c4a6e;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(12, 74, 110, 0.25);
+  font-size: 14px;
+  z-index: 99999;
+}
+
+.loading-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.media-error-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  text-align: center;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .en-grid-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+<nav aria-label="ระบบซ่อมบำรุงไฟฟ้า" class="em-main-nav">
+  <div class="em-nav-container">
+    <div class="em-nav-left">
+      <!-- Hamburger Toggle Button -->
+      <button type="button" id="em-hamburger-btn" class="em-hamburger-btn" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="em-drawer">
+        <svg class="em-icon-menu" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Logo แผนกซ่อมไฟฟ้า -->
+      <a href="/bom/" class="em-brand-link" title="แผนกซ่อมไฟฟ้า">
+        <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
+        <span class="em-brand-text">แผนกซ่อมไฟฟ้า</span>
+      </a>
+    </div>
+
+    <!-- Desktop Navigation Links -->
+    <div class="em-nav-center">
+      <!-- 2. อุปกรณ์ประจำเครื่องจักร with Dropdown -->
+      <div class="em-dropdown em-dropdown-bom">
+        <a href="/bom/" class="em-nav-link em-dropdown-trigger">
+          <span>BoM Parts</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu">
+          <div class="em-dropdown-header">เลือกแผนก</div>
+          <a class="em-dropdown-item" href="/bom/"><span class="em-dept-badge">ALL</span> ทุกแผนก</a>
+          <a class="em-dropdown-item" href="/bom/?dept=CC"><span class="em-dept-badge">CC</span> ฝาจีบ</a>
+          <a class="em-dropdown-item" href="/bom/?dept=PP"><span class="em-dept-badge">PP</span> ฝาเกลียว</a>
+          <a class="em-dropdown-item" href="/bom/?dept=MX"><span class="em-dept-badge">MX</span> ฝาแม็กซี่</a>
+          <a class="em-dropdown-item" href="/bom/?dept=PC"><span class="em-dept-badge">PC</span> ฝาพลาสติก</a>
+          <a class="em-dropdown-item" href="/bom/?dept=PR"><span class="em-dept-badge">PR</span> งานพิมพ์</a>
+          <a class="em-dropdown-item" href="/bom/?dept=OT"><span class="em-dept-badge">OT</span> อื่นๆ</a>
+        </div>
+      </div>
+
+      <!-- 3. โครงสร้าง with Dropdown (Master List, Machines, แผนผังระบบไฟฟ้า) -->
+      <div class="em-dropdown em-dropdown-structure">
+        <a href="/parts/" class="em-nav-link em-dropdown-trigger">
+          <span>โครงสร้าง</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu">
+          <a class="em-dropdown-item" href="/parts/"><span class="em-item-icon">▤</span> Master List</a>
+          <a class="em-dropdown-item" href="/machines/"><span class="em-item-icon">⚙️</span> Machines</a>
+          <a class="em-dropdown-item" href="/electrical-diagram/"><span class="em-item-icon">⚡</span> แผนผังระบบไฟฟ้า</a>
+        </div>
+      </div>
+
+      <!-- 5. จัดการ Order PM with Dropdown -->
+      <div class="em-dropdown em-dropdown-pm">
+        <a href="/pm/" class="em-nav-link em-dropdown-trigger">
+          <span>PM</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu">
+          <a class="em-dropdown-item" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
+          <a class="em-dropdown-item" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
+          <a class="em-dropdown-item" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
+        </div>
+      </div>
+
+      <!-- 6. ค่าใช้จ่าย PM & ค่าใช้จ่ายแผนก with Dropdown -->
+      <div class="em-dropdown em-dropdown-pm-expenses">
+        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger">
+          <span>ค่าใช้จ่าย</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu">
+          <a class="em-dropdown-item" href="/pm-expenses/?tab=table"><span class="em-item-icon">📑</span> รายการค่าใช้จ่าย PM</a>
+          <a class="em-dropdown-item" href="/pm-expenses/?tab=dashboard"><span class="em-item-icon">📈</span> Dashboard งบประมาณ</a>
+          <a class="em-dropdown-item" href="/department-pay/"><span class="em-item-icon">💳</span> ค่าใช้จ่ายแผนก (Dept Pay)</a>
+        </div>
+      </div>
+
+      <!-- 7. จัดซื้อ & สโตร์ (PR & Store Tracker) -->
+      <a class="em-nav-link" href="/pr-tracker/">
+        <span>จัดซื้อ &amp; สโตร์</span>
+      </a>
+
+      <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
+      <div class="em-dropdown em-dropdown-announcements">
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger active" aria-current="page">
+          <span>สื่อประชาสัมพันธ์</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu" style="min-width:225px">
+          <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
+          <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
+          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
+          <a class="em-dropdown-item active" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: User management and account -->
+    <div class="em-nav-right">
+      <a id="em-nav-users" class="em-nav-link" style="display:none" href="/users/">จัดการผู้ใช้งาน</a>
+      <span id="em-user-badge" class="em-user-badge"></span>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer Overlay & Sidebar -->
+  <div id="em-drawer-overlay" class="em-drawer-overlay" aria-hidden="true"></div>
+  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก">
+    <div class="em-drawer-header">
+      <div class="em-drawer-brand">
+        <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
+        <div class="em-drawer-brand-text">
+          <strong>แผนกซ่อมไฟฟ้า</strong>
+          <small>ระบบซ่อมบำรุงไฟฟ้า</small>
+        </div>
+      </div>
+      <button type="button" id="em-drawer-close" class="em-drawer-close" aria-label="ปิดเมนู">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="em-drawer-content">
+      <!-- User Info Card in Drawer -->
+      <div id="em-drawer-user-card" class="em-drawer-user-card"></div>
+
+      <nav class="em-drawer-nav">
+        <!-- 2. อุปกรณ์ประจำเครื่องจักร Accordion -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="false">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              BoM Parts
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist" style="display:none;">
+            <a class="em-drawer-subitem" href="/bom/"><span class="em-dept-badge">ALL</span> ทุกแผนก</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=CC"><span class="em-dept-badge">CC</span> ฝาจีบ</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=PP"><span class="em-dept-badge">PP</span> ฝาเกลียว</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=MX"><span class="em-dept-badge">MX</span> ฝาแม็กซี่</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=PC"><span class="em-dept-badge">PC</span> ฝาพลาสติก</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=PR"><span class="em-dept-badge">PR</span> งานพิมพ์</a>
+            <a class="em-drawer-subitem" href="/bom/?dept=OT"><span class="em-dept-badge">OT</span> อื่นๆ</a>
+          </div>
+        </div>
+
+        <!-- 3. โครงสร้าง Accordion (Master List, Machines, แผนผังระบบไฟฟ้า) -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="false">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              โครงสร้าง
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist" style="display:none;">
+            <a class="em-drawer-subitem" href="/parts/"><span class="em-item-icon">▤</span> Master List</a>
+            <a class="em-drawer-subitem" href="/machines/"><span class="em-item-icon">⚙️</span> Machines</a>
+            <a class="em-drawer-subitem" href="/electrical-diagram/"><span class="em-item-icon">⚡</span> แผนผังระบบไฟฟ้า</a>
+          </div>
+        </div>
+
+        <!-- 5. จัดการ Order PM Accordion -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="false">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              PM
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist" style="display:none;">
+            <a class="em-drawer-subitem" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
+            <a class="em-drawer-subitem" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
+            <a class="em-drawer-subitem" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
+          </div>
+        </div>
+
+        <!-- 6. ค่าใช้จ่าย PM & แผนก Accordion -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="false">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              ค่าใช้จ่าย PM &amp; แผนก
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist" style="display:none;">
+            <a class="em-drawer-subitem" href="/pm-expenses/?tab=table"><span class="em-item-icon">📑</span> รายการค่าใช้จ่าย PM</a>
+            <a class="em-drawer-subitem" href="/pm-expenses/?tab=dashboard"><span class="em-item-icon">📈</span> Dashboard งบประมาณ</a>
+            <a class="em-drawer-subitem" href="/department-pay/"><span class="em-item-icon">💳</span> ค่าใช้จ่ายแผนก (Department Pay)</a>
+          </div>
+        </div>
+
+        <!-- 7. จัดซื้อ & สโตร์ (PR & Store Tracker) -->
+        <a class="em-drawer-link" href="/pr-tracker/">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          จัดซื้อ &amp; สโตร์
+        </a>
+
+        <!-- 8. สื่อประชาสัมพันธ์ Accordion -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="true">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              สื่อประชาสัมพันธ์
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist">
+            <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
+            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem active" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          </div>
+        </div>
+
+        <!-- 6. จัดการผู้ใช้งาน -->
+        <a id="em-drawer-nav-users" class="em-drawer-link" style="display:none" href="/users/">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          จัดการผู้ใช้งาน
+        </a>
+      </nav>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="em-drawer-footer" class="em-drawer-footer"></div>
+  </aside>
+</nav>
+
+<style>
+/* --- UNIFIED ELECTRICAL MAINTENANCE NAVIGATION BAR --- */
+html, body {
+  margin: 0;
+  padding: 0;
+}
+.em-main-nav,
+.em-main-nav *,
+.em-main-nav *::before,
+.em-main-nav *::after {
+  box-sizing: border-box;
+}
+.em-main-nav {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 10000;
+  background: #0d1e38;
+  color: #ffffff;
+  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  box-shadow: 0 4px 20px rgba(10, 25, 47, 0.35);
+}
+.em-nav-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  height: 54px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.em-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.em-hamburger-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #f1f5f9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+.em-hamburger-btn:hover {
+  background: rgba(14, 165, 233, 0.2);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: scale(1.04);
+}
+.em-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #ffffff;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: opacity 0.2s;
+}
+.em-brand-link:hover { opacity: 0.92; }
+.em-brand-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 2px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.em-brand-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Nav Links & Dropdowns */
+.em-nav-center {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+}
+.em-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 5px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.em-nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.em-nav-link.active {
+  color: #ffffff;
+  font-weight: 600;
+  background: rgba(14, 165, 233, 0.18);
+  border-bottom-color: #38bdf8;
+}
+.em-caret {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s ease;
+  opacity: 0.7;
+}
+
+/* Dropdown Menu */
+.em-dropdown {
+  position: relative;
+}
+.em-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 180px;
+  background: #0f223d;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 7px;
+  padding: 5px;
+  box-shadow: 0 12px 28px rgba(7, 16, 33, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  z-index: 10001;
+}
+.em-dropdown:hover .em-dropdown-menu,
+.em-dropdown.is-open .em-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.em-dropdown:hover .em-caret,
+.em-dropdown.is-open .em-caret {
+  transform: rotate(180deg);
+}
+.em-dropdown-header {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  padding: 4px 8px 3px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  margin-bottom: 3px;
+}
+.em-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 12px;
+  border-radius: 5px;
+  transition: all 0.15s ease;
+}
+.em-dropdown-item:hover {
+  background: rgba(14, 165, 233, 0.22);
+  color: #ffffff;
+}
+.em-dropdown-item.active {
+  background: rgba(14, 165, 233, 0.25);
+  color: #7dd3fc;
+  font-weight: 600;
+}
+.em-dept-badge {
+  display: inline-block;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 1px 5px;
+  background: rgba(14, 165, 233, 0.18);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 4px;
+}
+.em-item-icon {
+  font-size: 13px;
+  width: 16px;
+  text-align: center;
+  color: #38bdf8;
+}
+
+/* Right User Info Badge */
+.em-nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.em-user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+/* Mobile Drawer Elements */
+.em-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 10002;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+.em-drawer-overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+.em-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  background: #0a1728;
+  color: #ffffff;
+  z-index: 10003;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+}
+.em-drawer.is-active {
+  transform: translateX(0);
+}
+.em-drawer-header {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.em-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.em-drawer-brand-text strong {
+  display: block;
+  font-size: 14.5px;
+  color: #ffffff;
+}
+.em-drawer-brand-text small {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.em-drawer-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.em-drawer-close:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.08);
+}
+.em-drawer-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.em-drawer-user-card {
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+.em-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.em-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+}
+.em-drawer-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+.em-drawer-link.active {
+  background: rgba(14, 165, 233, 0.18);
+  color: #38bdf8;
+  font-weight: 600;
+  border-left: 3px solid #38bdf8;
+}
+.em-drawer-group {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  margin-bottom: 2px;
+  overflow: hidden;
+}
+.em-drawer-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.em-drawer-group-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.em-drawer-group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.em-drawer-arrow {
+  transition: transform 0.2s ease;
+  color: #94a3b8;
+}
+.em-drawer-group-btn[aria-expanded="true"] .em-drawer-arrow {
+  transform: rotate(180deg);
+  color: #38bdf8;
+}
+.em-drawer-sublist {
+  padding: 4px 8px 10px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.em-drawer-subitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #94a3b8;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+.em-drawer-subitem:hover {
+  color: #ffffff;
+  background: rgba(14, 165, 233, 0.18);
+}
+.em-drawer-subitem.active {
+  color: #38bdf8;
+  background: rgba(14, 165, 233, 0.22);
+  font-weight: 600;
+}
+.em-drawer-footer {
+  padding: 14px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .em-hamburger-btn {
+    display: inline-flex;
+  }
+  .em-nav-center {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .em-nav-right {
+    display: none;
+  }
+  .em-nav-container {
+    padding: 0 14px;
+  }
+  .em-nav-left {
+    min-width: 0;
+  }
+  .em-brand-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+</style>
+
+  <div class="en-container">
+    <header class="en-header">
+      <div class="header-left">
+        <div class="title-row">
+          <div class="title-icon-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="page-title">สื่อประชาสัมพันธ์พลังงาน</h1>
+            <p class="page-subtitle">จัดการรูปภาพและวิดีโอประชาสัมพันธ์ด้านพลังงานสำหรับแสดงผลบนจอ TV</p>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="/en/tv" target="_blank" class="btn btn-primary btn-tv-launch">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          เปิดหน้าจอประชาสัมพันธ์พลังงาน
+        </a>
+      </div>
+    </header>
+
+    <div class="en-grid-layout">
+      <!-- Main Content Left: Media Upload & List -->
+      <main class="en-main-content">
+        <section class="card en-upload-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              จัดการสื่อประชาสัมพันธ์พลังงาน (รูปภาพ / วิดีโอ)
+            </h2>
+          </div>
+
+          <div class="upload-area" id="upload-dropzone">
+            <input type="file" id="file-input" accept="image/jpeg,image/png,video/mp4" style="display:none">
+            <div class="upload-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="1.8">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                <path d="M12 12v9"></path>
+                <path d="m16 16-4-4-4 4"></path>
+              </svg>
+            </div>
+            <p class="upload-text">คลิก หรือลากไฟล์มาวางเพื่ออัปโหลด</p>
+            <p class="upload-hint">รองรับรูปภาพ (JPG, PNG) และวิดีโอ (MP4) | กด Ctrl + V เพื่อวางรูปภาพ</p>
+            <div id="upload-progress-container" style="display:none" class="upload-progress-bar">
+              <div id="upload-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <form id="form-youtube" class="youtube-add-bar">
+            <input type="url" id="youtube-url-input" placeholder="วางลิงก์ YouTube (เช่น https://www.youtube.com/watch?v=...)" required>
+            <input type="text" id="youtube-title-input" placeholder="ชื่อเรื่อง (ไม่บังคับ)">
+            <button type="submit" class="btn btn-primary btn-youtube-add">เพิ่ม YouTube</button>
+          </form>
+
+          <div class="media-list-header">
+            <span class="media-count" id="media-count-label">0 รายการ</span>
+          </div>
+
+          <div class="media-grid" id="media-grid">
+            <div class="loading-state">กำลังโหลดสื่อประชาสัมพันธ์พลังงาน...</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Right Sidebar: Display Settings (No Safety Stats) -->
+      <aside class="en-sidebar">
+        <section class="card en-settings-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              ตั้งค่าการแสดงผลหน้า TV
+            </h2>
+          </div>
+
+          <form id="form-settings" class="settings-form">
+            <div class="settings-group-box">
+              <h3 class="group-title">สไลด์และเวลา</h3>
+              <div class="form-group">
+                <label for="slide_interval_sec">เวลาเปลี่ยนสไลด์ (วินาที)</label>
+                <input type="number" id="slide_interval_sec" min="5" max="600" value="60">
+              </div>
+              <div class="checkbox-group">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="show_clock" checked>
+                  <span>แสดงนาฬิกาและวันที่บนหน้าจอ TV</span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-save-settings">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+              บันทึกการตั้งค่า
+            </button>
+          </form>
+
+          <div class="tv-link-box">
+            <div class="tv-link-label">ลิงก์หน้าจอประชาสัมพันธ์พลังงาน</div>
+            <div class="tv-link-row">
+              <code id="tv-url-display">/en/tv</code>
+              <button type="button" id="btn-copy-tv-url" class="btn-copy" title="คัดลอกลิงก์หน้า TV">คัดลอก</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <script>
+(() => {
+ 'use strict';
+ const scope = location.pathname.startsWith('/parts') ? 'parts'
+  : location.pathname.startsWith('/bom') ? 'bom'
+  : location.pathname.startsWith('/announcements') ? 'announcements'
+  : (location.pathname === '/en' || location.pathname.startsWith('/en/')) ? 'en'
+  : location.pathname.startsWith('/users') ? 'users'
+  : location.pathname.startsWith('/pm-expenses') ? 'pm-expenses'
+  : location.pathname.startsWith('/pm-aircooling') ? 'pm-aircooling'
+  : location.pathname.startsWith('/pm') ? 'pm'
+  : location.pathname.startsWith('/pr-tracker') ? 'pr-tracker'
+  : location.pathname.startsWith('/electrical-diagram') ? 'electrical'
+  : location.pathname.startsWith('/department-pay') ? 'department-pay'
+  : 'machines';
+ const inFlight = new Map();
+
+ let loginPromise = null;
+ let currentUser = null;
+
+ function ensureLoginModal() {
+  let modal = document.getElementById('em-auth-overlay');
+  if (modal) return modal;
+
+  const style = document.createElement('style');
+  style.textContent = `
+   #em-auth-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; z-index: 99999;
+   }
+   .em-auth-card {
+    background: #ffffff; color: #1e293b; border-radius: 12px; width: 100%; max-width: 380px;
+    padding: 28px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+    font-family: inherit;
+   }
+   .em-auth-title { font-size: 18px; font-weight: 700; color: #0d1e38; margin-bottom: 6px; }
+   .em-auth-sub { font-size: 13px; color: #64748b; margin-bottom: 20px; line-height: 1.4; }
+   .em-auth-field { margin-bottom: 14px; text-align: left; }
+   .em-auth-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+   .em-auth-input {
+    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;
+    box-sizing: border-box; transition: border-color 0.2s;
+   }
+   .em-auth-input:focus { outline: none; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+   .em-auth-btn {
+    width: 100%; padding: 10px; background: #0284c7; color: #ffffff; border: none; border-radius: 6px;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 8px;
+   }
+   .em-auth-btn:hover { background: #0369a1; }
+   .em-auth-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+   .em-auth-err { font-size: 13px; color: #dc2626; margin-top: 10px; min-height: 18px; text-align: center; }
+  `;
+  document.head.appendChild(style);
+
+  modal = document.createElement('div');
+  modal.id = 'em-auth-overlay';
+  modal.style.display = 'none';
+  modal.innerHTML = `
+   <div class="em-auth-card">
+    <div class="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
+    <div class="em-auth-sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบทะเบียนและอุปกรณ์<br><small style="color:#94a3b8">(บัญชีเริ่มต้น: admin / admin1234)</small></div>
+    <form id="em-auth-form">
+     <div class="em-auth-field">
+      <label class="em-auth-label" for="em-auth-user">ชื่อผู้ใช้ (Username)</label>
+      <input class="em-auth-input" id="em-auth-user" type="text" autocomplete="username" required placeholder="admin">
+     </div>
+     <div class="em-auth-field">
+      <label class="em-auth-label" for="em-auth-pass">รหัสผ่าน (Password)</label>
+      <input class="em-auth-input" id="em-auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
+     </div>
+     <button class="em-auth-btn" id="em-auth-submit" type="submit">เข้าสู่ระบบ</button>
+     <div class="em-auth-err" id="em-auth-error"></div>
+    </form>
+   </div>
+  `;
+  document.body.appendChild(modal);
+
+  const form = modal.querySelector('#em-auth-form');
+  const errEl = modal.querySelector('#em-auth-error');
+  const btn = modal.querySelector('#em-auth-submit');
+
+  form.onsubmit = async (e) => {
+   e.preventDefault();
+   errEl.textContent = '';
+   btn.disabled = true;
+   btn.textContent = 'กำลังเข้าสู่ระบบ...';
+
+   const username = modal.querySelector('#em-auth-user').value.trim();
+   const password = modal.querySelector('#em-auth-pass').value;
+
+   try {
+    const res = await fetch('/api/v1/auth/login', {
+     method: 'POST',
+     credentials: 'same-origin',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({ username, password })
+    });
+    const result = await res.json();
+    if (!result.ok) throw new Error(result.error?.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+    currentUser = result.data;
+    window.currentUser = currentUser;
+    window.EM_CURRENT_USER = currentUser;
+    try { localStorage.setItem('em_last_activity_at', String(Date.now())); } catch (_) {}
+    updateBadge();
+    modal.style.display = 'none';
+
+    if (result.data.mustChangePassword) {
+     await promptForceChangePassword();
+    }
+
+    if (loginPromise) {
+     const resolve = loginPromise.resolve;
+     loginPromise = null;
+     resolve(currentUser);
+    }
+   } catch (err) {
+    errEl.textContent = err.message || 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่';
+   } finally {
+    btn.disabled = false;
+    btn.textContent = 'เข้าสู่ระบบ';
+   }
+  };
+
+  return modal;
+ }
+
+ function promptForceChangePassword() {
+  return new Promise((resolve) => {
+   let modal = document.getElementById('em-force-pass-overlay');
+   if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'em-force-pass-overlay';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100000;';
+    modal.innerHTML = `
+     <div class="em-auth-card">
+      <div class="em-auth-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
+      <div class="em-auth-sub">รหัสผ่านปัจจุบันต่ำกว่า 5 ตัวอักษร หรือได้รับการรีเซ็ต เพื่อความปลอดภัยกรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 5 ตัวอักษร)</div>
+      <form id="em-force-pass-form">
+       <div class="em-auth-field">
+        <label class="em-auth-label" for="em-new-pass">รหัสผ่านใหม่</label>
+        <input class="em-auth-input" id="em-new-pass" type="password" required minlength="5" placeholder="อย่างน้อย 5 ตัวอักษร">
+       </div>
+       <div class="em-auth-field">
+        <label class="em-auth-label" for="em-conf-pass">ยืนยันรหัสผ่านใหม่</label>
+        <input class="em-auth-input" id="em-conf-pass" type="password" required minlength="5" placeholder="พิมพ์ซ้ำอีกครั้ง">
+       </div>
+       <button class="em-auth-btn" id="em-force-submit" type="submit">บันทึกรหัสผ่านใหม่</button>
+       <div class="em-auth-err" id="em-force-err"></div>
+      </form>
+     </div>
+    `;
+    document.body.appendChild(modal);
+   }
+
+   modal.style.display = 'flex';
+   const form = modal.querySelector('#em-force-pass-form');
+   const errEl = modal.querySelector('#em-force-err');
+   const btn = modal.querySelector('#em-force-submit');
+   errEl.textContent = '';
+
+   form.onsubmit = async (e) => {
+    e.preventDefault();
+    errEl.textContent = '';
+    const p1 = modal.querySelector('#em-new-pass').value;
+    const p2 = modal.querySelector('#em-conf-pass').value;
+    if (p1 !== p2) {
+     errEl.textContent = 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+     return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'กำลังบันทึก...';
+    try {
+     const res = await fetch('/api/v1/auth/change-password', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ newPassword: p1 })
+     });
+     const r = await res.json();
+     if (!r.ok) throw new Error(r.error?.message || 'เปลี่ยนรหัสผ่านไม่สำเร็จ');
+     modal.style.display = 'none';
+     if (currentUser) currentUser.mustChangePassword = false;
+     resolve();
+    } catch (err) {
+     errEl.textContent = err.message || 'บันทึกรหัสผ่านไม่สำเร็จ';
+    } finally {
+     btn.disabled = false;
+     btn.textContent = 'บันทึกรหัสผ่านใหม่';
+    }
+   };
+  });
+ }
+
+ function promptLogin() {
+  if (loginPromise) return loginPromise.promise;
+  const modal = ensureLoginModal();
+  modal.style.display = 'flex';
+  const errEl = modal.querySelector('#em-auth-error');
+  if (errEl) errEl.textContent = '';
+  const userInput = modal.querySelector('#em-auth-user');
+  if (userInput) { userInput.value = ''; userInput.focus(); }
+  const passInput = modal.querySelector('#em-auth-pass');
+  if (passInput) passInput.value = '';
+
+  let resolve, reject;
+  const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+  loginPromise = { promise, resolve, reject };
+  return promise;
+ }
+
+ function initNavUI() {
+    const hamburgerBtn = document.getElementById('em-hamburger-btn');
+    const drawer = document.getElementById('em-drawer');
+    const overlay = document.getElementById('em-drawer-overlay');
+    const closeBtn = document.getElementById('em-drawer-close');
+
+    function openDrawer() {
+      if (drawer) {
+        drawer.classList.add('is-active');
+        hamburgerBtn?.setAttribute('aria-expanded', 'true');
+      }
+      if (overlay) overlay.classList.add('is-active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      if (drawer) {
+        drawer.classList.remove('is-active');
+        hamburgerBtn?.setAttribute('aria-expanded', 'false');
+      }
+      if (overlay) overlay.classList.remove('is-active');
+      document.body.style.overflow = '';
+    }
+
+    if (hamburgerBtn) hamburgerBtn.onclick = openDrawer;
+    if (closeBtn) closeBtn.onclick = closeDrawer;
+    if (overlay) overlay.onclick = closeDrawer;
+
+    // Drawer accordions
+    document.querySelectorAll('.em-drawer-group-btn').forEach(btn => {
+      btn.onclick = () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        const sublist = btn.nextElementSibling;
+        if (sublist) {
+          sublist.style.display = expanded ? 'none' : 'flex';
+        }
+      };
+    });
+
+    // Auto-handle ?dept= in Equipment BOM
+    if (location.pathname.startsWith('/bom')) {
+      const params = new URLSearchParams(location.search);
+      const targetDept = params.get('dept');
+      if (targetDept) {
+        try {
+          sessionStorage.setItem('BOM_LAST_DEPT', targetDept);
+          sessionStorage.removeItem('BOM_LAST_LINE');
+          sessionStorage.removeItem('BOM_LAST_MACHINE');
+        } catch (_) {}
+      } else if (!location.search && !sessionStorage.getItem('BOM_LAST_MACHINE')) {
+        try {
+          sessionStorage.removeItem('BOM_LAST_DEPT');
+          sessionStorage.removeItem('BOM_LAST_LINE');
+        } catch (_) {}
+      }
+    }
+
+    // Auto-handle ?view=bulk or ?action=add in Parts
+    if (location.pathname.startsWith('/parts')) {
+      const params = new URLSearchParams(location.search);
+      if (params.get('view') === 'bulk' || params.get('action') === 'bulk' || location.hash === '#bulk') {
+        let attempts = 0;
+        const checkBulk = () => {
+          if (typeof window.switchView === 'function') {
+            window.switchView('bulk');
+          } else {
+            const btn = document.getElementById('nav-bulk') || document.getElementById('bulk-add-btn');
+            if (btn) btn.click();
+            else if (++attempts < 40) setTimeout(checkBulk, 80);
+          }
+        };
+        setTimeout(checkBulk, 80);
+      } else if (params.get('view') === 'batch' || location.hash === '#batch') {
+        let attempts = 0;
+        const checkBatch = () => {
+          if (typeof window.switchView === 'function') {
+            window.switchView('batch');
+          } else {
+            const btn = document.getElementById('nav-batch');
+            if (btn) btn.click();
+            else if (++attempts < 40) setTimeout(checkBatch, 80);
+          }
+        };
+        setTimeout(checkBatch, 80);
+      } else if (params.get('action') === 'add') {
+        let attempts = 0;
+        const checkAddBtn = () => {
+          const btn = document.getElementById('add-part');
+          if (btn && !btn.disabled) {
+            btn.click();
+          } else if (++attempts < 30) {
+            setTimeout(checkAddBtn, 100);
+          }
+        };
+        setTimeout(checkAddBtn, 300);
+      }
+
+      // Smooth in-page switching when clicking parts dropdown items
+      document.querySelectorAll('a[href*="/parts"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+          if (!location.pathname.startsWith('/parts') || typeof window.switchView !== 'function') return;
+          const href = a.getAttribute('href') || '';
+          if (href.includes('view=bulk') || href.includes('action=bulk') || href.includes('#bulk')) {
+            e.preventDefault();
+            history.pushState(null, '', '/parts/?view=bulk');
+            window.switchView('bulk');
+          } else if (href.includes('view=batch') || href.includes('#batch')) {
+            e.preventDefault();
+            history.pushState(null, '', '/parts/?view=batch');
+            window.switchView('batch');
+          } else if (href === '/parts/' || href === '/parts') {
+            e.preventDefault();
+            history.pushState(null, '', '/parts/');
+            window.switchView('catalog');
+          }
+        });
+      });
+    }
+  }
+
+  function updateBadge() {
+    const badge = document.getElementById('em-user-badge');
+    const navUsers = document.getElementById('em-nav-users');
+    const drawerNavUsers = document.getElementById('em-drawer-nav-users');
+    const drawerUserCard = document.getElementById('em-drawer-user-card');
+    const drawerFooter = document.getElementById('em-drawer-footer');
+
+    const canManageUsers = currentUser && (currentUser.role === 'admin' || currentUser.permissions?.users === 'admin');
+    if (navUsers) navUsers.style.display = canManageUsers ? 'inline-flex' : 'none';
+    if (drawerNavUsers) drawerNavUsers.style.display = canManageUsers ? 'flex' : 'none';
+
+    try {
+      window.dispatchEvent(new CustomEvent('em-auth-changed', { detail: currentUser }));
+    } catch (_) {}
+
+    if (!currentUser) {
+      if (badge) {
+        badge.innerHTML = '<button id="em-open-login" style="background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 8px rgba(2,132,199,0.3)">เข้าสู่ระบบ</button>';
+        const btn = document.getElementById('em-open-login');
+        if (btn) btn.onclick = () => promptLogin();
+      }
+      if (drawerUserCard) {
+        drawerUserCard.innerHTML = '<div style="font-size:13px;color:#94a3b8;margin-bottom:8px">ยังไม่ได้เข้าสู่ระบบ</div><button id="em-drawer-open-login" style="width:100%;background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">เข้าสู่ระบบ</button>';
+        const dBtn = document.getElementById('em-drawer-open-login');
+        if (dBtn) dBtn.onclick = () => {
+          const overlay = document.getElementById('em-drawer-overlay');
+          const drawer = document.getElementById('em-drawer');
+          if (drawer) drawer.classList.remove('is-active');
+          if (overlay) overlay.classList.remove('is-active');
+          document.body.style.overflow = '';
+          promptLogin();
+        };
+      }
+      if (drawerFooter) drawerFooter.innerHTML = '';
+      return;
+    }
+
+    const roleTh = currentUser.role === 'admin' ? 'ผู้ดูแลระบบ' : currentUser.role === 'editor' ? 'แก้ไขได้' : 'ดูอย่างเดียว';
+
+    if (badge) {
+      badge.innerHTML = `
+        <span style="color:#e2e8f0;display:inline-flex;align-items:center;gap:5px;font-size:11.5px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <strong style="font-weight:600">${currentUser.displayName || currentUser.username}</strong>
+          <span style="font-size:10.5px;color:#94a3b8">(${roleTh})</span>
+        </span>
+        <button id="em-btn-logout" style="background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:5px;padding:2px 7px;font-size:11px;cursor:pointer;transition:all 0.2s" onmouseover="this.style.color='#fff';this.style.borderColor='#cbd5e1'" onmouseout="this.style.color='#94a3b8';this.style.borderColor='#475569'">ออกจากระบบ</button>
+      `;
+      const logoutBtn = document.getElementById('em-btn-logout');
+      if (logoutBtn) {
+        logoutBtn.onclick = async () => {
+          try {
+            await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+          } catch (_) {}
+          location.reload();
+        };
+      }
+    }
+
+    if (drawerUserCard) {
+      drawerUserCard.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg, #1d4ed8, #0ea5e9);border:2px solid rgba(56,189,248,0.6);box-shadow:0 0 10px rgba(14,165,233,0.35);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px">
+            ${(currentUser.displayName || currentUser.username).charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:14px;color:#fff">${currentUser.displayName || currentUser.username}</div>
+            <div style="font-size:12px;color:#94a3b8">${roleTh}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (drawerFooter) {
+      drawerFooter.innerHTML = `
+        <button id="em-drawer-btn-logout" style="width:100%;background:rgba(239, 68, 68, 0.15);color:#fca5a5;border:1px solid rgba(239, 68, 68, 0.3);border-radius:6px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          ออกจากระบบ
+        </button>
+      `;
+      const dLogoutBtn = document.getElementById('em-drawer-btn-logout');
+      if (dLogoutBtn) {
+        dLogoutBtn.onclick = async () => {
+          try {
+            await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+          } catch (_) {}
+          location.reload();
+        };
+      }
+    }
+  }
+
+
+  if (typeof window !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      initNavUI();
+      fetch('/api/v1/auth/me', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(async res => {
+          if (res.ok && res.data) {
+            currentUser = res.data;
+            window.currentUser = currentUser;
+            window.EM_CURRENT_USER = currentUser;
+            updateBadge();
+            if (res.data.mustChangePassword) {
+              await promptForceChangePassword();
+            }
+          } else {
+            updateBadge();
+          }
+        })
+        .catch(() => updateBadge());
+    });
+  }
+
+  const safeUUID = () => {
+    if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 11) + '-' + Math.random().toString(36).slice(2, 9);
+  };
+
+  const executeRPC = async (targetScope, method, ...args) => {
+    const activeScope = targetScope || scope;
+    const signature = JSON.stringify([activeScope, method, args]);
+    const payload = [...args].reverse().find(a => a && typeof a === 'object' && !Array.isArray(a));
+    const requestId = payload?.requestId || payload?.operationId || inFlight.get(signature) || safeUUID();
+    inFlight.set(signature, requestId);
+
+    const doRequest = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 60000);
+      try {
+        const response = await fetch(`/api/v1/${activeScope}/rpc`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': requestId },
+          body: JSON.stringify({ method, args }),
+          signal: controller.signal
+        });
+
+        if (response.status === 401) {
+          // Wait for user to log in via modal dialog
+          await promptLogin();
+          // Retry the request after successful login
+          return await doRequest();
+        }
+
+        if (response.redirected) {
+          if (typeof window !== 'undefined' && window.location.protocol === 'http:') {
+            throw Object.assign(new Error('คำขอถูก Redirect เนื่องจากเปิดด้วย HTTP กรุณาเข้าใช้งานผ่าน https://'), { code: 'REDIRECT_HTTP' });
+          }
+          throw Object.assign(new Error('การเชื่อมต่อถูก Redirect (เช่น เซสชัน Cloudflare Access หมดอายุ) กรุณารีเฟรชหน้าเว็บ'), { code: 'REDIRECT' });
+        }
+
+        const contentType = response.headers.get('Content-Type') || '';
+        if (!contentType.includes('application/json')) {
+          if (response.status === 404) {
+            throw Object.assign(new Error(`ไม่พบเซิร์ฟเวอร์หรือ API (/api/v1/${activeScope}/rpc) HTTP 404 - หากทดสอบ Local กรุณาตรวจสอบว่าเปิด npm run dev หรือยัง`), { code: 'NOT_FOUND' });
+          }
+          if (response.status >= 500) {
+            throw Object.assign(new Error(`เซิร์ฟเวอร์ขัดข้อง (HTTP ${response.status}) กรุณาตรวจสอบสถานะ Cloudflare Worker หรือฐานข้อมูล D1`), { code: 'SERVER_ERROR' });
+          }
+          throw Object.assign(new Error(`เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (HTTP ${response.status}) กรุณารีเฟรชหน้าเว็บและลองใหม่อีกครั้ง`), { code: 'INVALID_RESPONSE' });
+        }
+
+        const result = await response.json();
+        if (!result.ok) {
+          if (result.error?.code === 'AUTH') {
+            await promptLogin();
+            return await doRequest();
+          }
+          throw Object.assign(new Error(result.error?.message || 'เชื่อมต่อไม่สำเร็จ'), result.error);
+        }
+
+        return result.data;
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          throw Object.assign(new Error('ยังยืนยันผลไม่ได้ กรุณาตรวจข้อมูลล่าสุดหรือลองคำขอเดิมอีกครั้ง'), { code: 'TIMEOUT' });
+        }
+        if (!error.code) {
+          const detail = error.message ? (' (' + error.message + ')') : '';
+          error.message = 'เชื่อมต่อไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ กรุณาลองใหม่' + detail;
+          error.code = 'NETWORK';
+        }
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    try {
+      return await doRequest();
+    } finally {
+      inFlight.delete(signature);
+    }
+  };
+
+  window.EM_RPC = async (method, ...args) => {
+    return executeRPC(scope, method, ...args);
+  };
+
+  window.EM_RPC_SCOPE = async (targetScope, method, ...args) => {
+    return executeRPC(targetScope, method, ...args);
+  };
+
+  window.isAdmin = () => Boolean(currentUser && (currentUser.role === 'admin' || currentUser.permissions?.bom === 'admin'));
+  window.promptLogin = promptLogin;
+  window.callRPC = async (method, ...args) => {
+    return window.EM_RPC(method, ...args);
+  };
+
+  // =========================================================================
+  // GLOBAL AUTO-COMBOBOX ENHANCER (Converts all <select> to Searchable Combobox)
+  // =========================================================================
+  function initGlobalComboboxes() {
+    if (typeof document === 'undefined' || document.getElementById('em-combobox-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'em-combobox-style';
+    style.textContent = `
+      .em-cb-native-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+      }
+      .em-cb-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        font-family: inherit;
+      }
+      .em-cb-trigger {
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 30px 6px 10px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 13.5px;
+        line-height: 1.35;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        box-sizing: border-box;
+      }
+      .em-cb-trigger:hover:not(:disabled) {
+        border-color: #94a3b8;
+      }
+      .em-cb-trigger:focus,
+      .em-cb-wrap.is-open .em-cb-trigger {
+        outline: none;
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      }
+      .em-cb-trigger:disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+      .em-cb-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .em-cb-arrow {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #64748b;
+        transition: transform 0.15s;
+      }
+      .em-cb-wrap.is-open .em-cb-arrow {
+        transform: translateY(-50%) rotate(180deg);
+        color: #0284c7;
+      }
+      .em-cb-dropdown {
+        position: fixed;
+        z-index: 100200;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: 180px;
+        max-width: min(460px, calc(100vw - 16px));
+        font-family: inherit;
+      }
+      .em-cb-dropdown.is-open {
+        display: flex;
+      }
+      .em-cb-search-box {
+        padding: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        flex-shrink: 0;
+      }
+      .em-cb-search-input {
+        width: 100% !important;
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 4px 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        font-size: 13px !important;
+        font-family: inherit !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-sizing: border-box !important;
+      }
+      .em-cb-search-input:focus {
+        outline: none !important;
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15) !important;
+      }
+      .em-cb-list {
+        overflow-y: auto;
+        max-height: 260px;
+        padding: 4px;
+      }
+      .em-cb-group-label {
+        padding: 6px 10px 3px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .em-cb-option {
+        padding: 7px 10px;
+        font-size: 13px;
+        color: #1e293b;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        word-break: break-word;
+      }
+      .em-cb-option:hover,
+      .em-cb-option.is-highlighted {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .em-cb-option.is-selected {
+        background: #eff6ff;
+        color: #0284c7;
+        font-weight: 600;
+      }
+      .em-cb-option.is-disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .em-cb-empty {
+        padding: 14px 10px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #94a3b8;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'em-cb-dropdown';
+    dropdown.innerHTML = `
+      <div class="em-cb-search-box">
+        <input type="text" class="em-cb-search-input" placeholder="พิมพ์เพื่อค้นหา..." autocomplete="off">
+      </div>
+      <div class="em-cb-list" role="listbox"></div>
+    `;
+    document.body.appendChild(dropdown);
+
+    const searchInput = dropdown.querySelector('.em-cb-search-input');
+    const listEl = dropdown.querySelector('.em-cb-list');
+    let activeSelect = null;
+    let activeWrap = null;
+    let highlightedIdx = -1;
+
+    // Hook HTMLSelectElement.prototype.value so programmatic changes update Combobox UI
+    const nativeDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (nativeDesc && nativeDesc.set && !HTMLSelectElement.prototype._emCbHooked) {
+      HTMLSelectElement.prototype._emCbHooked = true;
+      Object.defineProperty(HTMLSelectElement.prototype, 'value', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return nativeDesc.get.call(this);
+        },
+        set(val) {
+          nativeDesc.set.call(this, val);
+          if (this._emCbSync) this._emCbSync();
+        }
+      });
+    }
+
+    function positionDropdown() {
+      if (!activeWrap || !dropdown.classList.contains('is-open')) return;
+      const rect = activeWrap.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const dropHeight = Math.min(320, dropdown.scrollHeight || 280);
+      dropdown.style.width = Math.max(rect.width, 190) + 'px';
+      dropdown.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 190) - 8)) + 'px';
+      if (spaceBelow < dropHeight && rect.top > spaceBelow) {
+        dropdown.style.top = 'auto';
+        dropdown.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+      } else {
+        dropdown.style.bottom = 'auto';
+        dropdown.style.top = (rect.bottom + 4) + 'px';
+      }
+    }
+
+    function closeDropdown() {
+      if (activeWrap) activeWrap.classList.remove('is-open');
+      dropdown.classList.remove('is-open');
+      activeSelect = null;
+      activeWrap = null;
+      highlightedIdx = -1;
+    }
+
+    function renderOptions(filterText = '') {
+      if (!activeSelect) return;
+      const q = filterText.trim().toLowerCase();
+      listEl.innerHTML = '';
+      highlightedIdx = -1;
+      const currentVal = activeSelect.value;
+      let count = 0;
+
+      const appendOpt = (opt) => {
+        const text = (opt.textContent || opt.label || '').trim();
+        if (q && !text.toLowerCase().includes(q) && !String(opt.value).toLowerCase().includes(q)) return;
+        const item = document.createElement('div');
+        item.className = 'em-cb-option' + (opt.value === currentVal ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
+        item.textContent = text || opt.value || '-';
+        item.dataset.value = opt.value;
+        item.setAttribute('role', 'option');
+        if (!opt.disabled) {
+          item.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            selectOption(opt.value);
+          });
+        }
+        listEl.appendChild(item);
+        count++;
+      };
+
+      Array.from(activeSelect.children).forEach(child => {
+        if (child.tagName === 'OPTGROUP') {
+          const matchingOpts = Array.from(child.children).filter(o => {
+            if (o.tagName !== 'OPTION') return false;
+            const t = (o.textContent || o.label || '').trim();
+            return !q || t.toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q);
+          });
+          if (matchingOpts.length > 0) {
+            const grp = document.createElement('div');
+            grp.className = 'em-cb-group-label';
+            grp.textContent = child.label || '';
+            listEl.appendChild(grp);
+            matchingOpts.forEach(appendOpt);
+          }
+        } else if (child.tagName === 'OPTION') {
+          appendOpt(child);
+        }
+      });
+
+      if (count === 0) {
+        listEl.innerHTML = '<div class="em-cb-empty">ไม่พบรายการที่ค้นหา</div>';
+      }
+      positionDropdown();
+    }
+
+    function selectOption(val) {
+      if (!activeSelect) return;
+      const sel = activeSelect;
+      const changed = sel.value !== val;
+      nativeDesc.set.call(sel, val);
+      if (sel._emCbSync) sel._emCbSync();
+      closeDropdown();
+      if (changed) {
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function openDropdown(sel, wrap) {
+      if (sel.disabled) return;
+      if (activeSelect === sel && dropdown.classList.contains('is-open')) {
+        closeDropdown();
+        return;
+      }
+      if (activeWrap) activeWrap.classList.remove('is-open');
+      const targetParent = sel.closest('dialog[open]') || document.body;
+      if (dropdown.parentNode !== targetParent) {
+        targetParent.appendChild(dropdown);
+      }
+      activeSelect = sel;
+      activeWrap = wrap;
+      wrap.classList.add('is-open');
+      searchInput.value = '';
+      renderOptions('');
+      dropdown.classList.add('is-open');
+      positionDropdown();
+      setTimeout(() => searchInput.focus(), 10);
+    }
+
+    searchInput.addEventListener('input', () => renderOptions(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      const opts = Array.from(listEl.querySelectorAll('.em-cb-option:not(.is-disabled)'));
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightedIdx = Math.min(opts.length - 1, highlightedIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightedIdx = Math.max(0, highlightedIdx - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (highlightedIdx >= 0 && opts[highlightedIdx]) {
+          selectOption(opts[highlightedIdx].dataset.value);
+        } else if (opts.length === 1) {
+          selectOption(opts[0].dataset.value);
+        }
+        return;
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDropdown();
+        return;
+      } else {
+        return;
+      }
+      opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === highlightedIdx));
+      if (opts[highlightedIdx]) opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!dropdown.classList.contains('is-open')) return;
+      if (dropdown.contains(e.target) || (activeWrap && activeWrap.contains(e.target))) return;
+      closeDropdown();
+    });
+    window.addEventListener('resize', positionDropdown);
+    window.addEventListener('scroll', positionDropdown, true);
+
+    function enhanceSelect(sel) {
+      if (!sel || sel._emCbEnhanced || sel.multiple || sel.hasAttribute('data-no-combobox')) return;
+      if (sel.closest('.em-main-nav')) return;
+      sel._emCbEnhanced = true;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'em-cb-wrap';
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'em-cb-trigger';
+      trigger.innerHTML = `<span class="em-cb-label"></span><svg class="em-cb-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+      const labelEl = trigger.querySelector('.em-cb-label');
+
+      const sync = () => {
+        const selectedOpt = sel.options[sel.selectedIndex];
+        labelEl.textContent = selectedOpt ? (selectedOpt.textContent || selectedOpt.label || selectedOpt.value) : (sel.value || '-- เลือก --');
+        trigger.disabled = sel.disabled;
+        const isHidden = sel.hidden || sel.style.display === 'none';
+        wrap.style.display = isHidden ? 'none' : 'inline-flex';
+      };
+
+      sel._emCbSync = sync;
+      sel.classList.add('em-cb-native-hidden');
+      sel.parentNode.insertBefore(wrap, sel.nextSibling);
+      wrap.appendChild(trigger);
+      sync();
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openDropdown(sel, wrap);
+      });
+      sel.addEventListener('change', sync);
+
+      const selObs = new MutationObserver(sync);
+      selObs.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style'] });
+    }
+
+    document.querySelectorAll('select').forEach(enhanceSelect);
+
+    const bodyObs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'SELECT') enhanceSelect(node);
+          else if (node.querySelectorAll) node.querySelectorAll('select').forEach(enhanceSelect);
+        }
+      }
+    });
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (typeof window !== 'undefined') {
+    const startEnhancers = () => {
+      initGlobalComboboxes();
+      initGlobalTableActionMenus();
+      disableSearchAutofill();
+      initIdleAutoLogout();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startEnhancers);
+    } else {
+      startEnhancers();
+    }
+  }
+
+  // =========================================================================
+  // GLOBAL TABLE ACTION MENU ENHANCER (Groups row action buttons into Dropdown)
+  // =========================================================================
+  function initGlobalTableActionMenus() {
+    if (typeof document === 'undefined' || document.getElementById('em-action-menu-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'em-action-menu-style';
+    style.textContent = `
+      .em-act-col {
+        width: 52px !important;
+        min-width: 52px !important;
+        max-width: 60px !important;
+        text-align: center !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        white-space: nowrap !important;
+      }
+      .em-act-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .em-act-trigger:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .em-act-trigger.is-open {
+        background: #e0f2fe;
+        border-color: #0284c7;
+        color: #0369a1;
+      }
+      .em-act-menu {
+        position: fixed;
+        z-index: 100250;
+        min-width: 168px;
+        max-width: 240px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+        padding: 4px;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        font-family: inherit;
+      }
+      .em-act-menu.is-open {
+        display: flex;
+      }
+      .em-act-item {
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        background: transparent;
+        border-radius: 5px;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.12s ease;
+      }
+      .em-act-item:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .em-act-item.is-danger {
+        color: #dc2626;
+      }
+      .em-act-item.is-danger:hover:not(:disabled) {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+      .em-act-item:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const menu = document.createElement('div');
+    menu.className = 'em-act-menu';
+    menu.setAttribute('role', 'menu');
+    document.body.appendChild(menu);
+
+    let activeTrigger = null;
+
+    function closeMenu() {
+      if (activeTrigger) activeTrigger.classList.remove('is-open');
+      menu.classList.remove('is-open');
+      activeTrigger = null;
+    }
+
+    function positionMenu(trigger) {
+      const rect = trigger.getBoundingClientRect();
+      const menuW = Math.max(168, menu.offsetWidth || 168);
+      const menuH = menu.offsetHeight || 140;
+      let left = rect.right - menuW;
+      if (left < 8) left = rect.left;
+      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+      menu.style.left = Math.max(8, left) + 'px';
+
+      if (window.innerHeight - rect.bottom < menuH + 8 && rect.top > menuH + 8) {
+        menu.style.top = 'auto';
+        menu.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = (rect.bottom + 4) + 'px';
+      }
+    }
+
+    function getButtonLabel(btn) {
+      const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      const title = (btn.getAttribute('title') || btn.getAttribute('aria-label') || '').trim();
+      if (text && !/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF✏️🔍🗑️🔑🚫✅⚡]+$/u.test(text) && text.length > 2) {
+        return text;
+      }
+      if (title) {
+        const iconMatch = text.match(/^([\u{1F300}-\u{1FAFF}\u2600-\u27BF✏️🔍🗑️🔑🚫✅⚡]+)/u);
+        return iconMatch ? `${iconMatch[1]} ${title}` : title;
+      }
+      return text || 'ดำเนินการ';
+    }
+
+    function enhanceRowActions(td) {
+      if (!td || td._emActEnhanced) return;
+      const tr = td.closest('tr');
+      if (!tr || tr.classList.contains('row-inline-editing')) return;
+      if (td.closest('thead, tfoot, .em-main-nav')) return;
+
+      const btns = Array.from(td.querySelectorAll('button, a.btn, a.action-btn')).filter(b => {
+        if (b.classList.contains('em-act-trigger')) return false;
+        if (b.style.display === 'none' || b.hidden) return false;
+        return true;
+      });
+      if (btns.length < 2) return;
+
+      td._emActEnhanced = true;
+      td.classList.add('em-act-col');
+      const table = td.closest('table');
+      if (table) {
+        const th = table.querySelector(`thead tr th:nth-child(${td.cellIndex + 1})`);
+        if (th) th.classList.add('em-act-col');
+      }
+      const group = btns[0].parentElement;
+      if (group && group !== td) {
+        group.style.display = 'none';
+      } else {
+        btns.forEach(b => { b.style.display = 'none'; });
+      }
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'em-act-trigger';
+      trigger.title = 'เมนูจัดการ';
+      trigger.setAttribute('aria-label', 'เมนูจัดการ');
+      trigger.textContent = '⋮';
+      td.appendChild(trigger);
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTrigger === trigger && menu.classList.contains('is-open')) {
+          closeMenu();
+          return;
+        }
+        closeMenu();
+
+        const targetParent = td.closest('dialog[open]') || document.body;
+        if (menu.parentNode !== targetParent) targetParent.appendChild(menu);
+
+        menu.innerHTML = '';
+        btns.forEach(origBtn => {
+          if (origBtn.hidden) return;
+          const item = document.createElement('button');
+          item.type = 'button';
+          const isDanger = origBtn.classList.contains('delete') ||
+            origBtn.classList.contains('btn-delete') ||
+            origBtn.classList.contains('btn-danger') ||
+            origBtn.classList.contains('btn-danger-ghost') ||
+            origBtn.classList.contains('action-btn-danger') ||
+            origBtn.dataset.action === 'delete';
+          item.className = 'em-act-item' + (isDanger ? ' is-danger' : '');
+          item.textContent = getButtonLabel(origBtn);
+          item.disabled = Boolean(origBtn.disabled);
+          item.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeMenu();
+            origBtn.click();
+          });
+          menu.appendChild(item);
+        });
+
+        activeTrigger = trigger;
+        trigger.classList.add('is-open');
+        menu.classList.add('is-open');
+        positionMenu(trigger);
+      });
+    }
+
+    function scanTables(root = document) {
+      root.querySelectorAll('table tbody tr td:last-child').forEach(enhanceRowActions);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('is-open')) return;
+      if (menu.contains(e.target) || (activeTrigger && activeTrigger.contains(e.target))) return;
+      closeMenu();
+    });
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+
+    scanTables();
+
+    const obs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'TR') {
+            const lastTd = node.querySelector('td:last-child');
+            if (lastTd) enhanceRowActions(lastTd);
+          } else if (node.querySelectorAll) {
+            scanTables(node);
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function disableSearchAutofill() {
+    if (typeof document === 'undefined') return;
+    const apply = (inp) => {
+      if (!inp || inp._emNoAutofill) return;
+      inp._emNoAutofill = true;
+      inp.setAttribute('autocomplete', 'off');
+      inp.setAttribute('data-lpignore', 'true');
+      inp.setAttribute('data-form-type', 'other');
+      if (!inp.readOnly && !inp.value) {
+        inp.setAttribute('readonly', 'readonly');
+        const unlock = () => inp.removeAttribute('readonly');
+        inp.addEventListener('focus', unlock, { once: true });
+        inp.addEventListener('pointerdown', unlock, { once: true });
+      }
+    };
+    const sel = 'input[type="search"], input[id*="search"], input[id*="query"], input[placeholder*="ค้นหา"], .em-cb-search-input';
+    document.querySelectorAll(sel).forEach(apply);
+  }
+
+  function initIdleAutoLogout() {
+    if (typeof window === 'undefined' || location.pathname.includes('/tv.html')) return;
+    const IDLE_LIMIT_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
+    const STORAGE_KEY = 'em_last_activity_at';
+    let lastWrite = 0;
+    let loggingOut = false;
+
+    const performAutoLogout = async () => {
+      if (loggingOut) return;
+      loggingOut = true;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      try {
+        await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+      } catch (_) {}
+      location.reload();
+    };
+
+    const checkIdle = () => {
+      if (!currentUser && !window.EM_CURRENT_USER) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const last = raw ? Number(raw) : 0;
+        if (last && (Date.now() - last > IDLE_LIMIT_MS)) {
+          performAutoLogout();
+        }
+      } catch (_) {}
+    };
+
+    const recordActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite < 30000) return;
+      lastWrite = now;
+      try { localStorage.setItem(STORAGE_KEY, String(now)); } catch (_) {}
+    };
+
+    window.addEventListener('em-auth-changed', (e) => {
+      if (e.detail) {
+        checkIdle();
+        if (!loggingOut) {
+          try {
+            if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, String(Date.now()));
+          } catch (_) {}
+        }
+      }
+    });
+
+    ['pointerdown', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, recordActivity, { passive: true });
+    });
+
+    setInterval(checkIdle, 60 * 1000);
+    checkIdle();
+  }
+})();
+
+// Energy PR Media Management Logic (/en)
+(function() {
+  let mediaList = [];
+  let currentPlayingId = '';
+
+  const adminBroadcastChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('em_en_tv_channel') : null;
+  if (adminBroadcastChannel) {
+    adminBroadcastChannel.onmessage = (e) => {
+      if (e.data?.type === 'slide_change' && e.data?.media_id) {
+        if (currentPlayingId !== e.data.media_id) {
+          currentPlayingId = e.data.media_id;
+          updateNowPlayingUI();
+        }
+      }
+    };
+  }
+
+  function init() {
+    loadMediaData();
+    setupUploadHandlers();
+    setupYouTubeForm();
+    setupSettingsForm();
+    setupTvUrlCopy();
+    setInterval(checkLiveState, 3000);
+  }
+
+  function extractYouTubeId(url) {
+    if (!url || typeof url !== 'string') return '';
+    const match = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    return match ? match[1] : '';
+  }
+
+  function setupYouTubeForm() {
+    const form = document.getElementById('form-youtube');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const urlInput = document.getElementById('youtube-url-input');
+      const titleInput = document.getElementById('youtube-title-input');
+      const ytUrl = urlInput.value.trim();
+      const ytId = extractYouTubeId(ytUrl);
+      if (!ytId) {
+        showToast('ลิงก์ YouTube ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+        return;
+      }
+      try {
+        const res = await callRPC('en.create', {
+          title: titleInput.value.trim() || `YouTube (${ytId})`,
+          media_type: 'video',
+          youtube_url: ytUrl
+        });
+        if (res && res.success) {
+          urlInput.value = '';
+          titleInput.value = '';
+          showToast('เพิ่มวิดีโอ YouTube สำเร็จ');
+          loadMediaData();
+        } else {
+          showToast(res?.error || 'ไม่สามารถเพิ่มวิดีโอ YouTube ได้');
+        }
+      } catch (err) {
+        showToast(err.message || 'เกิดข้อผิดพลาดในการเพิ่มวิดีโอ YouTube');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  function setupTvUrlCopy() {
+    const display = document.getElementById('tv-url-display');
+    const copyBtn = document.getElementById('btn-copy-tv-url');
+    const fullUrl = `${window.location.origin}/en/tv`;
+    if (display) display.textContent = fullUrl;
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+          showToast('คัดลอกลิงก์หน้าจอประชาสัมพันธ์พลังงานแล้ว');
+        } catch (_) {
+          showToast(fullUrl);
+        }
+      });
+    }
+  }
+
+  async function loadMediaData() {
+    try {
+      const res = await callRPC('en.list');
+      if (res && (res.success || res.items || res.announcements)) {
+        mediaList = res.announcements || res.items || [];
+        if (res.settings?.current_media_id || res.settings?.force_media_id) {
+          currentPlayingId = res.settings.current_media_id || res.settings.force_media_id;
+        }
+        renderMediaGrid();
+        populateSettingsForm(res.settings || {});
+      } else {
+        showToast(res?.error || 'ไม่สามารถโหลดข้อมูลสื่อประชาสัมพันธ์พลังงานได้');
+      }
+    } catch (err) {
+      console.error('Load energy media error:', err);
+      showToast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์');
+    }
+  }
+
+  function renderMediaGrid() {
+    const grid = document.getElementById('media-grid');
+    const countLabel = document.getElementById('media-count-label');
+
+    countLabel.textContent = `${mediaList.length} รายการ`;
+    grid.innerHTML = '';
+
+    if (mediaList.length === 0) {
+      grid.innerHTML = '<div class="loading-state">ยังไม่มีสื่อประชาสัมพันธ์พลังงาน ให้ลากหรือเลือกไฟล์มาอัปโหลด</div>';
+      return;
+    }
+
+    let draggedIndex = -1;
+
+    mediaList.forEach((item, index) => {
+      const card = document.createElement('div');
+      const isNowPlaying = (currentPlayingId === item.id);
+      card.className = `media-card ${item.is_active ? 'is-active' : ''} ${isNowPlaying ? 'is-now-playing' : ''}`;
+      card.setAttribute('data-id', item.id);
+      card.setAttribute('draggable', 'true');
+
+      card.addEventListener('dragstart', (e) => {
+        draggedIndex = index;
+        card.classList.add('is-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('is-dragging');
+        grid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (draggedIndex !== -1 && draggedIndex !== index) {
+          card.classList.add('drag-over');
+        }
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        if (draggedIndex !== -1 && draggedIndex !== index) {
+          reorderMedia(draggedIndex, index);
+        }
+        draggedIndex = -1;
+      });
+
+      const ytId = extractYouTubeId(item.file_url);
+      const mediaUrl = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : `/api/v1/en/media/${item.id}`;
+      const isVideo = item.media_type === 'video';
+
+      const previewHtml = ytId
+        ? `<img src="${mediaUrl}" alt="${escapeHtml(item.title)}" loading="lazy">`
+        : isVideo
+        ? `<video src="${mediaUrl}" muted preload="metadata" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"></video>
+           <div class="media-error-placeholder" style="display:none;">
+             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+             <span>ไม่พบไฟล์บน Drive</span>
+           </div>`
+        : `<img src="${mediaUrl}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+           <div class="media-error-placeholder" style="display:none;">
+             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+             <span>ไม่พบไฟล์บน Drive</span>
+           </div>`;
+
+      const typeBadge = ytId
+        ? `<span class="media-badge" style="background:rgba(220,38,38,0.88)">▶ YouTube</span>`
+        : isVideo
+        ? `<span class="media-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Video</span>`
+        : `<span class="media-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg> Image</span>`;
+
+      const liveBadge = isNowPlaying
+        ? `<div class="media-live-badge"><span class="live-dot"></span> กำลังแสดง</div>`
+        : '';
+
+      card.innerHTML = `
+        <div class="media-preview-box">
+          ${previewHtml}
+          ${typeBadge}
+          ${liveBadge}
+          <span class="media-order-badge">#${index + 1}</span>
+        </div>
+        <div class="media-card-body">
+          <div class="media-filename" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+          <div class="media-meta">${(() => { if (ytId) return 'YouTube Video'; const s = formatFileSize(item.file_size); return s ? `${s} • ${isVideo ? 'MP4' : 'JPG/PNG'}` : (isVideo ? 'Video MP4' : 'รูปภาพ JPG/PNG'); })()}</div>
+          <div class="media-actions">
+            <button class="btn-force-show" data-id="${item.id}" title="สั่งให้หน้าจอ TV พลังงานข้ามมาเล่นรายการนี้ทันที">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span>แสดงบนจอทันที</span>
+            </button>
+            <div class="media-utility-row">
+              <div class="media-order-controls">
+                <button class="btn-order btn-move-prev" ${index === 0 ? 'disabled' : ''} title="เลื่อนไปก่อนหน้า">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button class="btn-order btn-move-next" ${index === mediaList.length - 1 ? 'disabled' : ''} title="เลื่อนไปถัดไป">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+              <button class="btn-toggle-pill btn-toggle-active ${item.is_active ? 'active' : ''}" data-id="${item.id}" title="${item.is_active ? 'กำลังเปิดแสดงในลูป (คลิกเพื่อซ่อน)' : 'ซ่อนอยู่ (คลิกเพื่อเปิดแสดง)'}">
+                ${item.is_active
+                  ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>แสดง</span>`
+                  : `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>ซ่อน</span>`}
+              </button>
+              <button class="btn-delete" data-id="${item.id}" title="ลบสื่อนี้">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.btn-force-show').addEventListener('click', () => forceShowMedia(item));
+      card.querySelector('.btn-move-prev').addEventListener('click', () => reorderMedia(index, index - 1));
+      card.querySelector('.btn-move-next').addEventListener('click', () => reorderMedia(index, index + 1));
+      card.querySelector('.btn-toggle-active').addEventListener('click', () => toggleMediaActive(item));
+      card.querySelector('.btn-delete').addEventListener('click', () => deleteMedia(item));
+
+      grid.appendChild(card);
+    });
+  }
+
+  async function reorderMedia(fromIndex, toIndex) {
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= mediaList.length || toIndex >= mediaList.length || fromIndex === toIndex) return;
+    const [moved] = mediaList.splice(fromIndex, 1);
+    mediaList.splice(toIndex, 0, moved);
+    renderMediaGrid();
+    try {
+      const orderedIds = mediaList.map(i => i.id);
+      const res = await callRPC('en.reorder', { orderedIds });
+      if (res && res.success) {
+        showToast('บันทึกลำดับการแสดงผลเรียบร้อยแล้ว');
+      } else {
+        showToast(res?.error || 'ไม่สามารถบันทึกลำดับได้');
+        loadMediaData();
+      }
+    } catch (err) {
+      console.error('Reorder error:', err);
+      showToast('เกิดข้อผิดพลาดในการจัดลำดับ');
+      loadMediaData();
+    }
+  }
+
+  function populateSettingsForm(settings) {
+    document.getElementById('slide_interval_sec').value = settings.slide_interval_sec || 60;
+    document.getElementById('show_clock').checked = settings.show_clock !== undefined ? Boolean(settings.show_clock) : true;
+  }
+
+  function setupUploadHandlers() {
+    const dropzone = document.getElementById('upload-dropzone');
+    const fileInput = document.getElementById('file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFileUpload(e.target.files[0]);
+        fileInput.value = '';
+      }
+    });
+
+    window.addEventListener('paste', (e) => {
+      if (e.clipboardData && e.clipboardData.files.length > 0) {
+        handleFileUpload(e.clipboardData.files[0]);
+      }
+    });
+  }
+
+  async function handleFileUpload(file) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'video/mp4'];
+    if (!allowedTypes.includes(file.type)) {
+      showToast('รองรับเฉพาะไฟล์ JPG, PNG และ MP4 เท่านั้น');
+      return;
+    }
+
+    const progressContainer = document.getElementById('upload-progress-container');
+    const progressFill = document.getElementById('upload-progress-fill');
+
+    progressContainer.style.display = 'block';
+    progressFill.style.width = '20%';
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async function() {
+        try {
+          const base64Data = reader.result;
+          progressFill.style.width = '60%';
+
+          const isVideo = file.type.startsWith('video/');
+          const mediaType = isVideo ? 'video' : 'image';
+
+          const rawBase64 = base64Data.includes(',') ? base64Data.split(',')[1] : base64Data;
+          const res = await callRPC('en.create', {
+            title: file.name,
+            media_type: mediaType,
+            mediaType: mediaType,
+            mime_type: file.type,
+            file_size: file.size,
+            image: {
+              mime: file.type,
+              base64: rawBase64
+            }
+          });
+
+          progressFill.style.width = '100%';
+          setTimeout(() => {
+            progressContainer.style.display = 'none';
+            progressFill.style.width = '0%';
+          }, 500);
+
+          if (res && res.success) {
+            showToast('อัปโหลดสื่อประชาสัมพันธ์พลังงานสำเร็จ');
+            loadMediaData();
+          } else {
+            showToast(res?.error || 'เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
+          }
+        } catch (err) {
+          console.error('Upload error:', err);
+          progressContainer.style.display = 'none';
+          progressFill.style.width = '0%';
+          showToast(err.message || 'เกิดข้อผิดพลาดในการอัปโหลดไฟล์');
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.error('Upload file error:', err);
+      progressContainer.style.display = 'none';
+      showToast('ไม่สามารถอ่านไฟล์ได้');
+    }
+  }
+
+  async function forceShowMedia(item) {
+    try {
+      currentPlayingId = item.id;
+      updateNowPlayingUI();
+
+      if (typeof BroadcastChannel !== 'undefined') {
+        try {
+          const ch = new BroadcastChannel('em_en_tv_channel');
+          ch.postMessage({ type: 'force_slide', media_id: item.id });
+          ch.close();
+        } catch (_) {}
+      }
+
+      showToast(`กำลังสั่งให้หน้าจอ TV แสดง "${item.title}" ทันที...`);
+
+      const res = await callRPC('en.forceSlide', { media_id: item.id });
+      if (res && (res.success || res.ok)) {
+        showToast(`กำลังแสดง "${item.title}" บนหน้าจอ TV พลังงานแล้ว`);
+        if (!item.is_active) {
+          item.is_active = 1;
+          renderMediaGrid();
+        }
+      } else {
+        showToast(res?.error || 'ไม่สามารถส่งคำสั่งแสดงผลได้');
+      }
+    } catch (err) {
+      console.error('Force slide error:', err);
+      showToast('เกิดข้อผิดพลาดในการส่งคำสั่ง');
+    }
+  }
+
+  function updateNowPlayingUI() {
+    document.querySelectorAll('.media-card').forEach(card => {
+      const id = card.getAttribute('data-id');
+      const previewBox = card.querySelector('.media-preview-box');
+      const existingBadge = previewBox?.querySelector('.media-live-badge');
+      if (id === currentPlayingId) {
+        card.classList.add('is-now-playing');
+        if (!existingBadge && previewBox) {
+          const badge = document.createElement('div');
+          badge.className = 'media-live-badge';
+          badge.innerHTML = '<span class="live-dot"></span> กำลังแสดง';
+          previewBox.appendChild(badge);
+        }
+      } else {
+        card.classList.remove('is-now-playing');
+        if (existingBadge) existingBadge.remove();
+      }
+    });
+  }
+
+  async function checkLiveState() {
+    try {
+      const res = await fetch('/api/v1/en/state');
+      if (res.ok) {
+        const json = await res.json();
+        const state = json.data || {};
+        const playingId = state.current_media_id || state.force_media_id;
+        if (playingId && playingId !== currentPlayingId) {
+          currentPlayingId = playingId;
+          updateNowPlayingUI();
+        }
+      }
+    } catch (_) {}
+  }
+
+  async function toggleMediaActive(item) {
+    try {
+      const newActive = item.is_active ? 0 : 1;
+      const res = await callRPC('en.updateSettings', {
+        media_id: item.id,
+        is_active: newActive
+      });
+      if (res && res.success) {
+        showToast(newActive ? 'เปิดการแสดงผลสื่อนี้แล้ว' : 'ปิดการแสดงผลสื่อนี้แล้ว');
+        loadMediaData();
+      } else {
+        showToast(res.error || 'ไม่สามารถอัปเดตสถานะได้');
+      }
+    } catch (err) {
+      console.error('Toggle active error:', err);
+      showToast('เกิดข้อผิดพลาดในการสื่อสาร');
+    }
+  }
+
+  async function deleteMedia(item) {
+    if (!confirm(`คุณต้องการลบสื่อ "${item.title}" ออกจากระบบและ Google Drive ใช่หรือไม่?`)) {
+      return;
+    }
+
+    try {
+      const res = await callRPC('en.delete', { id: item.id });
+      if (res && res.success) {
+        showToast('ลบไฟล์สื่อและลบจาก Google Drive สำเร็จ');
+        loadMediaData();
+      } else {
+        showToast(res.error || 'ไม่สามารถลบสื่อได้');
+      }
+    } catch (err) {
+      console.error('Delete media error:', err);
+      showToast('เกิดข้อผิดพลาดในการลบไฟล์');
+    }
+  }
+
+  function setupSettingsForm() {
+    const form = document.getElementById('form-settings');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        settings: {
+          slide_interval_sec: Number(document.getElementById('slide_interval_sec').value) || 60,
+          show_clock: document.getElementById('show_clock').checked ? 1 : 0,
+          show_safety: 0
+        }
+      };
+
+      try {
+        const res = await callRPC('en.updateSettings', payload);
+        if (res && res.success) {
+          showToast('บันทึกการตั้งค่าเรียบร้อยแล้ว (หน้าจอ TV จะอัปเดตอัตโนมัติภายในไม่เกิน 45 วินาที)');
+        } else {
+          showToast(res.error || 'ไม่สามารถบันทึกการตั้งค่าได้');
+        }
+      } catch (err) {
+        console.error('Save settings error:', err);
+        showToast('เกิดข้อผิดพลาดในการบันทึกการตั้งค่า');
+      }
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (toastTimer) clearTimeout(toastTimer);
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    toastTimer = setTimeout(() => {
+      toast.style.display = 'none';
+      toastTimer = null;
+    }, 3500);
+  }
+
+  function formatFileSize(bytes) {
+    if (!bytes || bytes === 0 || isNaN(bytes)) return '';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+})();
+
+</script>
+</body>
+</html>

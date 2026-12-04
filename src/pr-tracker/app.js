@@ -239,7 +239,9 @@
   }
 
   // 2. Load PR Items
+  let loadItemsSeq = 0;
   async function loadItems() {
+    const reqSeq = ++loadItemsSeq;
     try {
       el.tbody.innerHTML = `
         <tr>
@@ -263,7 +265,14 @@
       };
 
       const result = await callRpc('listItems', params);
+      if (reqSeq !== loadItemsSeq) return;
       state.items = result.items || [];
+      const visibleIds = new Set(state.items.map(i => i.id));
+      for (const id of state.selectedIds) {
+        if (!visibleIds.has(id)) state.selectedIds.delete(id);
+      }
+      if (state.selectedIds.size === 0) state.isInlineEditing = false;
+
       if (result.retentionCutoff) {
         state.retentionCutoff = result.retentionCutoff;
         if (el.formCreatedDate) el.formCreatedDate.min = result.retentionCutoff;
@@ -273,6 +282,7 @@
       renderTable();
       updateActiveFilterChips();
     } catch (err) {
+      if (reqSeq !== loadItemsSeq) return;
       console.error('Failed to load items', err);
       el.tbody.innerHTML = `
         <tr>
@@ -697,9 +707,11 @@
     el.formCalcTotal.textContent = fmtCurrency(qty * price);
   }
 
-  async function handleFormSubmit(e) {
-    e.preventDefault();
-    const isSaveAndNext = e.submitter && e.submitter.dataset.next === 'true';
+  let isFormSubmitting = false;
+  async function handleFormSubmit(e, forceSaveAndNext = false) {
+    if (e) e.preventDefault();
+    if (isFormSubmitting) return;
+    const isSaveAndNext = forceSaveAndNext || (e?.submitter && e.submitter.dataset.next === 'true');
 
     const payload = {
       id: el.formItemId.value || undefined,
@@ -731,11 +743,18 @@
       return;
     }
 
+    isFormSubmitting = true;
+    if (el.btnSaveForm) el.btnSaveForm.disabled = true;
+    if (el.btnSaveContinue) el.btnSaveContinue.disabled = true;
     try {
       await callRpc('saveItem', payload);
       showToast(state.formMode === 'create' ? 'บันทึกคำขอใหม่เรียบร้อย' : 'บันทึกการแก้ไขเรียบร้อย', 'success');
 
       if (isSaveAndNext) {
+        el.formItemId.value = '';
+        state.activeEditId = null;
+        state.formMode = 'create';
+        if (el.composeTitle) el.composeTitle.textContent = 'เพิ่มรายการใหม่';
         el.formDescription.value = '';
         el.formDocNo.value = '';
         el.formPoNo.value = '';
@@ -751,6 +770,10 @@
       await loadItems();
     } catch (err) {
       showToast('บันทึกล้มเหลว: ' + err.message, 'error');
+    } finally {
+      isFormSubmitting = false;
+      if (el.btnSaveForm) el.btnSaveForm.disabled = false;
+      if (el.btnSaveContinue) el.btnSaveContinue.disabled = false;
     }
   }
 
@@ -1038,6 +1061,7 @@
         return input ? input.value : '';
       };
 
+      const existing = state.items.find(i => i.id === id);
       updateList.push({
         id,
         docType: getVal('docType'),
@@ -1048,7 +1072,8 @@
         unit: getVal('unit'),
         price: getVal('price') !== '' ? parseFloat(getVal('price')) : null,
         poNo: getVal('poNo'),
-        deliveryDate: getVal('deliveryDate')
+        deliveryDate: getVal('deliveryDate'),
+        notes: existing?.notes
       });
     });
 
@@ -1087,6 +1112,7 @@
       return input ? input.value : '';
     };
 
+    const existing = state.items.find(i => i.id === id);
     const item = {
       id,
       docType: getVal('docType'),
@@ -1097,12 +1123,13 @@
       unit: getVal('unit'),
       price: getVal('price') !== '' ? parseFloat(getVal('price')) : null,
       poNo: getVal('poNo'),
-      deliveryDate: getVal('deliveryDate')
+      deliveryDate: getVal('deliveryDate'),
+      notes: existing?.notes
     };
 
+    const btnSave = tr.querySelector('.btn-row-save');
     try {
-      const btnSave = tr.querySelector('.btn-row-save');
-      if (btnSave) btnSave.textContent = '⏳';
+      if (btnSave) { btnSave.disabled = true; btnSave.textContent = '⏳'; }
       await callRpc('bulkSaveItems', [item]);
       showToast(`บันทึกรายการ "${item.description || id}" เรียบร้อยแล้ว`, 'success');
       state.selectedIds.delete(id);
@@ -1112,6 +1139,8 @@
       await loadItems();
     } catch (err) {
       showToast('บันทึกล้มเหลว: ' + err.message, 'error');
+    } finally {
+      if (btnSave) { btnSave.disabled = false; btnSave.textContent = '💾'; }
     }
   }
 
@@ -1291,6 +1320,9 @@
     });
 
     el.form.addEventListener('submit', handleFormSubmit);
+    if (el.btnSaveContinue) {
+      el.btnSaveContinue.addEventListener('click', () => handleFormSubmit(null, true));
+    }
     el.formQty.addEventListener('input', updateFormCalcTotal);
     el.formPrice.addEventListener('input', updateFormCalcTotal);
 
@@ -1425,9 +1457,13 @@
         }
       }
       if (e.key === 'Escape') {
-        el.modalBulkArea.style.display = 'none';
-        el.modalAdminDelete.style.display = 'none';
-        el.modalItemDetail.style.display = 'none';
+        const anyModalOpen = [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].some(m => m && m.style.display !== 'none' && m.style.display !== '');
+        if (anyModalOpen) {
+          el.modalBulkArea.style.display = 'none';
+          el.modalAdminDelete.style.display = 'none';
+          el.modalItemDetail.style.display = 'none';
+          return;
+        }
         if (state.isInlineEditing) {
           toggleInlineTableEdit();
         } else if (state.selectedIds.size > 0) {

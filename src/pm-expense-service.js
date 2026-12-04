@@ -439,10 +439,53 @@ export async function deleteExpensesByRange(env, actor, { startDate, endDate, de
 
 export async function saveExpenseItem(env, actor, payload) {
   authorizeWrite(actor, env, 'pm');
-  if (!payload || !payload.id) fail('VALIDATION', 'ไม่พบข้อมูล');
+  if (!payload) fail('VALIDATION', 'ไม่พบข้อมูล');
 
   const now = new Date().toISOString();
   const user = actor.username || actor.id || 'system';
+  const machineCode = String(payload.machineCode || '').trim();
+  let machineId = null;
+  if (machineCode) {
+    const matched = await env.DB.prepare('SELECT id FROM machines WHERE UPPER(machine_code) = UPPER(?) LIMIT 1').bind(machineCode).first();
+    if (matched) machineId = matched.id;
+  }
+
+  if (!payload.id) {
+    if (!payload.docDate || !machineCode || !String(payload.description || '').trim()) {
+      fail('VALIDATION', 'กรุณาระบุวันที่ รหัสเครื่องจักร และรายการอะไหล่');
+    }
+    const id = `EXP-MAN-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
+    await env.DB.prepare(`
+      INSERT INTO pm_expenses (
+        id, plant, gl_account, cost_center, machine_code, machine_id,
+        department_id, line_id, pm_order_no, doc_date, doc_no, movement_type,
+        material_no, description, quantity, uom, unit_price, amount,
+        order_type, po_no, functional_loc, work_center, notes,
+        imported_at, imported_by, created_at, created_by, updated_at, updated_by
+      ) VALUES (
+        ?, '1200', '0000071111', '', ?, ?,
+        ?, ?, ?, ?, '', '261',
+        '', ?, ?, 'EA', ?, ?,
+        '1PMO', '', '', 'EC-420', ?,
+        ?, ?, ?, ?, ?, ?
+      )
+    `).bind(
+      id,
+      machineCode,
+      machineId,
+      payload.departmentId || null,
+      payload.lineId || null,
+      payload.pmOrderNo || '',
+      payload.docDate,
+      String(payload.description || '').trim(),
+      Number(payload.quantity ?? 0),
+      Number(payload.unitPrice ?? 0),
+      Number(payload.amount ?? 0),
+      payload.notes || '',
+      now, user, now, user, now, user
+    ).run();
+    return { success: true, id };
+  }
 
   await env.DB.prepare(`
     UPDATE pm_expenses
@@ -451,6 +494,7 @@ export async function saveExpenseItem(env, actor, payload) {
       department_id = ?,
       line_id = ?,
       machine_code = ?,
+      machine_id = COALESCE(?, machine_id),
       pm_order_no = ?,
       description = ?,
       quantity = ?,
@@ -464,12 +508,13 @@ export async function saveExpenseItem(env, actor, payload) {
     payload.docDate,
     payload.departmentId || null,
     payload.lineId || null,
-    payload.machineCode || '',
+    machineCode,
+    machineId,
     payload.pmOrderNo || '',
     payload.description || '',
-    Number(payload.quantity) || 0,
-    Number(payload.unitPrice) || 0,
-    Number(payload.amount) || 0,
+    Number(payload.quantity ?? 0),
+    Number(payload.unitPrice ?? 0),
+    Number(payload.amount ?? 0),
     payload.notes || '',
     now,
     user,

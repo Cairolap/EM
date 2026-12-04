@@ -43,6 +43,7 @@ for (const [sourceFile, scope] of [
   ['Equipment BOM/Index.html', 'bom'],
   ['', 'users'],
   ['', 'announcements'],
+  ['', 'en'],
   ['', 'pm'],
   ['', 'pm-expenses'],
   ['', 'pr-tracker'],
@@ -63,6 +64,14 @@ for (const [sourceFile, scope] of [
     const html = await read(new URL('src/announcements/index.html', root));
     const css = await read(new URL('src/announcements/styles.css', root));
     const appJs = await read(new URL('src/announcements/app.js', root));
+    const js = transportJs + '\n' + appJs;
+    output = html
+      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
+      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
+  } else if (scope === 'en') {
+    const html = await read(new URL('src/en/index.html', root));
+    const css = await read(new URL('src/en/styles.css', root));
+    const appJs = await read(new URL('src/en/app.js', root));
     const js = transportJs + '\n' + appJs;
     output = html
       .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
@@ -139,7 +148,8 @@ for (const [sourceFile, scope] of [
   // Strip any lingering nav bars from output before injecting
   output = output.replace(/<nav\s+aria-label="ระบบซ่อมบำรุงไฟฟ้า"\s+class="em-main-nav">[\s\S]*?<\/style>/gi, '');
 
-  output = output.replaceAll('Google Sheets', 'ทะเบียนกลาง')
+  output = output.replaceAll('__APP_FAVICON__', '/Logo%20small.png')
+    .replaceAll('Google Sheets', 'ทะเบียนกลาง')
     .replaceAll('Google Apps Script', 'Electrical Maintenance')
     .replaceAll('บัญชี Google', 'การเชื่อมต่อ');
 
@@ -204,7 +214,7 @@ for (const [sourceFile, scope] of [
         </a>
         <div class="em-dropdown-menu">
           <a class="em-dropdown-item" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
-          <a class="em-dropdown-item" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> จัดการ Order No.</a>
+          <a class="em-dropdown-item" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
           <a class="em-dropdown-item${scope === 'pm-aircooling' ? ' active' : ''}" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
         </div>
       </div>
@@ -229,13 +239,17 @@ for (const [sourceFile, scope] of [
 
       <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
       <div class="em-dropdown em-dropdown-announcements">
-        <a href="/announcements/" class="em-nav-link em-dropdown-trigger${scope === 'announcements' ? ' active' : ''}"${scope === 'announcements' ? ' aria-current="page"' : ''}>
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger${scope === 'announcements' || scope === 'en' ? ' active' : ''}"${scope === 'announcements' || scope === 'en' ? ' aria-current="page"' : ''}>
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
-        <div class="em-dropdown-menu">
-          <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
+        <div class="em-dropdown-menu" style="min-width:225px">
+          <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
+          <a class="em-dropdown-item${scope === 'announcements' ? ' active' : ''}" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
           <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
+          <a class="em-dropdown-item${scope === 'en' ? ' active' : ''}" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -316,7 +330,7 @@ for (const [sourceFile, scope] of [
           </button>
           <div class="em-drawer-sublist"${scope === 'pm' || scope === 'pm-aircooling' ? '' : ' style="display:none;"'}>
             <a class="em-drawer-subitem" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
-            <a class="em-drawer-subitem" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> จัดการ Order No.</a>
+            <a class="em-drawer-subitem" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
             <a class="em-drawer-subitem${scope === 'pm-aircooling' ? ' active' : ''}" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
           </div>
         </div>
@@ -345,16 +359,18 @@ for (const [sourceFile, scope] of [
 
         <!-- 8. สื่อประชาสัมพันธ์ Accordion -->
         <div class="em-drawer-group">
-          <button type="button" class="em-drawer-group-btn" aria-expanded="${scope === 'announcements' ? 'true' : 'false'}">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="${scope === 'announcements' || scope === 'en' ? 'true' : 'false'}">
             <span class="em-drawer-group-title">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
               สื่อประชาสัมพันธ์
             </span>
             <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
-          <div class="em-drawer-sublist"${scope === 'announcements' ? '' : ' style="display:none;"'}>
-            <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
+          <div class="em-drawer-sublist"${scope === 'announcements' || scope === 'en' ? '' : ' style="display:none;"'}>
+            <a class="em-drawer-subitem${scope === 'announcements' ? ' active' : ''}" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
             <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem${scope === 'en' ? ' active' : ''}" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -807,6 +823,15 @@ html, body {
     try {
       const tvContent = await read(new URL('src/announcements/tv.html', root));
       await writeFile(new URL('public/announcements/tv.html', root), tvContent);
+    } catch (_) {}
+  }
+
+  if (scope === 'en') {
+    try {
+      const enTvContent = await read(new URL('src/en/tv.html', root));
+      await mkdir(new URL('public/en/tv/', root), { recursive: true });
+      await writeFile(new URL('public/en/tv/index.html', root), enTvContent);
+      await writeFile(new URL('public/en/tv.html', root), enTvContent);
     } catch (_) {}
   }
 }

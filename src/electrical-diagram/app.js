@@ -98,24 +98,31 @@
 
   // RPC Client Helper
   async function rpc(method, ...args) {
-    const res = await fetch('/api/v1/electrical/rpc', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ method, args })
-    });
-    if (res.status === 401) {
-      const authed = await ensureAuthenticated();
-      if (authed) {
-        return rpc(method, ...args);
+    const exec = async (retried) => {
+      const res = await fetch('/api/v1/electrical/rpc', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ method, args })
+      });
+      if (res.status === 401 && !retried) {
+        window.EM_CURRENT_USER = null;
+        window.currentUser = null;
+        updateAuthPill();
+        const authed = await ensureAuthenticated();
+        if (authed) {
+          return exec(true);
+        }
       }
-    }
-    const json = await res.json();
-    if (!res.ok || !json.ok) {
-      const err = new Error(json.error?.message || 'การเชื่อมต่อไม่สำเร็จ');
-      err.code = json.error?.code || 'SERVER';
-      throw err;
-    }
-    return json.data;
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        const err = new Error(json.error?.message || 'การเชื่อมต่อไม่สำเร็จ');
+        err.code = json.error?.code || 'SERVER';
+        throw err;
+      }
+      return json.data;
+    };
+    return exec(false);
   }
 
   // Load initial data
@@ -132,7 +139,7 @@
           populateDropdowns();
           renderCurrentTab();
           updateAuthPill();
-          syncNodeFromUrl({ scrollToTop: false });
+          if (state.activeTab === 'diagram') syncNodeFromUrl({ scrollToTop: false });
           return;
         }
       }
@@ -149,7 +156,7 @@
       populateDropdowns();
       renderCurrentTab();
       updateAuthPill();
-      syncNodeFromUrl({ scrollToTop: false });
+      if (state.activeTab === 'diagram') syncNodeFromUrl({ scrollToTop: false });
     } catch (err) {
       console.error('Failed to load electrical data:', err);
       alert('โหลดข้อมูลแผนผังระบบไฟฟ้าไม่สำเร็จ: ' + err.message);
@@ -305,10 +312,17 @@
   }
 
   // URL Linking Helpers for Deep-Linking & Sharing Panels
+  function getNodeUrlParamValue(node) {
+    if (!node) return '';
+    const code = node.nodeCode || '';
+    const hasDupCode = code && state.nodes.filter(n => String(n.nodeCode || '').toLowerCase() === code.toLowerCase()).length > 1;
+    return hasDupCode ? node.id : (code || node.id);
+  }
+
   function getNodeShareUrl(node) {
     if (!node) return window.location.origin + window.location.pathname;
     const url = new URL(window.location.href);
-    url.searchParams.set('node', node.nodeCode || node.id);
+    url.searchParams.set('node', getNodeUrlParamValue(node));
     return url.toString();
   }
 
@@ -317,7 +331,7 @@
     const url = new URL(window.location.href);
     if (nodeId) {
       const node = getNodeById(nodeId);
-      const codeOrId = node?.nodeCode || nodeId;
+      const codeOrId = node ? getNodeUrlParamValue(node) : nodeId;
       url.searchParams.set('node', codeOrId);
     } else {
       url.searchParams.delete('node');
@@ -346,10 +360,8 @@
       return;
     }
 
-    const found = state.nodes.find(n => 
-      String(n.nodeCode || '').toLowerCase() === target.toLowerCase() ||
-      String(n.id || '').toLowerCase() === target.toLowerCase()
-    );
+    const found = state.nodes.find(n => String(n.id || '').toLowerCase() === target.toLowerCase())
+      || state.nodes.find(n => String(n.nodeCode || '').toLowerCase() === target.toLowerCase());
 
     if (found) {
       openNodeInExplorer(found.id, { syncUrl: false, scrollToTop: options.scrollToTop !== false });
@@ -1243,6 +1255,14 @@
     if ($('wiring-btn-prev')) $('wiring-btn-prev').disabled = state.wiringPage <= 1;
     if ($('wiring-btn-next')) $('wiring-btn-next').disabled = state.wiringPage >= totalPages;
 
+    closeWiringDropdown();
+    if (saveBtn) {
+      saveBtn.disabled = state.pendingWiring.size === 0;
+      saveBtn.querySelector('span').textContent = state.pendingWiring.size > 0
+        ? `บันทึกการเชื่อมโยง (${state.pendingWiring.size})`
+        : 'บันทึกการเชื่อมโยง';
+    }
+
     if (pagedItems.length === 0) {
       tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--el-ink-muted);">ไม่พบรายการที่ตรงกับเงื่อนไข</td></tr>';
       return;
@@ -1653,6 +1673,8 @@
 
     const tr = document.createElement('tr');
     if (data.id) tr.dataset.childId = data.id;
+    if (data.voltage) tr.dataset.voltage = data.voltage;
+    if (data.remark !== undefined) tr.dataset.remark = data.remark || '';
 
     const rowNum = tbody.querySelectorAll('tr').length + 1;
     const typeVal = (data.nodeType || 'DB').toUpperCase();
@@ -1667,6 +1689,7 @@
       </td>
       <td>
         <select class="el-select circuit-type">
+          <option value="MDB"${typeVal === 'MDB' ? ' selected' : ''}>MDB (ตู้หลัก)</option>
           <option value="DB"${typeVal === 'DB' ? ' selected' : ''}>DB (ตู้ย่อย)</option>
           <option value="LP"${typeVal === 'LP' ? ' selected' : ''}>LP (โหลดพาเนล)</option>
           <option value="MC"${typeVal === 'MC' ? ' selected' : ''}>MC (เครื่องจักร)</option>
@@ -1731,9 +1754,11 @@
       const currentRating = parseFloat(ratingInput?.value) || 0;
       const location = locationInput?.value.trim() || '';
       const id = tr.dataset.childId || undefined;
+      const voltage = tr.dataset.voltage || undefined;
+      const remark = tr.dataset.remark !== undefined ? tr.dataset.remark : undefined;
 
       if (nodeCode || name) {
-        children.push({ id, nodeCode, name, nodeType, currentRating, location });
+        children.push({ id, nodeCode, name, nodeType, currentRating, location, voltage, remark });
       }
     });
 
@@ -1777,10 +1802,12 @@
     setTimeout(() => $('form-node-code')?.focus(), 50);
   }
 
+  let editModalSeq = 0;
   async function openEditModal(nodeId) {
+    const reqSeq = ++editModalSeq;
     if (!isLoggedIn()) {
       const ok = await ensureAuthenticated();
-      if (!ok) return;
+      if (!ok || reqSeq !== editModalSeq) return;
     }
 
     const node = state.nodes.find(n => n.id === nodeId);
@@ -1811,16 +1838,19 @@
     resetCircuitTable();
     try {
       const full = await rpc('getNode', node.id);
+      if (reqSeq !== editModalSeq) return;
       if (full?.children && full.children.length > 0) {
         full.children.forEach(c => addCircuitRow(c));
       } else {
         addCircuitRow();
       }
     } catch {
+      if (reqSeq !== editModalSeq) return;
       addCircuitRow();
     }
 
-    $('modal-node-form').showModal();
+    const modal = $('modal-node-form');
+    if (modal && !modal.open) modal.showModal();
   }
 
   function getParentOptionLabel(node) {
@@ -2215,6 +2245,7 @@
         if (v === id) state.pendingWiring.delete(k);
       }
       state.selectedNodeId = fallbackParentId;
+      updateBrowserUrl(fallbackParentId, true);
       await loadData();
     } catch (err) {
       alert('ลบข้อมูลไม่สำเร็จ: ' + err.message);
@@ -2288,11 +2319,15 @@
         'เส้นทางสายไฟ (Feeder Path)': meta.feederPath,
         'จำนวนวงจรย่อย': n.childCount || (childrenMap.get(n.id)?.length || 0),
         'หมายเหตุ': n.remark || '',
-        'ลิงก์รูปถ่าย (Google Drive)': n.driveWebUrl || ''
+        'ลิงก์รูปถ่าย (Google Drive)': (() => {
+          const driveId = getNodeDriveFileId(n);
+          return driveId ? `https://drive.google.com/file/d/${driveId}/view` : (n.imageUrl || '');
+        })()
       };
     });
 
-    const nowStr = new Date().toISOString().slice(0, 10);
+    const _d = new Date();
+    const nowStr = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
 
     if (typeof XLSX === 'undefined') {
       // Fallback to UTF-8 BOM CSV if SheetJS is not loaded
@@ -2430,7 +2465,8 @@
         const type = card.dataset.filterType;
         if (type) {
           state.filterType = type;
-          document.querySelectorAll('.el-pill').forEach(pill => {
+          state.dirPage = 1;
+          document.querySelectorAll('#dir-type-pills .el-pill').forEach(pill => {
             pill.classList.toggle('active', pill.dataset.type === type);
           });
           switchTab('directory');

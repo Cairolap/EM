@@ -32,14 +32,17 @@
   };
 
   // Toast Helper
+  let toastTimer = null;
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = message;
     toast.style.background = isError ? '#b3261e' : '#14566f';
     toast.style.display = 'block';
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.style.display = 'none';
+      toastTimer = null;
     }, 3500);
   }
 
@@ -95,7 +98,7 @@
 
     window.addEventListener('popstate', () => {
       const t = checkUrlTab();
-      if (t) switchTab(t);
+      switchTab(t || 'matrix');
     });
 
     document.querySelectorAll('a[href*="/pm/?tab="], a[href*="/pm?tab="]').forEach(a => {
@@ -263,6 +266,13 @@
     if (filteredLines.length === 0) {
       lineSelect.innerHTML = '<option value="">ไม่พบสายการผลิต</option>';
       state.selectedLine = '';
+      state.cycleData = null;
+      const tbody = document.getElementById('machines-tbody');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">ไม่พบสายการผลิตในแผนกที่เลือก</td></tr>';
+      const pills = document.getElementById('rounds-pills-container');
+      if (pills) pills.innerHTML = '';
+      const saveBtn = document.getElementById('btn-save-all');
+      if (saveBtn) saveBtn.disabled = true;
       return;
     }
 
@@ -300,11 +310,17 @@
   }
 
   // Load PM Cycle data for current line, year, round
+  let cycleLoadSeq = 0;
   async function loadCycleData() {
     if (!state.selectedLine) return;
+    const reqSeq = ++cycleLoadSeq;
+    state.cycleData = null;
+    const saveBtn = document.getElementById('btn-save-all');
+    if (saveBtn) saveBtn.disabled = true;
+
     const tbody = document.getElementById('machines-tbody');
     if (tbody) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
     }
 
     try {
@@ -313,15 +329,18 @@
         year: state.selectedYear,
         roundNo: state.selectedRound
       });
+      if (reqSeq !== cycleLoadSeq) return;
 
       state.cycleData = data;
+      if (saveBtn) saveBtn.disabled = false;
       renderRoundsNavigation();
       renderFormHeader();
       renderMachinesTable();
     } catch (err) {
+      if (reqSeq !== cycleLoadSeq) return;
       showToast(err.message, true);
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
       }
     }
   }
@@ -632,7 +651,8 @@
   // Copy Summary to Clipboard
   function copySummaryToClipboard() {
     if (!state.cycleData || !state.cycleData.machines.length) return;
-    const { lineId, year, roundNo, targetMonth, machines } = state.cycleData;
+    const { lineId, year, roundNo, machines } = state.cycleData;
+    const targetMonth = document.getElementById('input-target-month')?.value || state.cycleData.targetMonth;
 
     let text = `[รายการ Order No. และงบประมาณสำหรับ PM]\n`;
     text += `ไลน์: ${lineId} | ปี: ${year} | รอบที่: ${roundNo}/5 | ประจำเดือน: ${formatThaiMonth(targetMonth)}\n`;
@@ -653,6 +673,10 @@
   // Handle Save All
   async function handleSaveAll() {
     if (state.isSaving || !state.cycleData) return;
+    if (state.cycleData.lineId !== state.selectedLine || Number(state.cycleData.year) !== Number(state.selectedYear) || Number(state.cycleData.roundNo) !== Number(state.selectedRound)) {
+      showToast('ข้อมูลรอบ PM กำลังโหลดหรือเปลี่ยนรอบอยู่ กรุณารอสักครู่แล้วลองใหม่', true);
+      return;
+    }
     state.isSaving = true;
 
     const saveBtn = document.getElementById('btn-save-all');

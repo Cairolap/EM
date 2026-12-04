@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ประชาสัมพันธ์พลังงาน - TV Display</title>
+  <link rel="icon" type="image/png" href="/Logo%20small.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@400;500;600;700&display=swap">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 45%, #ffffff 100%);
+      color: #0c4a6e;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .tv-wrapper {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Top Bar Header - Modern Floating Glass Blue & White */
+    .tv-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      margin: 14px 22px 0;
+      padding: 0 22px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(2, 132, 199, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: all 0.8s ease-in-out;
+      z-index: 10;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tv-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #38bdf8 0%, #0284c7 50%, #2563eb 100%);
+    }
+
+    .tv-header.flipped-header {
+      flex-direction: row-reverse;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      will-change: transform;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #1d4ed8 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.32), 0 0 0 3px rgba(56, 189, 248, 0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: 'Plus Jakarta Sans', 'Prompt', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #0c4a6e 0%, #0284c7 65%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #64748b;
+      letter-spacing: 0.01em;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0284c7;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .live-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      box-shadow: 0 0 8px rgba(14, 165, 233, 0.8);
+      animation: live-pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes live-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-clock {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 16px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      will-change: transform;
+    }
+
+    .clock-time {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 26px;
+      font-weight: 800;
+      color: #0369a1;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .clock-divider {
+      width: 1px;
+      height: 22px;
+      background: #bae6fd;
+    }
+
+    .clock-date {
+      font-size: 14px;
+      color: #334155;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .pixel-orbit-target {
+      will-change: transform;
+      transition: transform 3.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Full-width Main Stage (No Safety Sidebar) */
+    .tv-main-body {
+      flex: 1;
+      display: flex;
+      padding: 18px 22px 22px;
+      min-height: 0;
+    }
+
+    .slideshow-container {
+      flex: 1;
+      position: relative;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 12px 36px rgba(2, 132, 199, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .slideshow-container:active {
+      cursor: grabbing;
+    }
+
+    /* Navigation Buttons */
+    .slide-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #7dd3fc;
+      border-radius: 50%;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 15;
+      opacity: 0;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.18);
+    }
+
+    .slideshow-container:hover .slide-nav-btn {
+      opacity: 0.9;
+    }
+
+    .slide-nav-btn:hover {
+      opacity: 1 !important;
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .slide-nav-prev {
+      left: 18px;
+    }
+
+    .slide-nav-next {
+      right: 18px;
+    }
+
+    .slide-item {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      pointer-events: none;
+      container-type: size;
+    }
+
+    .yt-frame-box {
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      height: min(100cqh, calc(100cqw * 9 / 16));
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .yt-frame-box.is-vertical {
+      width: min(100cqw, calc(100cqh * 9 / 16));
+      height: min(100cqh, calc(100cqw * 16 / 9));
+    }
+
+    .yt-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .slide-item.active {
+      opacity: 1;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .slide-item img,
+    .slide-item video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Slide Navigation Dots Overlay */
+    .slideshow-bottom-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .slideshow-dots {
+      display: flex;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(125, 211, 252, 0.7);
+      padding: 7px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.15);
+    }
+
+    .slideshow-dots:empty {
+      display: none;
+    }
+
+    .slide-countdown {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0369a1;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(125, 211, 252, 0.7);
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.15);
+      pointer-events: none;
+      display: none;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #bae6fd;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .dot:hover {
+      background: #38bdf8;
+    }
+
+    .dot.active {
+      background: #0284c7;
+      transform: scale(1.28);
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+    }
+
+    .empty-slide-msg {
+      color: #64748b;
+      font-size: 19px;
+      font-weight: 500;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* Fullscreen Toggle Button */
+    .fullscreen-btn {
+      background: #ffffff;
+      color: #0284c7;
+      border: 1px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08);
+    }
+
+    .fullscreen-btn:hover {
+      color: #ffffff;
+      border-color: #0284c7;
+      background: #0284c7;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 768px) {
+      .tv-header {
+        padding: 0 14px;
+        height: 60px;
+      }
+      .brand-title {
+        font-size: 16px;
+      }
+      .brand-tag,
+      .clock-date {
+        display: none;
+      }
+      .clock-time {
+        font-size: 26px;
+      }
+      .tv-main-body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="tv-wrapper">
+    <!-- Header -->
+    <header class="tv-header" id="tv-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text-group">
+          <div class="brand-title-row">
+            <span class="brand-title">SMART ENERGY</span>
+            <span class="live-pill"><span class="live-pill-dot"></span>ON AIR</span>
+          </div>
+          <span class="brand-subtitle">ศูนย์ประชาสัมพันธ์การอนุรักษ์พลังงาน</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-clock" id="clock-container">
+          <div class="clock-time" id="clock-time">00:00:00</div>
+          <div class="clock-divider"></div>
+          <div class="clock-date" id="clock-date">--</div>
+        </div>
+        <button class="fullscreen-btn" id="btn-fullscreen" title="ขยายเต็มหน้าจอ (Toggle Fullscreen)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Full-Width Slideshow -->
+    <div class="tv-main-body" id="tv-main-body">
+      <div class="slideshow-container" id="slideshow-container">
+        <button type="button" class="slide-nav-btn slide-nav-prev" id="slide-btn-prev" aria-label="ย้อนกลับ (Previous slide)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="slide-nav-btn slide-nav-next" id="slide-btn-next" aria-label="ถัดไป (Next slide)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="empty-slide-msg" id="empty-msg">กำลังโหลดสื่อประชาสัมพันธ์พลังงาน...</div>
+        <div class="slideshow-bottom-bar" id="slideshow-bottom-bar">
+          <div class="slideshow-dots" id="slideshow-dots"></div>
+          <div class="slide-countdown" id="slide-countdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let mediaData = [];
+      let settingsData = {};
+      let lastMediaSignature = '';
+      let currentIndex = 0;
+      let slideTimer = null;
+      let lastForceTime = 0;
+      const thMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const thDays = ['วันอาทิตย์ที่', 'วันจันทร์ที่', 'วันอังคารที่', 'วันพุธที่', 'วันพฤหัสบดีที่', 'วันศุกร์ที่', 'วันเสาร์ที่'];
+
+      const tvBroadcastChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('em_en_tv_channel') : null;
+      if (tvBroadcastChannel) {
+        tvBroadcastChannel.onmessage = (e) => {
+          if (e.data?.type === 'force_slide' && e.data?.media_id) {
+            jumpToMediaId(e.data.media_id);
+          }
+        };
+      }
+
+      let consecutiveNetFailures = 0;
+      let wasOffline = false;
+      let allSlidesFailed = false;
+      let isReloading = false;
+
+      async function safeReloadWhenOnline() {
+        if (isReloading) return;
+        try {
+          const opts = { cache: 'no-store' };
+          if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            opts.signal = AbortSignal.timeout(5000);
+          }
+          const res = await fetch('/api/v1/en/state', opts);
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.ok) {
+              isReloading = true;
+              window.location.reload();
+            }
+          }
+        } catch (_) {}
+      }
+
+      function init() {
+        startClock();
+        fetchPublicData();
+        setupFullscreen();
+        setupNavigation();
+        setupTouchGestures();
+        setupAntiBurnIn();
+
+        window.addEventListener('offline', () => {
+          wasOffline = true;
+        });
+        window.addEventListener('online', () => {
+          setTimeout(safeReloadWhenOnline, 2000);
+        });
+
+        setInterval(fetchStateSync, 2000);
+        setInterval(fetchPublicData, 45 * 1000);
+        setInterval(safeReloadWhenOnline, 6 * 60 * 60 * 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      async function fetchStateSync() {
+        if (isReloading) return;
+        try {
+          const opts = { cache: 'no-store' };
+          if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            opts.signal = AbortSignal.timeout(5000);
+          }
+          const res = await fetch('/api/v1/en/state', opts);
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.ok) {
+              if (wasOffline || allSlidesFailed) {
+                isReloading = true;
+                window.location.reload();
+                return;
+              }
+              consecutiveNetFailures = 0;
+              const state = json.data || {};
+              if (state.force_timestamp && state.force_timestamp > lastForceTime) {
+                lastForceTime = state.force_timestamp;
+                if (state.force_media_id) {
+                  jumpToMediaId(state.force_media_id);
+                }
+              }
+              return;
+            }
+          }
+          consecutiveNetFailures++;
+          if (consecutiveNetFailures >= 5) wasOffline = true;
+        } catch (_) {
+          consecutiveNetFailures++;
+          if (consecutiveNetFailures >= 5) wasOffline = true;
+        }
+      }
+
+      function jumpToMediaId(mediaId) {
+        const idx = mediaData.findIndex(item => item.id === mediaId);
+        if (idx !== -1) {
+          goToSlide(idx);
+        } else {
+          fetchPublicData().then(() => {
+            const newIdx = mediaData.findIndex(item => item.id === mediaId);
+            if (newIdx !== -1) goToSlide(newIdx);
+          });
+        }
+      }
+
+      function startClock() {
+        const timeEl = document.getElementById('clock-time');
+        const dateEl = document.getElementById('clock-date');
+
+        function update() {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, '0');
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          const seconds = String(now.getSeconds()).padStart(2, '0');
+          timeEl.textContent = `${hours}:${minutes}:${seconds}`;
+
+          const dayName = thDays[now.getDay()];
+          const dateNum = now.getDate();
+          const monthName = thMonths[now.getMonth()];
+          const yearBE = now.getFullYear() + 543;
+          dateEl.textContent = `${dayName} ${dateNum} ${monthName} ${yearBE}`;
+        }
+
+        update();
+        setInterval(update, 1000);
+      }
+
+      async function fetchPublicData() {
+        try {
+          const res = await fetch('/api/v1/en/public');
+          if (res.ok) {
+            const json = await res.json();
+            const data = json.data || json;
+            if (json.ok || data.success) {
+              const allItems = data.announcements || data.items || [];
+              const newItems = allItems.filter(item => item.is_active !== false && item.isActive !== false);
+              settingsData = data.settings || {};
+              updateUIWithSettings();
+
+              const newSig = JSON.stringify(newItems.map(i => `${i.id}_${i.updated_at || i.created_at || ''}`));
+              if (newSig !== lastMediaSignature) {
+                lastMediaSignature = newSig;
+                mediaData = newItems;
+                initSlideshow();
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Fetch energy public data error:', err);
+        }
+      }
+
+      function updateUIWithSettings() {
+        const clockWrap = document.getElementById('clock-container');
+        if (settingsData.show_clock === 0 || settingsData.show_clock === false) {
+          clockWrap.style.display = 'none';
+        } else {
+          clockWrap.style.display = 'flex';
+        }
+      }
+
+      function extractYouTubeId(url) {
+        if (!url || typeof url !== 'string') return '';
+        const match = url.trim().match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return match ? match[1] : '';
+      }
+
+      let ytApiPromise = null;
+      const ytPlayers = new Map();
+
+      function ensureYouTubeAPI() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        if (ytApiPromise) return ytApiPromise;
+        ytApiPromise = new Promise((resolve) => {
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === 'function') prevReady();
+            resolve();
+          };
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          document.head.appendChild(tag);
+        });
+        return ytApiPromise;
+      }
+
+      function initSlideshow() {
+        const container = document.getElementById('slideshow-container');
+        const dotsBox = document.getElementById('slideshow-dots');
+        const emptyMsg = document.getElementById('empty-msg');
+
+        if (slideTimer) clearTimeout(slideTimer);
+        ytPlayers.forEach(p => { try { p.destroy(); } catch (_) {} });
+        ytPlayers.clear();
+
+        container.querySelectorAll('.slide-item').forEach(el => el.remove());
+        dotsBox.innerHTML = '';
+
+        if (mediaData.length === 0) {
+          emptyMsg.style.display = 'block';
+          emptyMsg.textContent = 'ยังไม่มีสื่อประชาสัมพันธ์พลังงานที่เปิดแสดงผลในขณะนี้';
+          return;
+        }
+
+        emptyMsg.style.display = 'none';
+
+        mediaData.forEach((item, index) => {
+          const slide = document.createElement('div');
+          slide.className = `slide-item ${index === 0 ? 'active' : ''}`;
+
+          const ytId = extractYouTubeId(item.file_url);
+          const mediaUrl = `/api/v1/en/media/${item.id}?v=${encodeURIComponent(item.updated_at || item.created_at || '1')}`;
+          if (ytId) {
+            const isShort = /youtube\.com\/shorts\//i.test(item.file_url || '');
+            const ytWrap = document.createElement('div');
+            ytWrap.className = `yt-frame-box${isShort ? ' is-vertical' : ''}`;
+            const ytHost = document.createElement('div');
+            ytHost.id = `yt-player-${index}-${ytId}`;
+            ytHost.className = 'yt-player-host';
+            ytHost.dataset.ytId = ytId;
+            ytHost.style.width = '100%';
+            ytHost.style.height = '100%';
+            ytWrap.appendChild(ytHost);
+            slide.appendChild(ytWrap);
+          } else if (item.media_type === 'video') {
+            const video = document.createElement('video');
+            video.src = mediaUrl;
+            video.muted = false;
+            video.playsInline = true;
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.preload = 'auto';
+            video.addEventListener('error', () => {
+              console.warn('Video failed to load on Energy TV:', item.title, mediaUrl);
+              slide.setAttribute('data-load-failed', 'true');
+            });
+            slide.appendChild(video);
+          } else {
+            const img = document.createElement('img');
+            img.src = mediaUrl;
+            img.alt = item.title;
+            img.addEventListener('error', () => {
+              console.warn('Image failed to load on Energy TV:', item.title, mediaUrl);
+              slide.setAttribute('data-load-failed', 'true');
+              const currentSlides = document.querySelectorAll('.slide-item');
+              if (currentSlides[currentIndex] === slide) {
+                if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+                nextSlide();
+              }
+            });
+            img.addEventListener('load', () => {
+              slide.removeAttribute('data-load-failed');
+            });
+            slide.appendChild(img);
+          }
+
+          container.appendChild(slide);
+
+          const dot = document.createElement('div');
+          dot.className = `dot ${index === 0 ? 'active' : ''}`;
+          dot.setAttribute('title', `ไปยังสไลด์ที่ ${index + 1}`);
+          dot.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goToSlide(index);
+          });
+          dotsBox.appendChild(dot);
+        });
+
+        currentIndex = 0;
+        scheduleNextSlide();
+      }
+
+      let activeVideoCleanup = null;
+      let countdownInterval = null;
+
+      function clearSlideCountdown() {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        const el = document.getElementById('slide-countdown');
+        if (el) {
+          el.style.display = 'none';
+          el.textContent = '';
+        }
+      }
+
+      function startSlideCountdown(totalSec) {
+        clearSlideCountdown();
+        const el = document.getElementById('slide-countdown');
+        if (!el || totalSec <= 0) return;
+        let remaining = totalSec;
+        el.textContent = `${remaining}s`;
+        el.style.display = 'block';
+        countdownInterval = setInterval(() => {
+          remaining--;
+          if (remaining <= 0) {
+            clearSlideCountdown();
+            return;
+          }
+          el.textContent = `${remaining}s`;
+        }, 1000);
+      }
+
+      function scheduleNextSlide() {
+        clearSlideCountdown();
+        if (slideTimer) {
+          clearTimeout(slideTimer);
+          slideTimer = null;
+        }
+        if (activeVideoCleanup) {
+          activeVideoCleanup();
+          activeVideoCleanup = null;
+        }
+
+        const defaultSec = settingsData.slide_interval_sec || 60;
+        const delayMs = defaultSec * 1000;
+
+        const slides = document.querySelectorAll('.slide-item');
+        const activeSlide = slides[currentIndex];
+        const ytHost = activeSlide ? activeSlide.querySelector('.yt-player-host') : null;
+        const video = activeSlide ? activeSlide.querySelector('video') : null;
+
+        if (ytHost) {
+          const ytId = ytHost.dataset.ytId;
+          const slideIdx = currentIndex;
+          ensureYouTubeAPI().then(() => {
+            if (currentIndex !== slideIdx) return;
+            let player = ytPlayers.get(slideIdx);
+            if (!player) {
+              player = new window.YT.Player(ytHost.id, {
+                videoId: ytId,
+                width: '100%',
+                height: '100%',
+                playerVars: {
+                  autoplay: 1,
+                  controls: 0,
+                  rel: 0,
+                  modestbranding: 1,
+                  playsinline: 1
+                },
+                events: {
+                  onReady: (ev) => {
+                    if (currentIndex !== slideIdx) return;
+                    try {
+                      ev.target.unMute();
+                      ev.target.playVideo();
+                    } catch (_) {
+                      ev.target.mute();
+                      ev.target.playVideo();
+                    }
+                  },
+                  onStateChange: (ev) => {
+                    if (currentIndex !== slideIdx) return;
+                    if (ev.data === window.YT.PlayerState.ENDED) {
+                      if (mediaData.length <= 1) {
+                        ev.target.seekTo(0);
+                        ev.target.playVideo();
+                      } else {
+                        nextSlide();
+                      }
+                    }
+                  },
+                  onError: () => {
+                    if (currentIndex === slideIdx && mediaData.length > 1) nextSlide();
+                  }
+                }
+              });
+              ytPlayers.set(slideIdx, player);
+            } else {
+              try {
+                player.seekTo(0);
+                player.unMute();
+                player.playVideo();
+              } catch (_) {}
+            }
+          });
+          return;
+        }
+
+        if (video) {
+          if (mediaData.length <= 1) {
+            video.loop = true;
+            try { if (video.currentTime > 0) video.currentTime = 0; } catch (_) {}
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+              playPromise.catch((err) => {
+                console.warn('Unmuted video play blocked, retrying muted:', err);
+                video.muted = true;
+                video.play().catch(() => {});
+              });
+            }
+            return;
+          }
+
+          video.loop = false;
+          let hasAdvanced = false;
+
+          function cleanup() {
+            video.removeEventListener('ended', onAdvance);
+            video.removeEventListener('error', onAdvance);
+            video.removeEventListener('timeupdate', onTimeUpdate);
+            video.removeEventListener('loadedmetadata', setFallback);
+            if (activeVideoCleanup === cleanup) activeVideoCleanup = null;
+          }
+          activeVideoCleanup = cleanup;
+
+          function onAdvance() {
+            if (hasAdvanced) return;
+            hasAdvanced = true;
+            cleanup();
+            if (slideTimer) {
+              clearTimeout(slideTimer);
+              slideTimer = null;
+            }
+            nextSlide();
+          }
+
+          function onTimeUpdate() {
+            if (video.duration && isFinite(video.duration) && video.duration > 0) {
+              if (video.currentTime >= video.duration - 0.4) {
+                onAdvance();
+              }
+            }
+          }
+
+          video.addEventListener('ended', onAdvance);
+          video.addEventListener('error', onAdvance);
+          video.addEventListener('timeupdate', onTimeUpdate);
+
+          try {
+            if (video.currentTime > 0) video.currentTime = 0;
+          } catch (_) {}
+
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.catch((err) => {
+              console.warn('Unmuted video play blocked, retrying muted:', err);
+              video.muted = true;
+              video.play().catch(() => {});
+            });
+          }
+
+          function setFallback() {
+            let timeoutMs = delayMs;
+            if (video.duration && isFinite(video.duration) && !isNaN(video.duration) && video.duration > 0) {
+              timeoutMs = Math.ceil(video.duration * 1000) + 1500;
+            }
+            if (slideTimer) clearTimeout(slideTimer);
+            slideTimer = setTimeout(onAdvance, timeoutMs);
+          }
+
+          if (video.readyState >= 1 && video.duration) {
+            setFallback();
+          } else {
+            video.addEventListener('loadedmetadata', setFallback, { once: true });
+            slideTimer = setTimeout(onAdvance, delayMs);
+          }
+
+          return;
+        }
+
+        if (mediaData.length <= 1) return;
+
+        startSlideCountdown(defaultSec);
+        slideTimer = setTimeout(() => {
+          nextSlide();
+        }, delayMs);
+      }
+
+      function prevSlide() {
+        if (mediaData.length <= 1) return;
+        const target = (currentIndex - 1 + mediaData.length) % mediaData.length;
+        goToSlide(target);
+      }
+
+      function nextSlide() {
+        if (mediaData.length <= 1) return;
+        const target = (currentIndex + 1) % mediaData.length;
+        goToSlide(target);
+      }
+
+      function goToSlide(targetIndex) {
+        if (slideTimer) {
+          clearTimeout(slideTimer);
+          slideTimer = null;
+        }
+        if (activeVideoCleanup) {
+          activeVideoCleanup();
+          activeVideoCleanup = null;
+        }
+
+        const slides = document.querySelectorAll('.slide-item');
+        const dots = document.querySelectorAll('.dot');
+        const emptyMsg = document.getElementById('empty-msg');
+        if (slides.length === 0) return;
+
+        let attempts = 0;
+        while (slides[targetIndex]?.getAttribute('data-load-failed') === 'true' && attempts < slides.length) {
+          targetIndex = (targetIndex + 1) % slides.length;
+          attempts++;
+        }
+        if (attempts >= slides.length) {
+          allSlidesFailed = true;
+          if (emptyMsg) {
+            emptyMsg.textContent = 'ไม่สามารถโหลดสื่อประชาสัมพันธ์พลังงานได้ กำลังรอเชื่อมต่อใหม่...';
+            emptyMsg.style.display = 'block';
+          }
+          return;
+        } else if (emptyMsg) {
+          allSlidesFailed = false;
+          emptyMsg.style.display = 'none';
+        }
+
+        const curYtPlayer = ytPlayers.get(currentIndex);
+        if (curYtPlayer && typeof curYtPlayer.pauseVideo === 'function') {
+          try { curYtPlayer.pauseVideo(); } catch (_) {}
+        }
+
+        const curVideo = slides[currentIndex]?.querySelector('video');
+        if (curVideo) {
+          try {
+            curVideo.pause();
+            if (curVideo.currentTime > 0) curVideo.currentTime = 0;
+          } catch (_) {}
+        }
+
+        slides[currentIndex]?.classList.remove('active');
+        if (dots[currentIndex]) dots[currentIndex].classList.remove('active');
+
+        currentIndex = targetIndex;
+
+        slides[currentIndex]?.classList.add('active');
+        if (dots[currentIndex]) dots[currentIndex].classList.add('active');
+
+        const currentItem = mediaData[currentIndex];
+        if (currentItem) {
+          if (tvBroadcastChannel) {
+            try { tvBroadcastChannel.postMessage({ type: 'slide_change', media_id: currentItem.id }); } catch (_) {}
+          }
+          fetch('/api/v1/en/current', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ media_id: currentItem.id })
+          }).catch(() => {});
+        }
+
+        scheduleNextSlide();
+      }
+
+      function setupNavigation() {
+        const btnPrev = document.getElementById('slide-btn-prev');
+        const btnNext = document.getElementById('slide-btn-next');
+        if (btnPrev) btnPrev.addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+        if (btnNext) btnNext.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+      }
+
+      function setupTouchGestures() {
+        const container = document.getElementById('slideshow-container');
+        let startX = 0;
+        let startY = 0;
+        let isTouching = false;
+
+        container.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            isTouching = true;
+          }
+        }, { passive: true });
+
+        container.addEventListener('touchend', (e) => {
+          if (!isTouching || e.changedTouches.length === 0) return;
+          isTouching = false;
+          const deltaX = e.changedTouches[0].clientX - startX;
+          const deltaY = e.changedTouches[0].clientY - startY;
+
+          if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            if (deltaX < 0) nextSlide();
+            else prevSlide();
+          }
+        }, { passive: true });
+
+        let mouseStartX = 0;
+        let isMouseDown = false;
+        container.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.slide-nav-btn') || e.target.closest('.slideshow-dots')) return;
+          mouseStartX = e.clientX;
+          isMouseDown = true;
+        });
+
+        window.addEventListener('mouseup', (e) => {
+          if (!isMouseDown) return;
+          isMouseDown = false;
+          const deltaX = e.clientX - mouseStartX;
+          if (Math.abs(deltaX) > 50) {
+            if (deltaX < 0) nextSlide();
+            else prevSlide();
+          }
+        });
+      }
+
+      function setupAntiBurnIn() {
+        const header = document.getElementById('tv-header');
+        const clock = document.getElementById('clock-container');
+        const brand = document.querySelector('.header-brand');
+        const dots = document.getElementById('slideshow-bottom-bar');
+
+        [clock, brand, dots].forEach(el => {
+          if (el) el.classList.add('pixel-orbit-target');
+        });
+
+        function performPixelOrbit() {
+          const sx = Math.round((Math.random() - 0.5) * 10);
+          const sy = Math.round((Math.random() - 0.5) * 8);
+          if (clock) clock.style.transform = `translate3d(${-sx}px, ${sy}px, 0)`;
+          if (brand) brand.style.transform = `translate3d(${Math.round(sx / 2)}px, ${-Math.round(sy / 2)}px, 0)`;
+          if (dots) dots.style.transform = `translateX(calc(-50% + ${sx}px)) translateY(${sy}px)`;
+        }
+
+        setInterval(performPixelOrbit, 60 * 1000);
+        performPixelOrbit();
+
+        let isFlipped = false;
+        setInterval(() => {
+          isFlipped = !isFlipped;
+          if (header) header.classList.toggle('flipped-header', isFlipped);
+        }, 10 * 60 * 1000);
+      }
+
+      function setupFullscreen() {
+        const btn = document.getElementById('btn-fullscreen');
+        btn.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => console.error(err));
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

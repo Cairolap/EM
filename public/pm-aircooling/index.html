@@ -886,8 +886,18 @@ body {
   color: var(--danger);
 }
 
+.modal-card > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .modal-body {
   padding: 20px 24px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
   display: flex;
@@ -1241,16 +1251,38 @@ body {
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  .em-main-nav,
+  .ac-app-container,
+  #modal-unit-form,
+  #modal-unit-detail,
+  #modal-report-issue,
+  #toast,
+  #modal-print-sticker .modal-header,
+  #modal-print-sticker .modal-footer {
+    display: none !important;
   }
-  #modal-print-sticker, #sticker-print-area, #sticker-print-area * {
-    visibility: visible;
+  #modal-print-sticker {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+  }
+  #modal-print-sticker::backdrop,
+  dialog::backdrop {
+    display: none !important;
+  }
+  #modal-print-sticker .modal-card {
+    box-shadow: none;
+    border: none;
+    width: auto;
+    max-width: none;
+    max-height: none;
   }
   #sticker-print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
     padding: 0;
     background: none;
   }
@@ -1377,7 +1409,7 @@ body {
         </a>
         <div class="em-dropdown-menu">
           <a class="em-dropdown-item" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
-          <a class="em-dropdown-item" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> จัดการ Order No.</a>
+          <a class="em-dropdown-item" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
           <a class="em-dropdown-item active" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
         </div>
       </div>
@@ -1406,9 +1438,13 @@ body {
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
-        <div class="em-dropdown-menu">
+        <div class="em-dropdown-menu" style="min-width:225px">
+          <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
           <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
           <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
+          <a class="em-dropdown-item" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -1489,7 +1525,7 @@ body {
           </button>
           <div class="em-drawer-sublist">
             <a class="em-drawer-subitem" href="/pm/?tab=overview"><span class="em-item-icon">📊</span> ภาพรวม</a>
-            <a class="em-drawer-subitem" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> จัดการ Order No.</a>
+            <a class="em-drawer-subitem" href="/pm/?tab=orders"><span class="em-item-icon">📝</span> ORDER PM</a>
             <a class="em-drawer-subitem active" href="/pm-aircooling/"><span class="em-item-icon">❄️</span> Air Cooling</a>
           </div>
         </div>
@@ -1528,6 +1564,8 @@ body {
           <div class="em-drawer-sublist" style="display:none;">
             <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
             <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -2217,7 +2255,7 @@ html, body {
             </div>
             <div class="form-group col-4">
               <label for="form-power">กำลังไฟ (Watt)</label>
-              <input type="number" id="form-power" class="form-control text-right" placeholder="เช่น 930" min="0" step="1">
+              <input type="number" id="form-power" class="form-control text-right" placeholder="เช่น 930" min="0" step="any">
             </div>
             <div class="form-group col-4">
               <label for="form-serial">Serial No. / Model</label>
@@ -2481,6 +2519,7 @@ html, body {
  const scope = location.pathname.startsWith('/parts') ? 'parts'
   : location.pathname.startsWith('/bom') ? 'bom'
   : location.pathname.startsWith('/announcements') ? 'announcements'
+  : (location.pathname === '/en' || location.pathname.startsWith('/en/')) ? 'en'
   : location.pathname.startsWith('/users') ? 'users'
   : location.pathname.startsWith('/pm-expenses') ? 'pm-expenses'
   : location.pathname.startsWith('/pm-aircooling') ? 'pm-aircooling'
@@ -2576,6 +2615,7 @@ html, body {
     currentUser = result.data;
     window.currentUser = currentUser;
     window.EM_CURRENT_USER = currentUser;
+    try { localStorage.setItem('em_last_activity_at', String(Date.now())); } catch (_) {}
     updateBadge();
     modal.style.display = 'none';
 
@@ -2745,33 +2785,36 @@ html, body {
     if (location.pathname.startsWith('/parts')) {
       const params = new URLSearchParams(location.search);
       if (params.get('view') === 'bulk' || params.get('action') === 'bulk' || location.hash === '#bulk') {
+        let attempts = 0;
         const checkBulk = () => {
           if (typeof window.switchView === 'function') {
             window.switchView('bulk');
           } else {
             const btn = document.getElementById('nav-bulk') || document.getElementById('bulk-add-btn');
             if (btn) btn.click();
-            else setTimeout(checkBulk, 80);
+            else if (++attempts < 40) setTimeout(checkBulk, 80);
           }
         };
         setTimeout(checkBulk, 80);
       } else if (params.get('view') === 'batch' || location.hash === '#batch') {
+        let attempts = 0;
         const checkBatch = () => {
           if (typeof window.switchView === 'function') {
             window.switchView('batch');
           } else {
             const btn = document.getElementById('nav-batch');
             if (btn) btn.click();
-            else setTimeout(checkBatch, 80);
+            else if (++attempts < 40) setTimeout(checkBatch, 80);
           }
         };
         setTimeout(checkBatch, 80);
       } else if (params.get('action') === 'add') {
+        let attempts = 0;
         const checkAddBtn = () => {
           const btn = document.getElementById('add-part');
           if (btn && !btn.disabled) {
             btn.click();
-          } else {
+          } else if (++attempts < 30) {
             setTimeout(checkAddBtn, 100);
           }
         };
@@ -2976,7 +3019,6 @@ html, body {
           throw Object.assign(new Error(result.error?.message || 'เชื่อมต่อไม่สำเร็จ'), result.error);
         }
 
-        inFlight.delete(signature);
         return result.data;
       } catch (error) {
         if (error.name === 'AbortError') {
@@ -2993,7 +3035,11 @@ html, body {
       }
     };
 
-    return doRequest();
+    try {
+      return await doRequest();
+    } finally {
+      inFlight.delete(signature);
+    }
   };
 
   window.EM_RPC = async (method, ...args) => {
@@ -3009,6 +3055,752 @@ html, body {
   window.callRPC = async (method, ...args) => {
     return window.EM_RPC(method, ...args);
   };
+
+  // =========================================================================
+  // GLOBAL AUTO-COMBOBOX ENHANCER (Converts all <select> to Searchable Combobox)
+  // =========================================================================
+  function initGlobalComboboxes() {
+    if (typeof document === 'undefined' || document.getElementById('em-combobox-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'em-combobox-style';
+    style.textContent = `
+      .em-cb-native-hidden {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+      }
+      .em-cb-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+        font-family: inherit;
+      }
+      .em-cb-trigger {
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 30px 6px 10px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 13.5px;
+        line-height: 1.35;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        box-sizing: border-box;
+      }
+      .em-cb-trigger:hover:not(:disabled) {
+        border-color: #94a3b8;
+      }
+      .em-cb-trigger:focus,
+      .em-cb-wrap.is-open .em-cb-trigger {
+        outline: none;
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+      }
+      .em-cb-trigger:disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+      .em-cb-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .em-cb-arrow {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #64748b;
+        transition: transform 0.15s;
+      }
+      .em-cb-wrap.is-open .em-cb-arrow {
+        transform: translateY(-50%) rotate(180deg);
+        color: #0284c7;
+      }
+      .em-cb-dropdown {
+        position: fixed;
+        z-index: 100200;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        min-width: 180px;
+        max-width: min(460px, calc(100vw - 16px));
+        font-family: inherit;
+      }
+      .em-cb-dropdown.is-open {
+        display: flex;
+      }
+      .em-cb-search-box {
+        padding: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        flex-shrink: 0;
+      }
+      .em-cb-search-input {
+        width: 100% !important;
+        min-height: 32px !important;
+        height: 32px !important;
+        padding: 4px 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        font-size: 13px !important;
+        font-family: inherit !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-sizing: border-box !important;
+      }
+      .em-cb-search-input:focus {
+        outline: none !important;
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15) !important;
+      }
+      .em-cb-list {
+        overflow-y: auto;
+        max-height: 260px;
+        padding: 4px;
+      }
+      .em-cb-group-label {
+        padding: 6px 10px 3px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .em-cb-option {
+        padding: 7px 10px;
+        font-size: 13px;
+        color: #1e293b;
+        border-radius: 5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        word-break: break-word;
+      }
+      .em-cb-option:hover,
+      .em-cb-option.is-highlighted {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+      .em-cb-option.is-selected {
+        background: #eff6ff;
+        color: #0284c7;
+        font-weight: 600;
+      }
+      .em-cb-option.is-disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .em-cb-empty {
+        padding: 14px 10px;
+        text-align: center;
+        font-size: 12.5px;
+        color: #94a3b8;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'em-cb-dropdown';
+    dropdown.innerHTML = `
+      <div class="em-cb-search-box">
+        <input type="text" class="em-cb-search-input" placeholder="พิมพ์เพื่อค้นหา..." autocomplete="off">
+      </div>
+      <div class="em-cb-list" role="listbox"></div>
+    `;
+    document.body.appendChild(dropdown);
+
+    const searchInput = dropdown.querySelector('.em-cb-search-input');
+    const listEl = dropdown.querySelector('.em-cb-list');
+    let activeSelect = null;
+    let activeWrap = null;
+    let highlightedIdx = -1;
+
+    // Hook HTMLSelectElement.prototype.value so programmatic changes update Combobox UI
+    const nativeDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (nativeDesc && nativeDesc.set && !HTMLSelectElement.prototype._emCbHooked) {
+      HTMLSelectElement.prototype._emCbHooked = true;
+      Object.defineProperty(HTMLSelectElement.prototype, 'value', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return nativeDesc.get.call(this);
+        },
+        set(val) {
+          nativeDesc.set.call(this, val);
+          if (this._emCbSync) this._emCbSync();
+        }
+      });
+    }
+
+    function positionDropdown() {
+      if (!activeWrap || !dropdown.classList.contains('is-open')) return;
+      const rect = activeWrap.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const dropHeight = Math.min(320, dropdown.scrollHeight || 280);
+      dropdown.style.width = Math.max(rect.width, 190) + 'px';
+      dropdown.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - Math.max(rect.width, 190) - 8)) + 'px';
+      if (spaceBelow < dropHeight && rect.top > spaceBelow) {
+        dropdown.style.top = 'auto';
+        dropdown.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+      } else {
+        dropdown.style.bottom = 'auto';
+        dropdown.style.top = (rect.bottom + 4) + 'px';
+      }
+    }
+
+    function closeDropdown() {
+      if (activeWrap) activeWrap.classList.remove('is-open');
+      dropdown.classList.remove('is-open');
+      activeSelect = null;
+      activeWrap = null;
+      highlightedIdx = -1;
+    }
+
+    function renderOptions(filterText = '') {
+      if (!activeSelect) return;
+      const q = filterText.trim().toLowerCase();
+      listEl.innerHTML = '';
+      highlightedIdx = -1;
+      const currentVal = activeSelect.value;
+      let count = 0;
+
+      const appendOpt = (opt) => {
+        const text = (opt.textContent || opt.label || '').trim();
+        if (q && !text.toLowerCase().includes(q) && !String(opt.value).toLowerCase().includes(q)) return;
+        const item = document.createElement('div');
+        item.className = 'em-cb-option' + (opt.value === currentVal ? ' is-selected' : '') + (opt.disabled ? ' is-disabled' : '');
+        item.textContent = text || opt.value || '-';
+        item.dataset.value = opt.value;
+        item.setAttribute('role', 'option');
+        if (!opt.disabled) {
+          item.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            selectOption(opt.value);
+          });
+        }
+        listEl.appendChild(item);
+        count++;
+      };
+
+      Array.from(activeSelect.children).forEach(child => {
+        if (child.tagName === 'OPTGROUP') {
+          const matchingOpts = Array.from(child.children).filter(o => {
+            if (o.tagName !== 'OPTION') return false;
+            const t = (o.textContent || o.label || '').trim();
+            return !q || t.toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q);
+          });
+          if (matchingOpts.length > 0) {
+            const grp = document.createElement('div');
+            grp.className = 'em-cb-group-label';
+            grp.textContent = child.label || '';
+            listEl.appendChild(grp);
+            matchingOpts.forEach(appendOpt);
+          }
+        } else if (child.tagName === 'OPTION') {
+          appendOpt(child);
+        }
+      });
+
+      if (count === 0) {
+        listEl.innerHTML = '<div class="em-cb-empty">ไม่พบรายการที่ค้นหา</div>';
+      }
+      positionDropdown();
+    }
+
+    function selectOption(val) {
+      if (!activeSelect) return;
+      const sel = activeSelect;
+      const changed = sel.value !== val;
+      nativeDesc.set.call(sel, val);
+      if (sel._emCbSync) sel._emCbSync();
+      closeDropdown();
+      if (changed) {
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+
+    function openDropdown(sel, wrap) {
+      if (sel.disabled) return;
+      if (activeSelect === sel && dropdown.classList.contains('is-open')) {
+        closeDropdown();
+        return;
+      }
+      if (activeWrap) activeWrap.classList.remove('is-open');
+      const targetParent = sel.closest('dialog[open]') || document.body;
+      if (dropdown.parentNode !== targetParent) {
+        targetParent.appendChild(dropdown);
+      }
+      activeSelect = sel;
+      activeWrap = wrap;
+      wrap.classList.add('is-open');
+      searchInput.value = '';
+      renderOptions('');
+      dropdown.classList.add('is-open');
+      positionDropdown();
+      setTimeout(() => searchInput.focus(), 10);
+    }
+
+    searchInput.addEventListener('input', () => renderOptions(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      const opts = Array.from(listEl.querySelectorAll('.em-cb-option:not(.is-disabled)'));
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightedIdx = Math.min(opts.length - 1, highlightedIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightedIdx = Math.max(0, highlightedIdx - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (highlightedIdx >= 0 && opts[highlightedIdx]) {
+          selectOption(opts[highlightedIdx].dataset.value);
+        } else if (opts.length === 1) {
+          selectOption(opts[0].dataset.value);
+        }
+        return;
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDropdown();
+        return;
+      } else {
+        return;
+      }
+      opts.forEach((o, i) => o.classList.toggle('is-highlighted', i === highlightedIdx));
+      if (opts[highlightedIdx]) opts[highlightedIdx].scrollIntoView({ block: 'nearest' });
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!dropdown.classList.contains('is-open')) return;
+      if (dropdown.contains(e.target) || (activeWrap && activeWrap.contains(e.target))) return;
+      closeDropdown();
+    });
+    window.addEventListener('resize', positionDropdown);
+    window.addEventListener('scroll', positionDropdown, true);
+
+    function enhanceSelect(sel) {
+      if (!sel || sel._emCbEnhanced || sel.multiple || sel.hasAttribute('data-no-combobox')) return;
+      if (sel.closest('.em-main-nav')) return;
+      sel._emCbEnhanced = true;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'em-cb-wrap';
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'em-cb-trigger';
+      trigger.innerHTML = `<span class="em-cb-label"></span><svg class="em-cb-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+
+      const labelEl = trigger.querySelector('.em-cb-label');
+
+      const sync = () => {
+        const selectedOpt = sel.options[sel.selectedIndex];
+        labelEl.textContent = selectedOpt ? (selectedOpt.textContent || selectedOpt.label || selectedOpt.value) : (sel.value || '-- เลือก --');
+        trigger.disabled = sel.disabled;
+        const isHidden = sel.hidden || sel.style.display === 'none';
+        wrap.style.display = isHidden ? 'none' : 'inline-flex';
+      };
+
+      sel._emCbSync = sync;
+      sel.classList.add('em-cb-native-hidden');
+      sel.parentNode.insertBefore(wrap, sel.nextSibling);
+      wrap.appendChild(trigger);
+      sync();
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openDropdown(sel, wrap);
+      });
+      sel.addEventListener('change', sync);
+
+      const selObs = new MutationObserver(sync);
+      selObs.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style'] });
+    }
+
+    document.querySelectorAll('select').forEach(enhanceSelect);
+
+    const bodyObs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'SELECT') enhanceSelect(node);
+          else if (node.querySelectorAll) node.querySelectorAll('select').forEach(enhanceSelect);
+        }
+      }
+    });
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  if (typeof window !== 'undefined') {
+    const startEnhancers = () => {
+      initGlobalComboboxes();
+      initGlobalTableActionMenus();
+      disableSearchAutofill();
+      initIdleAutoLogout();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startEnhancers);
+    } else {
+      startEnhancers();
+    }
+  }
+
+  // =========================================================================
+  // GLOBAL TABLE ACTION MENU ENHANCER (Groups row action buttons into Dropdown)
+  // =========================================================================
+  function initGlobalTableActionMenus() {
+    if (typeof document === 'undefined' || document.getElementById('em-action-menu-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'em-action-menu-style';
+    style.textContent = `
+      .em-act-col {
+        width: 52px !important;
+        min-width: 52px !important;
+        max-width: 60px !important;
+        text-align: center !important;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+        white-space: nowrap !important;
+      }
+      .em-act-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: #334155;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .em-act-trigger:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .em-act-trigger.is-open {
+        background: #e0f2fe;
+        border-color: #0284c7;
+        color: #0369a1;
+      }
+      .em-act-menu {
+        position: fixed;
+        z-index: 100250;
+        min-width: 168px;
+        max-width: 240px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+        padding: 4px;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        font-family: inherit;
+      }
+      .em-act-menu.is-open {
+        display: flex;
+      }
+      .em-act-item {
+        width: 100%;
+        padding: 7px 10px;
+        border: none;
+        background: transparent;
+        border-radius: 5px;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.12s ease;
+      }
+      .em-act-item:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      .em-act-item.is-danger {
+        color: #dc2626;
+      }
+      .em-act-item.is-danger:hover:not(:disabled) {
+        background: #fef2f2;
+        color: #b91c1c;
+      }
+      .em-act-item:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const menu = document.createElement('div');
+    menu.className = 'em-act-menu';
+    menu.setAttribute('role', 'menu');
+    document.body.appendChild(menu);
+
+    let activeTrigger = null;
+
+    function closeMenu() {
+      if (activeTrigger) activeTrigger.classList.remove('is-open');
+      menu.classList.remove('is-open');
+      activeTrigger = null;
+    }
+
+    function positionMenu(trigger) {
+      const rect = trigger.getBoundingClientRect();
+      const menuW = Math.max(168, menu.offsetWidth || 168);
+      const menuH = menu.offsetHeight || 140;
+      let left = rect.right - menuW;
+      if (left < 8) left = rect.left;
+      if (left + menuW > window.innerWidth - 8) left = window.innerWidth - menuW - 8;
+      menu.style.left = Math.max(8, left) + 'px';
+
+      if (window.innerHeight - rect.bottom < menuH + 8 && rect.top > menuH + 8) {
+        menu.style.top = 'auto';
+        menu.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = (rect.bottom + 4) + 'px';
+      }
+    }
+
+    function getButtonLabel(btn) {
+      const text = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      const title = (btn.getAttribute('title') || btn.getAttribute('aria-label') || '').trim();
+      if (text && !/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF✏️🔍🗑️🔑🚫✅⚡]+$/u.test(text) && text.length > 2) {
+        return text;
+      }
+      if (title) {
+        const iconMatch = text.match(/^([\u{1F300}-\u{1FAFF}\u2600-\u27BF✏️🔍🗑️🔑🚫✅⚡]+)/u);
+        return iconMatch ? `${iconMatch[1]} ${title}` : title;
+      }
+      return text || 'ดำเนินการ';
+    }
+
+    function enhanceRowActions(td) {
+      if (!td || td._emActEnhanced) return;
+      const tr = td.closest('tr');
+      if (!tr || tr.classList.contains('row-inline-editing')) return;
+      if (td.closest('thead, tfoot, .em-main-nav')) return;
+
+      const btns = Array.from(td.querySelectorAll('button, a.btn, a.action-btn')).filter(b => {
+        if (b.classList.contains('em-act-trigger')) return false;
+        if (b.style.display === 'none' || b.hidden) return false;
+        return true;
+      });
+      if (btns.length < 2) return;
+
+      td._emActEnhanced = true;
+      td.classList.add('em-act-col');
+      const table = td.closest('table');
+      if (table) {
+        const th = table.querySelector(`thead tr th:nth-child(${td.cellIndex + 1})`);
+        if (th) th.classList.add('em-act-col');
+      }
+      const group = btns[0].parentElement;
+      if (group && group !== td) {
+        group.style.display = 'none';
+      } else {
+        btns.forEach(b => { b.style.display = 'none'; });
+      }
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'em-act-trigger';
+      trigger.title = 'เมนูจัดการ';
+      trigger.setAttribute('aria-label', 'เมนูจัดการ');
+      trigger.textContent = '⋮';
+      td.appendChild(trigger);
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (activeTrigger === trigger && menu.classList.contains('is-open')) {
+          closeMenu();
+          return;
+        }
+        closeMenu();
+
+        const targetParent = td.closest('dialog[open]') || document.body;
+        if (menu.parentNode !== targetParent) targetParent.appendChild(menu);
+
+        menu.innerHTML = '';
+        btns.forEach(origBtn => {
+          if (origBtn.hidden) return;
+          const item = document.createElement('button');
+          item.type = 'button';
+          const isDanger = origBtn.classList.contains('delete') ||
+            origBtn.classList.contains('btn-delete') ||
+            origBtn.classList.contains('btn-danger') ||
+            origBtn.classList.contains('btn-danger-ghost') ||
+            origBtn.classList.contains('action-btn-danger') ||
+            origBtn.dataset.action === 'delete';
+          item.className = 'em-act-item' + (isDanger ? ' is-danger' : '');
+          item.textContent = getButtonLabel(origBtn);
+          item.disabled = Boolean(origBtn.disabled);
+          item.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeMenu();
+            origBtn.click();
+          });
+          menu.appendChild(item);
+        });
+
+        activeTrigger = trigger;
+        trigger.classList.add('is-open');
+        menu.classList.add('is-open');
+        positionMenu(trigger);
+      });
+    }
+
+    function scanTables(root = document) {
+      root.querySelectorAll('table tbody tr td:last-child').forEach(enhanceRowActions);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('is-open')) return;
+      if (menu.contains(e.target) || (activeTrigger && activeTrigger.contains(e.target))) return;
+      closeMenu();
+    });
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+
+    scanTables();
+
+    const obs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.tagName === 'TR') {
+            const lastTd = node.querySelector('td:last-child');
+            if (lastTd) enhanceRowActions(lastTd);
+          } else if (node.querySelectorAll) {
+            scanTables(node);
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function disableSearchAutofill() {
+    if (typeof document === 'undefined') return;
+    const apply = (inp) => {
+      if (!inp || inp._emNoAutofill) return;
+      inp._emNoAutofill = true;
+      inp.setAttribute('autocomplete', 'off');
+      inp.setAttribute('data-lpignore', 'true');
+      inp.setAttribute('data-form-type', 'other');
+      if (!inp.readOnly && !inp.value) {
+        inp.setAttribute('readonly', 'readonly');
+        const unlock = () => inp.removeAttribute('readonly');
+        inp.addEventListener('focus', unlock, { once: true });
+        inp.addEventListener('pointerdown', unlock, { once: true });
+      }
+    };
+    const sel = 'input[type="search"], input[id*="search"], input[id*="query"], input[placeholder*="ค้นหา"], .em-cb-search-input';
+    document.querySelectorAll(sel).forEach(apply);
+  }
+
+  function initIdleAutoLogout() {
+    if (typeof window === 'undefined' || location.pathname.includes('/tv.html')) return;
+    const IDLE_LIMIT_MS = 5 * 24 * 60 * 60 * 1000; // 5 days
+    const STORAGE_KEY = 'em_last_activity_at';
+    let lastWrite = 0;
+    let loggingOut = false;
+
+    const performAutoLogout = async () => {
+      if (loggingOut) return;
+      loggingOut = true;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      try {
+        await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
+      } catch (_) {}
+      location.reload();
+    };
+
+    const checkIdle = () => {
+      if (!currentUser && !window.EM_CURRENT_USER) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const last = raw ? Number(raw) : 0;
+        if (last && (Date.now() - last > IDLE_LIMIT_MS)) {
+          performAutoLogout();
+        }
+      } catch (_) {}
+    };
+
+    const recordActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite < 30000) return;
+      lastWrite = now;
+      try { localStorage.setItem(STORAGE_KEY, String(now)); } catch (_) {}
+    };
+
+    window.addEventListener('em-auth-changed', (e) => {
+      if (e.detail) {
+        checkIdle();
+        if (!loggingOut) {
+          try {
+            if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, String(Date.now()));
+          } catch (_) {}
+        }
+      }
+    });
+
+    ['pointerdown', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, recordActivity, { passive: true });
+    });
+
+    setInterval(checkIdle, 60 * 1000);
+    checkIdle();
+  }
 })();
 
 (() => {
@@ -3029,15 +3821,22 @@ html, body {
     qrInstanceSticker: null
   };
 
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   // Toast Notification Helper
+  let toastTimer = null;
   function showToast(message, isError = false) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = message;
     toast.style.background = isError ? '#b3261e' : '#176487';
     toast.style.display = 'block';
-    setTimeout(() => {
+    toastTimer = setTimeout(() => {
       toast.style.display = 'none';
+      toastTimer = null;
     }, 3500);
   }
 
@@ -3191,11 +3990,7 @@ html, body {
     }
 
     try {
-      const result = await rpcAirCooling('listUnits', {
-        dept: state.currentDept,
-        status: state.currentStatus,
-        search: state.searchQuery
-      });
+      const result = await rpcAirCooling('listUnits', {});
 
       state.units = result.units || [];
       state.stats = result.stats || { total: 0, normal: 0, dueSoon: 0, overdue: 0, reported: 0 };
@@ -3277,24 +4072,25 @@ html, body {
       if (unit.cleanStatus === 'reported') tr.classList.add('row-reported');
 
       const st = STATUS_MAP[unit.cleanStatus] || STATUS_MAP.normal;
-      const deptClass = `badge-${unit.dept ? unit.dept.toLowerCase() : 'ot'}`;
+      const safeDept = (unit.dept || 'ot').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const deptClass = `badge-${safeDept || 'ot'}`;
 
       // Photo
       const photoHtml = unit.imageUrl 
-        ? `<div class="unit-thumb-cell"><img src="${unit.imageUrl}" class="unit-thumb-img" alt="${unit.idTag}" loading="lazy"></div>`
+        ? `<div class="unit-thumb-cell"><img src="${escapeHtml(unit.imageUrl)}" class="unit-thumb-img" alt="${escapeHtml(unit.idTag)}" loading="lazy"></div>`
         : `<div class="unit-thumb-cell" style="color:var(--ink-muted);font-size:1.1rem;">❄️</div>`;
 
       tr.innerHTML = `
         <td>${photoHtml}</td>
-        <td><span class="unit-tag-pill">${unit.idTag || '-'}</span></td>
-        <td><span class="badge ${deptClass}">${unit.dept || '-'}</span></td>
-        <td>${unit.line || '-'}</td>
-        <td class="font-bold">${unit.location || '-'}</td>
-        <td>${unit.brand || '-'}${unit.power ? ` (${unit.power}W)` : ''}</td>
-        <td class="text-right font-mono">${unit.power ? unit.power + ' W' : '-'}</td>
-        <td class="font-mono" style="font-size:0.76rem;">${unit.serial || '-'}</td>
-        <td class="font-mono">${formatDate(unit.lastCleanDate)}</td>
-        <td class="font-mono font-bold">${formatDate(unit.nextCleanDate)}</td>
+        <td><span class="unit-tag-pill">${escapeHtml(unit.idTag || '-')}</span></td>
+        <td><span class="badge ${deptClass}">${escapeHtml(unit.dept || '-')}</span></td>
+        <td>${escapeHtml(unit.line || '-')}</td>
+        <td class="font-bold">${escapeHtml(unit.location || '-')}</td>
+        <td>${escapeHtml(unit.brand || '-')}${unit.power ? ` (${escapeHtml(unit.power)}W)` : ''}</td>
+        <td class="text-right font-mono">${unit.power ? escapeHtml(unit.power) + ' W' : '-'}</td>
+        <td class="font-mono" style="font-size:0.76rem;">${escapeHtml(unit.serial || '-')}</td>
+        <td class="font-mono">${escapeHtml(formatDate(unit.lastCleanDate))}</td>
+        <td class="font-mono font-bold">${escapeHtml(formatDate(unit.nextCleanDate))}</td>
         <td>
           <span class="status-pill ${st.badgeClass}">
             <span>${st.icon}</span>
@@ -3303,9 +4099,9 @@ html, body {
         </td>
         <td class="text-center">
           <div class="ac-action-group">
-            <button type="button" class="btn-icon" data-action="view" data-id="${unit.id}" title="ดูรายละเอียด / QR">🔍</button>
-            <button type="button" class="btn-icon" data-action="edit" data-id="${unit.id}" title="แก้ไขข้อมูล">✏️</button>
-            <button type="button" class="btn-icon delete" data-action="delete" data-id="${unit.id}" title="ลบรายการ">🗑️</button>
+            <button type="button" class="btn-icon" data-action="view" data-id="${escapeHtml(unit.id)}" title="ดูรายละเอียด / QR">🔍</button>
+            <button type="button" class="btn-icon" data-action="edit" data-id="${escapeHtml(unit.id)}" title="แก้ไขข้อมูล">✏️</button>
+            <button type="button" class="btn-icon delete" data-action="delete" data-id="${escapeHtml(unit.id)}" title="ลบรายการ">🗑️</button>
           </div>
         </td>
       `;
@@ -3334,17 +4130,18 @@ html, body {
       if (unit.cleanStatus === 'reported') card.style.borderColor = 'var(--purple)';
 
       const st = STATUS_MAP[unit.cleanStatus] || STATUS_MAP.normal;
-      const deptClass = `badge-${unit.dept ? unit.dept.toLowerCase() : 'ot'}`;
+      const safeDept = (unit.dept || 'ot').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const deptClass = `badge-${safeDept || 'ot'}`;
 
       const photoHtml = unit.imageUrl 
-        ? `<div class="card-image-box"><img src="${unit.imageUrl}" alt="${unit.idTag}" loading="lazy"></div>`
+        ? `<div class="card-image-box"><img src="${escapeHtml(unit.imageUrl)}" alt="${escapeHtml(unit.idTag)}" loading="lazy"></div>`
         : `<div class="card-image-box" style="color:var(--ink-muted);font-size:2rem;">❄️</div>`;
 
       card.innerHTML = `
         <div class="card-top-row">
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="unit-tag-pill">${unit.idTag || '-'}</span>
-            <span class="badge ${deptClass}">${unit.dept || '-'}</span>
+            <span class="unit-tag-pill">${escapeHtml(unit.idTag || '-')}</span>
+            <span class="badge ${deptClass}">${escapeHtml(unit.dept || '-')}</span>
           </div>
           <span class="status-pill ${st.badgeClass}">
             <span>${st.icon}</span>
@@ -3355,20 +4152,20 @@ html, body {
         <div class="card-details-list">
           <div class="card-details-row">
             <span class="label">ตำแหน่ง:</span>
-            <span class="val font-bold">${unit.location || '-'} (${unit.line || '-'})</span>
+            <span class="val font-bold">${escapeHtml(unit.location || '-')} (${escapeHtml(unit.line || '-')})</span>
           </div>
           <div class="card-details-row">
             <span class="label">ยี่ห้อ / ไฟ:</span>
-            <span class="val">${unit.brand || '-'} / ${unit.power ? unit.power + 'W' : '-'}</span>
+            <span class="val">${escapeHtml(unit.brand || '-')} / ${unit.power ? escapeHtml(unit.power) + 'W' : '-'}</span>
           </div>
           <div class="card-details-row">
             <span class="label">กำหนดล้าง:</span>
-            <span class="val font-mono font-bold">${formatDate(unit.nextCleanDate)}</span>
+            <span class="val font-mono font-bold">${escapeHtml(formatDate(unit.nextCleanDate))}</span>
           </div>
         </div>
         <div class="ac-action-group" style="justify-content:flex-end;margin-top:4px;">
-          <button type="button" class="btn btn-secondary btn-sm" data-action="view" data-id="${unit.id}">รายละเอียด</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${unit.id}">แก้ไข</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="view" data-id="${escapeHtml(unit.id)}">รายละเอียด</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${escapeHtml(unit.id)}">แก้ไข</button>
         </div>
       `;
 
@@ -3444,12 +4241,13 @@ html, body {
     }
 
     // Issues
-    if (unit.reportStatus && unit.reportStatus !== 'resolved' && unit.reportInfo) {
+    if (unit.reportStatus && unit.reportStatus !== 'resolved') {
+      const info = unit.reportInfo || {};
       el.detailIssueBox.style.display = 'block';
-      el.detailIssueTime.textContent = unit.reportInfo.reportedAt || '';
-      el.detailIssueTitle.textContent = unit.reportInfo.issue || 'แจ้งปัญหา';
-      el.detailIssueDesc.textContent = unit.reportInfo.details || '';
-      el.detailIssueReporter.textContent = `ผู้แจ้ง: ${unit.reportInfo.reporter || '-'} ${unit.reportInfo.phone ? `(${unit.reportInfo.phone})` : ''}`;
+      el.detailIssueTime.textContent = info.reportedAt || '';
+      el.detailIssueTitle.textContent = info.issue || 'แจ้งปัญหา';
+      el.detailIssueDesc.textContent = info.details || '';
+      el.detailIssueReporter.textContent = `ผู้แจ้ง: ${info.reporter || '-'} ${info.phone ? `(${info.phone})` : ''}`;
     } else {
       el.detailIssueBox.style.display = 'none';
     }
@@ -3487,6 +4285,7 @@ html, body {
     el.formNextClean.value = unit.nextCleanDate ? unit.nextCleanDate.slice(0, 10) : '';
     el.formDetails.value = unit.details || '';
     el.formNote.value = unit.note || '';
+    el.formImageFile.value = '';
     el.formImageUrl.value = unit.imageUrl || '';
     el.formDriveFileId.value = unit.driveFileId || '';
     el.formImageUrlInput.value = unit.imageUrl || '';
@@ -3711,7 +4510,8 @@ html, body {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'AirCoolingData');
     
-    const nowStr = new Date().toISOString().slice(0, 10);
+    const _d = new Date();
+    const nowStr = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, '0')}-${String(_d.getDate()).padStart(2, '0')}`;
     XLSX.writeFile(workbook, `Air_Cooling_PM_${nowStr}.xlsx`);
     showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว');
   }
@@ -3742,6 +4542,8 @@ html, body {
         el.imgPreviewPlaceholder.style.display = 'none';
         el.btnClearImage.style.display = 'inline-flex';
         el.formImageUrl.value = base64;
+        el.formDriveFileId.value = '';
+        el.formImageUrlInput.value = '';
       };
       reader.readAsDataURL(file);
     };
@@ -3765,6 +4567,14 @@ html, body {
         el.imgPreviewPlaceholder.style.display = 'none';
         el.btnClearImage.style.display = 'inline-flex';
         el.formImageUrl.value = url;
+        el.formDriveFileId.value = '';
+      } else {
+        el.formImageUrl.value = '';
+        el.formDriveFileId.value = '';
+        el.imgPreviewImg.src = '';
+        el.imgPreviewImg.style.display = 'none';
+        el.imgPreviewPlaceholder.style.display = 'flex';
+        el.btnClearImage.style.display = 'none';
       }
     };
   }
@@ -3928,19 +4738,17 @@ html, body {
     el.formReport.addEventListener('submit', handleSaveReport);
 
     setupImageUpload();
-
-    // Deep link support via ?id=...
-    const urlParams = new URLSearchParams(window.location.search);
-    const deepId = urlParams.get('id');
-    if (deepId) {
-      setTimeout(() => openUnitDetail(deepId), 500);
-    }
   }
 
   // Initialization
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     initEventListeners();
-    loadData();
+    await loadData();
+    const urlParams = new URLSearchParams(window.location.search);
+    const deepId = urlParams.get('id');
+    if (deepId) {
+      openUnitDetail(deepId);
+    }
   });
 
 })();
