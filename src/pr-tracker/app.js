@@ -48,6 +48,7 @@
 
     // Sidebar Counters
     badgeCountInbox: document.getElementById('badge-count-inbox'),
+    badgeCountPlanning: document.getElementById('badge-count-planning'),
     badgeCountArchive: document.getElementById('badge-count-archive'),
     badgeCountAll: document.getElementById('badge-count-all'),
     badgeCountNearDelivery: document.getElementById('badge-count-near-delivery'),
@@ -162,6 +163,58 @@
     toastTimer = setTimeout(() => {
       el.toast.className = 'pr-toast';
     }, 3200);
+  }
+
+  // Modal Accessibility Helpers (Focus Trap + Focus Restoration)
+  const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  let activeModalEl = null;
+  let lastModalTriggerEl = null;
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+      .filter(node => node.offsetParent !== null && !node.hasAttribute('aria-hidden'));
+  }
+
+  function isModalOpen(modalEl) {
+    return Boolean(modalEl && modalEl.style.display !== 'none' && modalEl.style.display !== '');
+  }
+
+  function openModal(modalEl, initialFocusEl = null) {
+    if (!modalEl) return;
+    if (!activeModalEl) {
+      lastModalTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    activeModalEl = modalEl;
+    modalEl.style.display = 'flex';
+    const focusTarget = (initialFocusEl && typeof initialFocusEl.focus === 'function')
+      ? initialFocusEl
+      : getFocusableElements(modalEl)[0];
+    if (focusTarget) {
+      focusTarget.focus();
+    } else {
+      modalEl.setAttribute('tabindex', '-1');
+      modalEl.focus();
+    }
+  }
+
+  function closeModal(modalEl, { restoreFocus = true } = {}) {
+    if (!isModalOpen(modalEl)) return;
+    modalEl.style.display = 'none';
+    if (activeModalEl === modalEl) {
+      activeModalEl = null;
+    }
+    const trigger = lastModalTriggerEl;
+    lastModalTriggerEl = null;
+    if (restoreFocus && trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
+      trigger.focus();
+    }
+  }
+
+  function closeAllModals(opts = { restoreFocus: true }) {
+    [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].forEach(modal => {
+      if (isModalOpen(modal)) closeModal(modal, opts);
+    });
   }
 
   // RPC Client
@@ -298,6 +351,7 @@
   // 3. Render Counters
   function renderCounters(counts = {}, metrics = {}) {
     el.badgeCountInbox.textContent = fmtNumber(counts.inbox);
+    if (el.badgeCountPlanning) el.badgeCountPlanning.textContent = fmtNumber(counts.planning || 0);
     el.badgeCountArchive.textContent = fmtNumber(counts.archive);
     el.badgeCountAll.textContent = fmtNumber(counts.all);
 
@@ -322,6 +376,7 @@
 
     // Folder Pill
     if (state.folder === 'inbox') el.currentFolderPill.textContent = 'กล่องงาน (Inbox)';
+    else if (state.folder === 'planning') el.currentFolderPill.textContent = 'วางแผน';
     else if (state.folder === 'archive') el.currentFolderPill.textContent = 'รายการที่เก็บ (Archive)';
     else el.currentFolderPill.textContent = 'รายการทั้งหมด (All)';
 
@@ -652,6 +707,7 @@
     el.formPane.classList.remove('minimized');
     el.formPane.style.display = 'block';
     state.isFormOpen = true;
+    updatePlanningFormUI();
     el.formDescription.focus();
   }
 
@@ -694,6 +750,7 @@
       el.formPane.classList.remove('minimized');
       el.formPane.style.display = 'block';
       state.isFormOpen = true;
+      updatePlanningFormUI();
       el.formDescription.focus();
     } catch (err) {
       console.error(err);
@@ -707,11 +764,29 @@
     el.formCalcTotal.textContent = fmtCurrency(qty * price);
   }
 
+  function isPlanningFormContext() {
+    if (state.formMode === 'edit' && state.activeEditId) {
+      const item = state.items.find((x) => x.id === state.activeEditId);
+      if (item) return Number(item.isArchived) === 2;
+    }
+    return state.folder === 'planning';
+  }
+
+  function updatePlanningFormUI() {
+    const isPlanning = isPlanningFormContext();
+    const btnMove = document.getElementById('btn-move-to-inbox');
+    if (btnMove) {
+      const hasOrder = Boolean(el.formOrderNo && el.formOrderNo.value.trim());
+      btnMove.style.display = (isPlanning && hasOrder) ? 'inline-flex' : 'none';
+    }
+  }
+
   let isFormSubmitting = false;
-  async function handleFormSubmit(e, forceSaveAndNext = false) {
+  async function handleFormSubmit(e, forceSaveAndNext = false, moveToInbox = false) {
     if (e) e.preventDefault();
     if (isFormSubmitting) return;
     const isSaveAndNext = forceSaveAndNext || (e?.submitter && e.submitter.dataset.next === 'true');
+    const isPlanning = isPlanningFormContext();
 
     const payload = {
       id: el.formItemId.value || undefined,
@@ -728,7 +803,9 @@
       price: el.formPrice.value !== '' ? parseFloat(el.formPrice.value) : null,
       poNo: el.formPoNo.value.trim(),
       deliveryDate: el.formDeliveryDate.value,
-      notes: el.formNotes.value.trim()
+      notes: el.formNotes.value.trim(),
+      isPlanning: isPlanning && !moveToInbox,
+      moveToInbox: Boolean(moveToInbox)
     };
 
     if (!payload.description) {
@@ -875,7 +952,7 @@
     el.bulkAreaDept.value = '';
     updateLineDropdown(el.bulkAreaLine, '', 'เลือกสายการผลิตใหม่...');
     updateMachineDropdown(el.bulkAreaMachine, '', '', 'เลือกเครื่องจักร...');
-    el.modalBulkArea.style.display = 'flex';
+    openModal(el.modalBulkArea, el.bulkAreaDept);
   }
 
   async function handleConfirmBulkArea() {
@@ -896,7 +973,7 @@
         machineId: machineId
       });
       showToast(`เปลี่ยนพื้นที่เรียบร้อยแล้ว (${state.selectedIds.size} รายการ)`, 'success');
-      el.modalBulkArea.style.display = 'none';
+      closeModal(el.modalBulkArea);
       state.selectedIds.clear();
       await loadItems();
     } catch (err) {
@@ -936,8 +1013,7 @@
       </div>
     `).join('');
 
-    el.modalAdminDelete.style.display = 'flex';
-    el.inputAdminPassword.focus();
+    openModal(el.modalAdminDelete, el.inputAdminPassword);
   }
 
   async function handleConfirmAdminDelete() {
@@ -955,7 +1031,7 @@
         adminPassword: password
       });
       showToast(`ลบข้อมูลถาวรเรียบร้อยแล้ว (${state.pendingDeleteIds.length} รายการ)`, 'success');
-      el.modalAdminDelete.style.display = 'none';
+      closeModal(el.modalAdminDelete);
       state.pendingDeleteIds.forEach(id => state.selectedIds.delete(id));
       await loadItems();
     } catch (err) {
@@ -1033,11 +1109,11 @@
       `;
 
       el.btnDetailEditBtn.onclick = () => {
-        el.modalItemDetail.style.display = 'none';
+        closeModal(el.modalItemDetail, { restoreFocus: false });
         openEditForm(id);
       };
 
-      el.modalItemDetail.style.display = 'flex';
+      openModal(el.modalItemDetail, el.btnCloseDetail);
     } catch (err) {
       console.error(err);
     }
@@ -1320,8 +1396,16 @@
     });
 
     el.form.addEventListener('submit', handleFormSubmit);
-    if (el.btnSaveContinue) {
-      el.btnSaveContinue.addEventListener('click', () => handleFormSubmit(null, true));
+    const btnSaveContinue = document.getElementById('btn-save-and-continue');
+    if (btnSaveContinue) {
+      btnSaveContinue.addEventListener('click', () => handleFormSubmit(null, true));
+    }
+    const btnMoveToInbox = document.getElementById('btn-move-to-inbox');
+    if (btnMoveToInbox) {
+      btnMoveToInbox.addEventListener('click', () => handleFormSubmit(null, false, true));
+    }
+    if (el.formOrderNo) {
+      el.formOrderNo.addEventListener('input', updatePlanningFormUI);
     }
     el.formQty.addEventListener('input', updateFormCalcTotal);
     el.formPrice.addEventListener('input', updateFormCalcTotal);
@@ -1425,31 +1509,52 @@
     el.bulkAreaLine.addEventListener('change', () => {
       updateMachineDropdown(el.bulkAreaMachine, el.bulkAreaLine.value, el.bulkAreaDept.value, 'เลือกเครื่องจักร...');
     });
-    el.btnCancelBulkArea.addEventListener('click', () => el.modalBulkArea.style.display = 'none');
-    el.btnCloseBulkArea.addEventListener('click', () => el.modalBulkArea.style.display = 'none');
+    el.btnCancelBulkArea.addEventListener('click', () => closeModal(el.modalBulkArea));
+    el.btnCloseBulkArea.addEventListener('click', () => closeModal(el.modalBulkArea));
     el.btnConfirmBulkArea.addEventListener('click', handleConfirmBulkArea);
 
     // Admin Delete Modal Controls
-    el.btnCancelAdminDelete.addEventListener('click', () => el.modalAdminDelete.style.display = 'none');
-    el.btnCloseAdminDelete.addEventListener('click', () => el.modalAdminDelete.style.display = 'none');
+    el.btnCancelAdminDelete.addEventListener('click', () => closeModal(el.modalAdminDelete));
+    el.btnCloseAdminDelete.addEventListener('click', () => closeModal(el.modalAdminDelete));
     el.btnConfirmAdminDelete.addEventListener('click', handleConfirmAdminDelete);
     el.inputAdminPassword.addEventListener('keydown', e => {
       if (e.key === 'Enter') handleConfirmAdminDelete();
     });
 
     // Detail Modal Controls
-    el.btnCloseDetail.addEventListener('click', () => el.modalItemDetail.style.display = 'none');
-    el.btnDetailCloseBtn.addEventListener('click', () => el.modalItemDetail.style.display = 'none');
+    el.btnCloseDetail.addEventListener('click', () => closeModal(el.modalItemDetail));
+    el.btnDetailCloseBtn.addEventListener('click', () => closeModal(el.modalItemDetail));
 
     // Backdrop Click
     [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].forEach(modal => {
       modal.addEventListener('click', e => {
-        if (e.target === modal) modal.style.display = 'none';
+        if (e.target === modal) closeModal(modal);
       });
     });
 
-    // Keyboard shortcuts (Save & Escape)
+    // Keyboard shortcuts (Focus Trap, Save & Escape)
     document.addEventListener('keydown', e => {
+      if (e.key === 'Tab' && activeModalEl && isModalOpen(activeModalEl)) {
+        const focusables = getFocusableElements(activeModalEl);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !activeModalEl.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !activeModalEl.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         if (state.isInlineEditing) {
           e.preventDefault();
@@ -1457,11 +1562,9 @@
         }
       }
       if (e.key === 'Escape') {
-        const anyModalOpen = [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].some(m => m && m.style.display !== 'none' && m.style.display !== '');
+        const anyModalOpen = [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].some(isModalOpen);
         if (anyModalOpen) {
-          el.modalBulkArea.style.display = 'none';
-          el.modalAdminDelete.style.display = 'none';
-          el.modalItemDetail.style.display = 'none';
+          closeAllModals({ restoreFocus: true });
           return;
         }
         if (state.isInlineEditing) {

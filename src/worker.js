@@ -276,7 +276,7 @@ export default {
     else if(method==='listExpenses') result=await listExpenses(env, args[0]);
     else if(method==='importRecords') result=await importExpenseRecords(env, actor, args[0]);
     else if(method==='deleteExpense') result=await deleteExpenseItem(env, actor, args[0]);
-    else if(method==='clearAllExpenses') result=await clearAllExpenses(env, actor);
+    else if(method==='clearAllExpenses') result=await clearAllExpenses(env, actor, args[0]);
     else if(method==='deleteExpensesByRange') result=await deleteExpensesByRange(env, actor, args[0]);
     else if(method==='saveExpense') result=await saveExpenseItem(env, actor, args[0]);
     else if(method==='getDashboard') result=await getDashboardData(env, args[0]);

@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Electrical Maintenance — Unified Design Tokens ("Precision Switchgear")
+   WCAG AA contrast compliant palette + strict z-index ladder
+   ========================================================================== */
+
+:root {
+  /* Navigation Shell */
+  --em-nav-bg: #0B192C;
+  --em-nav-height: 54px;
+
+  /* Brand & Accent */
+  --em-primary: #0F4C75;
+  --em-primary-hover: #0A3656;
+  --em-primary-surface: #EAF3F7;
+  --em-accent: #0284C7;
+  --em-accent-bright: #38BDF8;
+
+  /* Surfaces */
+  --em-bg-page: #EEF2F6;
+  --em-bg-surface: #FFFFFF;
+  --em-bg-muted: #F6F8FA;
+
+  /* Ink / Typography Colors */
+  --em-ink: #0F172A;
+  --em-ink-secondary: #334155;
+  --em-ink-muted: #526478;
+
+  /* Borders */
+  --em-border: #CBD5E1;
+  --em-border-subtle: #E2E8F0;
+
+  /* Semantic Status */
+  --em-success: #15803D;
+  --em-success-surface: #DCFCE7;
+  --em-warning: #B45309;
+  --em-warning-surface: #FEF3C7;
+  --em-danger: #B91C1C;
+  --em-danger-surface: #FEE2E2;
+
+  /* Typography */
+  --em-font-body: "Prompt", system-ui, -apple-system, sans-serif;
+  --em-font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Strict Z-Index Ladder */
+  --z-sticky: 100;
+  --z-nav: 1000;
+  --z-dropdown: 1100;
+  --z-drawer: 1200;
+  --z-popover: 1300;
+  --z-modal: 1400;
+  --z-toast: 1500;
+  --z-auth: 1600;
+  --z-floating-control: 1700;
+}

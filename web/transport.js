@@ -16,6 +16,50 @@
 
  let loginPromise = null;
  let currentUser = null;
+ let closeNavDrawer = null;
+
+ const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+ function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+   if (el.hidden || el.closest('[hidden], [inert]')) return false;
+   const style = window.getComputedStyle(el);
+   return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+ }
+
+ function installFocusTrap(container, isActive, onEscape) {
+  if (!container || container._emFocusTrapInstalled) return;
+  container._emFocusTrapInstalled = true;
+  document.addEventListener('keydown', (e) => {
+   if (!isActive()) return;
+   if (e.key === 'Escape' && typeof onEscape === 'function') {
+    e.preventDefault();
+    onEscape();
+    return;
+   }
+   if (e.key !== 'Tab') return;
+   const focusables = getFocusableElements(container);
+   if (focusables.length === 0) {
+    e.preventDefault();
+    return;
+   }
+   const first = focusables[0];
+   const last = focusables[focusables.length - 1];
+   if (e.shiftKey) {
+    if (document.activeElement === first || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     last.focus();
+    }
+   } else {
+    if (document.activeElement === last || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     first.focus();
+    }
+   }
+  });
+ }
 
  function ensureLoginModal() {
   let modal = document.getElementById('em-auth-overlay');
@@ -25,7 +69,7 @@
   style.textContent = `
    #em-auth-overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
-    display: flex; align-items: center; justify-content: center; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; z-index: var(--z-auth, 1600);
    }
    .em-auth-card {
     background: #ffffff; color: #1e293b; border-radius: 12px; width: 100%; max-width: 380px;
@@ -53,10 +97,13 @@
 
   modal = document.createElement('div');
   modal.id = 'em-auth-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'em-auth-title');
   modal.style.display = 'none';
   modal.innerHTML = `
    <div class="em-auth-card">
-    <div class="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
+    <div class="em-auth-title" id="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
     <div class="em-auth-sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบทะเบียนและอุปกรณ์<br><small style="color:#94a3b8">(บัญชีเริ่มต้น: admin / admin1234)</small></div>
     <form id="em-auth-form">
      <div class="em-auth-field">
@@ -68,11 +115,12 @@
       <input class="em-auth-input" id="em-auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
      </div>
      <button class="em-auth-btn" id="em-auth-submit" type="submit">เข้าสู่ระบบ</button>
-     <div class="em-auth-err" id="em-auth-error"></div>
+     <div class="em-auth-err" id="em-auth-error" role="alert"></div>
     </form>
    </div>
   `;
   document.body.appendChild(modal);
+  installFocusTrap(modal, () => modal.style.display !== 'none');
 
   const form = modal.querySelector('#em-auth-form');
   const errEl = modal.querySelector('#em-auth-error');
@@ -129,10 +177,13 @@
    if (!modal) {
     modal = document.createElement('div');
     modal.id = 'em-force-pass-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100000;';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'em-force-title');
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:var(--z-auth, 1600);';
     modal.innerHTML = `
      <div class="em-auth-card">
-      <div class="em-auth-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
+      <div class="em-auth-title" id="em-force-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
       <div class="em-auth-sub">รหัสผ่านปัจจุบันต่ำกว่า 5 ตัวอักษร หรือได้รับการรีเซ็ต เพื่อความปลอดภัยกรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 5 ตัวอักษร)</div>
       <form id="em-force-pass-form">
        <div class="em-auth-field">
@@ -144,17 +195,20 @@
         <input class="em-auth-input" id="em-conf-pass" type="password" required minlength="5" placeholder="พิมพ์ซ้ำอีกครั้ง">
        </div>
        <button class="em-auth-btn" id="em-force-submit" type="submit">บันทึกรหัสผ่านใหม่</button>
-       <div class="em-auth-err" id="em-force-err"></div>
+       <div class="em-auth-err" id="em-force-err" role="alert"></div>
       </form>
      </div>
     `;
     document.body.appendChild(modal);
+    installFocusTrap(modal, () => modal.style.display !== 'none');
    }
 
    modal.style.display = 'flex';
    const form = modal.querySelector('#em-force-pass-form');
    const errEl = modal.querySelector('#em-force-err');
    const btn = modal.querySelector('#em-force-submit');
+   const newPassInput = modal.querySelector('#em-new-pass');
+   if (newPassInput) newPassInput.focus();
    errEl.textContent = '';
 
    form.onsubmit = async (e) => {
@@ -213,27 +267,119 @@
     const overlay = document.getElementById('em-drawer-overlay');
     const closeBtn = document.getElementById('em-drawer-close');
 
+    if (drawer && !drawer.classList.contains('is-active')) {
+      drawer.inert = true;
+      drawer.setAttribute('inert', '');
+    }
+
     function openDrawer() {
       if (drawer) {
+        drawer.inert = false;
+        drawer.removeAttribute('inert');
         drawer.classList.add('is-active');
         hamburgerBtn?.setAttribute('aria-expanded', 'true');
       }
       if (overlay) overlay.classList.add('is-active');
       document.body.style.overflow = 'hidden';
+      if (closeBtn) {
+        closeBtn.focus();
+      } else if (drawer) {
+        const focusables = getFocusableElements(drawer);
+        if (focusables[0]) focusables[0].focus();
+      }
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
+      const wasActive = drawer && drawer.classList.contains('is-active');
       if (drawer) {
         drawer.classList.remove('is-active');
+        drawer.inert = true;
+        drawer.setAttribute('inert', '');
         hamburgerBtn?.setAttribute('aria-expanded', 'false');
       }
       if (overlay) overlay.classList.remove('is-active');
       document.body.style.overflow = '';
+      if (restoreFocus && wasActive && hamburgerBtn) {
+        hamburgerBtn.focus();
+      }
     }
 
+    closeNavDrawer = closeDrawer;
+
     if (hamburgerBtn) hamburgerBtn.onclick = openDrawer;
-    if (closeBtn) closeBtn.onclick = closeDrawer;
-    if (overlay) overlay.onclick = closeDrawer;
+    if (closeBtn) closeBtn.onclick = () => closeDrawer(true);
+    if (overlay) overlay.onclick = () => closeDrawer(true);
+
+    if (drawer) {
+      installFocusTrap(
+        drawer,
+        () => drawer.classList.contains('is-active'),
+        () => closeDrawer(true)
+      );
+    }
+
+    // Desktop dropdowns: click/keyboard toggle + Escape-to-close
+    const dropdowns = Array.from(document.querySelectorAll('.em-dropdown'));
+    function closeAllDropdowns(except) {
+      dropdowns.forEach(dd => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        const trg = dd.querySelector('.em-dropdown-trigger');
+        if (trg) trg.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    dropdowns.forEach(dd => {
+      const trigger = dd.querySelector('.em-dropdown-trigger');
+      const menu = dd.querySelector('.em-dropdown-menu');
+      if (!trigger || !menu) return;
+
+      const setOpen = (open) => {
+        if (open) closeAllDropdowns(dd);
+        dd.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        setOpen(!dd.classList.contains('is-open'));
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') {
+          e.preventDefault();
+          setOpen(true);
+          const firstItem = menu.querySelector('.em-dropdown-item');
+          if (firstItem) firstItem.focus();
+        } else if (e.key === 'Escape') {
+          if (dd.classList.contains('is-open')) {
+            e.preventDefault();
+            setOpen(false);
+            trigger.focus();
+          }
+        }
+      });
+
+      dd.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+
+      dd.addEventListener('focusout', (e) => {
+        if (!dd.contains(e.relatedTarget)) {
+          setOpen(false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.em-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
 
     // Drawer accordions
     document.querySelectorAll('.em-drawer-group-btn').forEach(btn => {
@@ -353,11 +499,19 @@
         drawerUserCard.innerHTML = '<div style="font-size:13px;color:#94a3b8;margin-bottom:8px">ยังไม่ได้เข้าสู่ระบบ</div><button id="em-drawer-open-login" style="width:100%;background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">เข้าสู่ระบบ</button>';
         const dBtn = document.getElementById('em-drawer-open-login');
         if (dBtn) dBtn.onclick = () => {
-          const overlay = document.getElementById('em-drawer-overlay');
-          const drawer = document.getElementById('em-drawer');
-          if (drawer) drawer.classList.remove('is-active');
-          if (overlay) overlay.classList.remove('is-active');
-          document.body.style.overflow = '';
+          if (typeof closeNavDrawer === 'function') {
+            closeNavDrawer(false);
+          } else {
+            const overlay = document.getElementById('em-drawer-overlay');
+            const drawer = document.getElementById('em-drawer');
+            if (drawer) {
+              drawer.classList.remove('is-active');
+              drawer.inert = true;
+              drawer.setAttribute('inert', '');
+            }
+            if (overlay) overlay.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
           promptLogin();
         };
       }
@@ -630,7 +784,7 @@
       }
       .em-cb-dropdown {
         position: fixed;
-        z-index: 100200;
+        z-index: var(--z-floating-control, 1700);
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
@@ -1011,7 +1165,7 @@
       }
       .em-act-menu {
         position: fixed;
-        z-index: 100250;
+        z-index: var(--z-floating-control, 1700);
         min-width: 168px;
         max-width: 240px;
         background: #ffffff;

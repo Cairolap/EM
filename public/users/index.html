@@ -5,7 +5,121 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>จัดการผู้ใช้งานและกำหนดสิทธิ์ - Electrical Maintenance</title>
   <link rel="icon" type="image/png" href="/Logo%20small.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
+/* ==========================================================================
+   Electrical Maintenance — Unified Design Tokens ("Precision Switchgear")
+   WCAG AA contrast compliant palette + strict z-index ladder
+   ========================================================================== */
+
+:root {
+  /* Navigation Shell */
+  --em-nav-bg: #0B192C;
+  --em-nav-height: 54px;
+
+  /* Brand & Accent */
+  --em-primary: #0F4C75;
+  --em-primary-hover: #0A3656;
+  --em-primary-surface: #EAF3F7;
+  --em-accent: #0284C7;
+  --em-accent-bright: #38BDF8;
+
+  /* Surfaces */
+  --em-bg-page: #EEF2F6;
+  --em-bg-surface: #FFFFFF;
+  --em-bg-muted: #F6F8FA;
+
+  /* Ink / Typography Colors */
+  --em-ink: #0F172A;
+  --em-ink-secondary: #334155;
+  --em-ink-muted: #526478;
+
+  /* Borders */
+  --em-border: #CBD5E1;
+  --em-border-subtle: #E2E8F0;
+
+  /* Semantic Status */
+  --em-success: #15803D;
+  --em-success-surface: #DCFCE7;
+  --em-warning: #B45309;
+  --em-warning-surface: #FEF3C7;
+  --em-danger: #B91C1C;
+  --em-danger-surface: #FEE2E2;
+
+  /* Typography */
+  --em-font-body: "Prompt", system-ui, -apple-system, sans-serif;
+  --em-font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Strict Z-Index Ladder */
+  --z-sticky: 100;
+  --z-nav: 1000;
+  --z-dropdown: 1100;
+  --z-drawer: 1200;
+  --z-popover: 1300;
+  --z-modal: 1400;
+  --z-toast: 1500;
+  --z-auth: 1600;
+  --z-floating-control: 1700;
+}
+
+/* ==========================================================================
+   Electrical Maintenance — Shared Low-Specificity Base Styles
+   ========================================================================== */
+
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:focus-visible {
+  outline: 3px solid var(--em-accent-bright, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbar defaults (low specificity) */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--em-border, #CBD5E1) transparent;
+}
+
+:where(*)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:where(*)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-thumb {
+  background-color: var(--em-border, #CBD5E1);
+  border-radius: 999px;
+}
+
+:where(*)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--em-ink-muted, #526478);
+}
+
+/* Safe-area toast utility */
+.em-toast-safe {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast, 1500);
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 :root {
   /* Brand & Core Palette */
   --primary: #176487;
@@ -18,7 +132,7 @@
   /* Neutrals & Surfaces */
   --ink: #0f172a;
   --ink-secondary: #475569;
-  --ink-muted: #94a3b8;
+  --ink-muted: var(--em-ink-muted, #526478);
   --bg-page: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-muted: #f1f5f9;
@@ -26,7 +140,7 @@
   --border-subtle: #f1f5f9;
 
   /* Semantic State Colors */
-  --success: #16a34a;
+  --success: var(--em-success, #15803D);
   --success-surface: #ecfdf5;
   --warning: #d97706;
   --warning-surface: #fffbeb;
@@ -502,10 +616,9 @@ body {
 
 .perm-chip.chip-none {
   background: #fff;
-  color: #94a3b8;
+  color: var(--em-ink-muted, #526478);
   border-color: #e2e8f0;
   text-decoration: line-through;
-  opacity: 0.7;
 }
 .perm-chip.chip-none .perm-chip-dot { background: #cbd5e1; }
 
@@ -573,7 +686,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10050;
+  z-index: var(--z-modal, 1400);
   padding: 20px;
 }
 
@@ -1059,7 +1172,7 @@ input:checked + .switch-slider:before {
   font-size: 14px;
   font-weight: 500;
   box-shadow: var(--shadow-lg);
-  z-index: 9999;
+  z-index: var(--z-toast, 1500);
   animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;
@@ -1107,7 +1220,7 @@ input:checked + .switch-slider:before {
     <div class="em-nav-center">
       <!-- 2. อุปกรณ์ประจำเครื่องจักร with Dropdown -->
       <div class="em-dropdown em-dropdown-bom">
-        <a href="/bom/" class="em-nav-link em-dropdown-trigger">
+        <a href="/bom/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>BoM Parts</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1125,7 +1238,7 @@ input:checked + .switch-slider:before {
 
       <!-- 3. โครงสร้าง with Dropdown (Master List, Machines, แผนผังระบบไฟฟ้า) -->
       <div class="em-dropdown em-dropdown-structure">
-        <a href="/parts/" class="em-nav-link em-dropdown-trigger">
+        <a href="/parts/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>โครงสร้าง</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1138,7 +1251,7 @@ input:checked + .switch-slider:before {
 
       <!-- 5. จัดการ Order PM with Dropdown -->
       <div class="em-dropdown em-dropdown-pm">
-        <a href="/pm/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>PM</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1151,7 +1264,7 @@ input:checked + .switch-slider:before {
 
       <!-- 6. ค่าใช้จ่าย PM & ค่าใช้จ่ายแผนก with Dropdown -->
       <div class="em-dropdown em-dropdown-pm-expenses">
-        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>ค่าใช้จ่าย</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1169,17 +1282,17 @@ input:checked + .switch-slider:before {
 
       <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
       <div class="em-dropdown em-dropdown-announcements">
-        <a href="/announcements/" class="em-nav-link em-dropdown-trigger">
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
         <div class="em-dropdown-menu" style="min-width:225px">
           <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
           <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
           <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
           <a class="em-dropdown-item" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -1194,7 +1307,7 @@ input:checked + .switch-slider:before {
 
   <!-- Mobile Drawer Overlay & Sidebar -->
   <div id="em-drawer-overlay" class="em-drawer-overlay" aria-hidden="true"></div>
-  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก">
+  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก" inert>
     <div class="em-drawer-header">
       <div class="em-drawer-brand">
         <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
@@ -1212,7 +1325,7 @@ input:checked + .switch-slider:before {
       <!-- User Info Card in Drawer -->
       <div id="em-drawer-user-card" class="em-drawer-user-card"></div>
 
-      <nav class="em-drawer-nav">
+      <div class="em-drawer-nav">
         <!-- 2. อุปกรณ์ประจำเครื่องจักร Accordion -->
         <div class="em-drawer-group">
           <button type="button" class="em-drawer-group-btn" aria-expanded="false">
@@ -1298,9 +1411,9 @@ input:checked + .switch-slider:before {
           </button>
           <div class="em-drawer-sublist" style="display:none;">
             <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
             <a class="em-drawer-subitem" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -1309,7 +1422,7 @@ input:checked + .switch-slider:before {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           จัดการผู้ใช้งาน
         </a>
-      </nav>
+      </div>
     </div>
 
     <!-- Drawer Footer -->
@@ -1335,10 +1448,10 @@ html, body {
   left: 0;
   right: 0;
   width: 100%;
-  z-index: 10000;
-  background: #0d1e38;
+  z-index: var(--z-nav, 1000);
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--em-font-body, 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 4px 20px rgba(10, 25, 47, 0.35);
 }
@@ -1348,7 +1461,7 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  height: 54px;
+  height: var(--em-nav-height, 54px);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -1426,6 +1539,7 @@ html, body {
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
   cursor: pointer;
+  white-space: nowrap;
 }
 .em-nav-link:hover {
   color: #ffffff;
@@ -1462,15 +1576,17 @@ html, body {
   visibility: hidden;
   transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  z-index: 10001;
+  z-index: var(--z-dropdown, 1100);
 }
 .em-dropdown:hover .em-dropdown-menu,
+.em-dropdown:focus-within .em-dropdown-menu,
 .em-dropdown.is-open .em-dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 .em-dropdown:hover .em-caret,
+.em-dropdown:focus-within .em-caret,
 .em-dropdown.is-open .em-caret {
   transform: rotate(180deg);
 }
@@ -1543,7 +1659,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 10002;
+  z-index: var(--z-drawer, 1200);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s ease, visibility 0.28s ease;
@@ -1558,17 +1674,20 @@ html, body {
   left: 0;
   bottom: 0;
   width: min(320px, 86vw);
-  background: #0a1728;
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  z-index: 10003;
+  z-index: var(--z-drawer, 1200);
   transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer.is-active {
   transform: translateX(0);
+  visibility: visible;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer-header {
   padding: 16px 18px;
@@ -1872,14 +1991,14 @@ html, body {
   </div>
 
   <!-- User Modal (Create / Edit User & Granular Permissions) -->
-  <div id="modal-user" class="modal-backdrop" style="display:none">
+  <div id="modal-user" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-user-title" style="display:none">
     <div class="modal-card modal-lg">
       <div class="modal-header">
         <div class="modal-header-meta">
           <span class="modal-header-badge" id="modal-user-badge">ผู้ใช้งาน</span>
           <h2 id="modal-user-title" class="modal-title">เพิ่มผู้ใช้งานใหม่</h2>
         </div>
-        <button type="button" id="modal-user-close" class="modal-close-btn" title="ปิดหน้าต่าง">&times;</button>
+        <button type="button" id="modal-user-close" class="modal-close-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">&times;</button>
       </div>
       
       <form id="form-user">
@@ -2130,14 +2249,14 @@ html, body {
   </div>
 
   <!-- Reset Password Modal -->
-  <div id="modal-reset" class="modal-backdrop" style="display:none">
+  <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title" style="display:none">
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <div class="modal-header-meta">
           <span class="modal-header-badge" style="background:#fef2f2;color:#b91c1c">ความปลอดภัย</span>
-          <h2 class="modal-title">ยืนยันรีเซ็ตรหัสผ่าน</h2>
+          <h2 id="modal-reset-title" class="modal-title">ยืนยันรีเซ็ตรหัสผ่าน</h2>
         </div>
-        <button type="button" id="modal-reset-close" class="modal-close-btn">&times;</button>
+        <button type="button" id="modal-reset-close" class="modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
       </div>
       <div class="modal-body" style="padding:16px 0">
         <p>คุณต้องการรีเซ็ตรหัสผ่านของ <strong id="reset-target-user" style="color:var(--primary)"></strong> เป็น:</p>
@@ -2175,6 +2294,50 @@ html, body {
 
  let loginPromise = null;
  let currentUser = null;
+ let closeNavDrawer = null;
+
+ const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+ function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+   if (el.hidden || el.closest('[hidden], [inert]')) return false;
+   const style = window.getComputedStyle(el);
+   return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+ }
+
+ function installFocusTrap(container, isActive, onEscape) {
+  if (!container || container._emFocusTrapInstalled) return;
+  container._emFocusTrapInstalled = true;
+  document.addEventListener('keydown', (e) => {
+   if (!isActive()) return;
+   if (e.key === 'Escape' && typeof onEscape === 'function') {
+    e.preventDefault();
+    onEscape();
+    return;
+   }
+   if (e.key !== 'Tab') return;
+   const focusables = getFocusableElements(container);
+   if (focusables.length === 0) {
+    e.preventDefault();
+    return;
+   }
+   const first = focusables[0];
+   const last = focusables[focusables.length - 1];
+   if (e.shiftKey) {
+    if (document.activeElement === first || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     last.focus();
+    }
+   } else {
+    if (document.activeElement === last || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     first.focus();
+    }
+   }
+  });
+ }
 
  function ensureLoginModal() {
   let modal = document.getElementById('em-auth-overlay');
@@ -2184,7 +2347,7 @@ html, body {
   style.textContent = `
    #em-auth-overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
-    display: flex; align-items: center; justify-content: center; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; z-index: var(--z-auth, 1600);
    }
    .em-auth-card {
     background: #ffffff; color: #1e293b; border-radius: 12px; width: 100%; max-width: 380px;
@@ -2212,10 +2375,13 @@ html, body {
 
   modal = document.createElement('div');
   modal.id = 'em-auth-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'em-auth-title');
   modal.style.display = 'none';
   modal.innerHTML = `
    <div class="em-auth-card">
-    <div class="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
+    <div class="em-auth-title" id="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
     <div class="em-auth-sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบทะเบียนและอุปกรณ์<br><small style="color:#94a3b8">(บัญชีเริ่มต้น: admin / admin1234)</small></div>
     <form id="em-auth-form">
      <div class="em-auth-field">
@@ -2227,11 +2393,12 @@ html, body {
       <input class="em-auth-input" id="em-auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
      </div>
      <button class="em-auth-btn" id="em-auth-submit" type="submit">เข้าสู่ระบบ</button>
-     <div class="em-auth-err" id="em-auth-error"></div>
+     <div class="em-auth-err" id="em-auth-error" role="alert"></div>
     </form>
    </div>
   `;
   document.body.appendChild(modal);
+  installFocusTrap(modal, () => modal.style.display !== 'none');
 
   const form = modal.querySelector('#em-auth-form');
   const errEl = modal.querySelector('#em-auth-error');
@@ -2288,10 +2455,13 @@ html, body {
    if (!modal) {
     modal = document.createElement('div');
     modal.id = 'em-force-pass-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100000;';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'em-force-title');
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:var(--z-auth, 1600);';
     modal.innerHTML = `
      <div class="em-auth-card">
-      <div class="em-auth-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
+      <div class="em-auth-title" id="em-force-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
       <div class="em-auth-sub">รหัสผ่านปัจจุบันต่ำกว่า 5 ตัวอักษร หรือได้รับการรีเซ็ต เพื่อความปลอดภัยกรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 5 ตัวอักษร)</div>
       <form id="em-force-pass-form">
        <div class="em-auth-field">
@@ -2303,17 +2473,20 @@ html, body {
         <input class="em-auth-input" id="em-conf-pass" type="password" required minlength="5" placeholder="พิมพ์ซ้ำอีกครั้ง">
        </div>
        <button class="em-auth-btn" id="em-force-submit" type="submit">บันทึกรหัสผ่านใหม่</button>
-       <div class="em-auth-err" id="em-force-err"></div>
+       <div class="em-auth-err" id="em-force-err" role="alert"></div>
       </form>
      </div>
     `;
     document.body.appendChild(modal);
+    installFocusTrap(modal, () => modal.style.display !== 'none');
    }
 
    modal.style.display = 'flex';
    const form = modal.querySelector('#em-force-pass-form');
    const errEl = modal.querySelector('#em-force-err');
    const btn = modal.querySelector('#em-force-submit');
+   const newPassInput = modal.querySelector('#em-new-pass');
+   if (newPassInput) newPassInput.focus();
    errEl.textContent = '';
 
    form.onsubmit = async (e) => {
@@ -2372,27 +2545,119 @@ html, body {
     const overlay = document.getElementById('em-drawer-overlay');
     const closeBtn = document.getElementById('em-drawer-close');
 
+    if (drawer && !drawer.classList.contains('is-active')) {
+      drawer.inert = true;
+      drawer.setAttribute('inert', '');
+    }
+
     function openDrawer() {
       if (drawer) {
+        drawer.inert = false;
+        drawer.removeAttribute('inert');
         drawer.classList.add('is-active');
         hamburgerBtn?.setAttribute('aria-expanded', 'true');
       }
       if (overlay) overlay.classList.add('is-active');
       document.body.style.overflow = 'hidden';
+      if (closeBtn) {
+        closeBtn.focus();
+      } else if (drawer) {
+        const focusables = getFocusableElements(drawer);
+        if (focusables[0]) focusables[0].focus();
+      }
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
+      const wasActive = drawer && drawer.classList.contains('is-active');
       if (drawer) {
         drawer.classList.remove('is-active');
+        drawer.inert = true;
+        drawer.setAttribute('inert', '');
         hamburgerBtn?.setAttribute('aria-expanded', 'false');
       }
       if (overlay) overlay.classList.remove('is-active');
       document.body.style.overflow = '';
+      if (restoreFocus && wasActive && hamburgerBtn) {
+        hamburgerBtn.focus();
+      }
     }
 
+    closeNavDrawer = closeDrawer;
+
     if (hamburgerBtn) hamburgerBtn.onclick = openDrawer;
-    if (closeBtn) closeBtn.onclick = closeDrawer;
-    if (overlay) overlay.onclick = closeDrawer;
+    if (closeBtn) closeBtn.onclick = () => closeDrawer(true);
+    if (overlay) overlay.onclick = () => closeDrawer(true);
+
+    if (drawer) {
+      installFocusTrap(
+        drawer,
+        () => drawer.classList.contains('is-active'),
+        () => closeDrawer(true)
+      );
+    }
+
+    // Desktop dropdowns: click/keyboard toggle + Escape-to-close
+    const dropdowns = Array.from(document.querySelectorAll('.em-dropdown'));
+    function closeAllDropdowns(except) {
+      dropdowns.forEach(dd => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        const trg = dd.querySelector('.em-dropdown-trigger');
+        if (trg) trg.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    dropdowns.forEach(dd => {
+      const trigger = dd.querySelector('.em-dropdown-trigger');
+      const menu = dd.querySelector('.em-dropdown-menu');
+      if (!trigger || !menu) return;
+
+      const setOpen = (open) => {
+        if (open) closeAllDropdowns(dd);
+        dd.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        setOpen(!dd.classList.contains('is-open'));
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') {
+          e.preventDefault();
+          setOpen(true);
+          const firstItem = menu.querySelector('.em-dropdown-item');
+          if (firstItem) firstItem.focus();
+        } else if (e.key === 'Escape') {
+          if (dd.classList.contains('is-open')) {
+            e.preventDefault();
+            setOpen(false);
+            trigger.focus();
+          }
+        }
+      });
+
+      dd.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+
+      dd.addEventListener('focusout', (e) => {
+        if (!dd.contains(e.relatedTarget)) {
+          setOpen(false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.em-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
 
     // Drawer accordions
     document.querySelectorAll('.em-drawer-group-btn').forEach(btn => {
@@ -2512,11 +2777,19 @@ html, body {
         drawerUserCard.innerHTML = '<div style="font-size:13px;color:#94a3b8;margin-bottom:8px">ยังไม่ได้เข้าสู่ระบบ</div><button id="em-drawer-open-login" style="width:100%;background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">เข้าสู่ระบบ</button>';
         const dBtn = document.getElementById('em-drawer-open-login');
         if (dBtn) dBtn.onclick = () => {
-          const overlay = document.getElementById('em-drawer-overlay');
-          const drawer = document.getElementById('em-drawer');
-          if (drawer) drawer.classList.remove('is-active');
-          if (overlay) overlay.classList.remove('is-active');
-          document.body.style.overflow = '';
+          if (typeof closeNavDrawer === 'function') {
+            closeNavDrawer(false);
+          } else {
+            const overlay = document.getElementById('em-drawer-overlay');
+            const drawer = document.getElementById('em-drawer');
+            if (drawer) {
+              drawer.classList.remove('is-active');
+              drawer.inert = true;
+              drawer.setAttribute('inert', '');
+            }
+            if (overlay) overlay.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
           promptLogin();
         };
       }
@@ -2789,7 +3062,7 @@ html, body {
       }
       .em-cb-dropdown {
         position: fixed;
-        z-index: 100200;
+        z-index: var(--z-floating-control, 1700);
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
@@ -3170,7 +3443,7 @@ html, body {
       }
       .em-act-menu {
         position: fixed;
-        z-index: 100250;
+        z-index: var(--z-floating-control, 1700);
         min-width: 168px;
         max-width: 240px;
         background: #ffffff;
@@ -3699,8 +3972,8 @@ html, body {
         : '';
 
       const delBadge = p.can_delete
-        ? `<span style="color:#16a34a;font-weight:700">✓ ได้</span>`
-        : `<span style="color:#94a3b8;font-weight:500">—</span>`;
+        ? `<span style="color:var(--em-success, #15803D);font-weight:700">✓ ได้</span>`
+        : `<span style="color:var(--em-ink-muted, #526478);font-weight:500">—</span>`;
 
       const initialChar = (u.displayName || u.username || '?').charAt(0).toUpperCase();
       const avatarClass = isAdmin ? 'avatar-admin' : u.userType === 'temporary' ? 'avatar-temp' : '';
@@ -3817,6 +4090,79 @@ html, body {
     showToast(value === 'write' ? 'ให้สิทธิ์แก้ไขทุกโมดูลแล้ว' : value === 'read' ? 'ให้สิทธิ์ดูได้ทุกโมดูลแล้ว' : 'ปิดการเข้าถึงทุกโมดูลแล้ว');
   }
 
+  // Modal Accessibility Helpers (Focus Trap, Escape Close, Focus Restoration)
+  const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const modalTriggerMap = new WeakMap();
+
+  function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+      return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+    });
+  }
+
+  function getActiveModal() {
+    const modals = [document.getElementById('modal-reset'), document.getElementById('modal-user')];
+    return modals.find(m => m && m.style.display !== 'none') || null;
+  }
+
+  function openModalEl(modal, preferredFocusEl = null) {
+    if (!modal) return;
+    if (document.activeElement && document.activeElement instanceof HTMLElement) {
+      modalTriggerMap.set(modal, document.activeElement);
+    }
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      if (preferredFocusEl && !preferredFocusEl.disabled && preferredFocusEl.offsetParent !== null) {
+        preferredFocusEl.focus();
+        return;
+      }
+      const focusables = getFocusableElements(modal);
+      if (focusables.length) focusables[0].focus();
+    }, 50);
+  }
+
+  function closeModalEl(modal) {
+    if (!modal) return;
+    modal.style.display = 'none';
+    const trigger = modalTriggerMap.get(modal);
+    modalTriggerMap.delete(modal);
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+      trigger.focus();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const activeModal = getActiveModal();
+    if (!activeModal) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModalEl(activeModal);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = getFocusableElements(activeModal);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
   function openCreateModal() {
     document.getElementById('modal-user-badge').textContent = 'สร้างใหม่';
     document.getElementById('modal-user-title').textContent = 'เพิ่มผู้ใช้งานใหม่';
@@ -3835,8 +4181,7 @@ html, body {
     currentPerms = { ...ROLE_PRESETS.tech };
     syncPermsUI();
 
-    document.getElementById('modal-user').style.display = 'flex';
-    setTimeout(() => { document.getElementById('u-username').focus(); }, 100);
+    openModalEl(document.getElementById('modal-user'), document.getElementById('u-username'));
   }
 
   function openEditModal(id) {
@@ -3880,13 +4225,13 @@ html, body {
     };
 
     syncPermsUI();
-    document.getElementById('modal-user').style.display = 'flex';
+    openModalEl(document.getElementById('modal-user'), document.getElementById('u-display-name'));
   }
 
   function openResetModal(id, username) {
     currentTargetUserId = id;
     document.getElementById('reset-target-user').textContent = '@' + username;
-    document.getElementById('modal-reset').style.display = 'flex';
+    openModalEl(document.getElementById('modal-reset'), document.getElementById('btn-cancel-reset'));
   }
 
   async function toggleUserStatus(id, currentlyActive) {
@@ -3986,7 +4331,7 @@ html, body {
         await rpcUsers('createUser', { username, password, displayName, role, userType, expiresAt, permissions });
         showToast('สร้างผู้ใช้งานใหม่เรียบร้อยแล้ว');
       }
-      document.getElementById('modal-user').style.display = 'none';
+      closeModalEl(document.getElementById('modal-user'));
       loadUsers();
     } catch (err) {
       showToast(err.message, true);
@@ -3999,7 +4344,7 @@ html, body {
     try {
       await rpcUsers('resetPassword', currentTargetUserId);
       showToast('รีเซ็ตรหัสผ่านเป็น 1234 เรียบร้อย ผู้ใช้จะถูกบังคับเปลี่ยนรหัสผ่านทันที');
-      document.getElementById('modal-reset').style.display = 'none';
+      closeModalEl(document.getElementById('modal-reset'));
       loadUsers();
     } catch (err) {
       showToast(err.message, true);
@@ -4013,10 +4358,10 @@ html, body {
 
   // Close modals
   document.getElementById('btn-create-user').onclick = openCreateModal;
-  document.getElementById('modal-user-close').onclick = () => { document.getElementById('modal-user').style.display = 'none'; };
-  document.getElementById('btn-cancel-user').onclick = () => { document.getElementById('modal-user').style.display = 'none'; };
-  document.getElementById('modal-reset-close').onclick = () => { document.getElementById('modal-reset').style.display = 'none'; };
-  document.getElementById('btn-cancel-reset').onclick = () => { document.getElementById('modal-reset').style.display = 'none'; };
+  document.getElementById('modal-user-close').onclick = () => closeModalEl(document.getElementById('modal-user'));
+  document.getElementById('btn-cancel-user').onclick = () => closeModalEl(document.getElementById('modal-user'));
+  document.getElementById('modal-reset-close').onclick = () => closeModalEl(document.getElementById('modal-reset'));
+  document.getElementById('btn-cancel-reset').onclick = () => closeModalEl(document.getElementById('modal-reset'));
 
   // Search & Filter listeners
   document.getElementById('input-search').oninput = renderTable;

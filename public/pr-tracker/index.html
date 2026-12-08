@@ -10,6 +10,117 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
 /* ==========================================================================
+   Electrical Maintenance — Unified Design Tokens ("Precision Switchgear")
+   WCAG AA contrast compliant palette + strict z-index ladder
+   ========================================================================== */
+
+:root {
+  /* Navigation Shell */
+  --em-nav-bg: #0B192C;
+  --em-nav-height: 54px;
+
+  /* Brand & Accent */
+  --em-primary: #0F4C75;
+  --em-primary-hover: #0A3656;
+  --em-primary-surface: #EAF3F7;
+  --em-accent: #0284C7;
+  --em-accent-bright: #38BDF8;
+
+  /* Surfaces */
+  --em-bg-page: #EEF2F6;
+  --em-bg-surface: #FFFFFF;
+  --em-bg-muted: #F6F8FA;
+
+  /* Ink / Typography Colors */
+  --em-ink: #0F172A;
+  --em-ink-secondary: #334155;
+  --em-ink-muted: #526478;
+
+  /* Borders */
+  --em-border: #CBD5E1;
+  --em-border-subtle: #E2E8F0;
+
+  /* Semantic Status */
+  --em-success: #15803D;
+  --em-success-surface: #DCFCE7;
+  --em-warning: #B45309;
+  --em-warning-surface: #FEF3C7;
+  --em-danger: #B91C1C;
+  --em-danger-surface: #FEE2E2;
+
+  /* Typography */
+  --em-font-body: "Prompt", system-ui, -apple-system, sans-serif;
+  --em-font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Strict Z-Index Ladder */
+  --z-sticky: 100;
+  --z-nav: 1000;
+  --z-dropdown: 1100;
+  --z-drawer: 1200;
+  --z-popover: 1300;
+  --z-modal: 1400;
+  --z-toast: 1500;
+  --z-auth: 1600;
+  --z-floating-control: 1700;
+}
+
+/* ==========================================================================
+   Electrical Maintenance — Shared Low-Specificity Base Styles
+   ========================================================================== */
+
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:focus-visible {
+  outline: 3px solid var(--em-accent-bright, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbar defaults (low specificity) */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--em-border, #CBD5E1) transparent;
+}
+
+:where(*)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:where(*)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-thumb {
+  background-color: var(--em-border, #CBD5E1);
+  border-radius: 999px;
+}
+
+:where(*)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--em-ink-muted, #526478);
+}
+
+/* Safe-area toast utility */
+.em-toast-safe {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast, 1500);
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
    PR & STORE TRACKER - CLEAN OPERATIONS INBOX (GMAIL / LINEAR STYLE)
    ========================================================================== */
 
@@ -23,7 +134,7 @@
 
   --pr-ink: #192a38;
   --pr-ink-secondary: #536a78;
-  --pr-ink-muted: #8499a6;
+  --pr-ink-muted: var(--em-ink-muted, #526478);
   --pr-bg-page: #f1f5f9;
   --pr-bg-surface: #ffffff;
   --pr-border: #cbd5e1;
@@ -109,7 +220,9 @@ html, body {
 .pr-inbox-app {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 54px);
+  min-height: calc(100vh - var(--em-nav-height, 54px));
+  width: 100%;
+  max-width: 100%;
   background: var(--pr-bg-page);
 }
 
@@ -127,8 +240,8 @@ html, body {
   gap: 14px;
   box-shadow: var(--shadow-sm);
   position: sticky;
-  top: 54px;
-  z-index: 100;
+  top: var(--em-nav-height, 54px);
+  z-index: var(--z-sticky, 100);
 }
 
 .pr-header-left {
@@ -149,8 +262,10 @@ html, body {
 }
 
 .pr-title-text {
+  margin: 0;
   font-size: 14px;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--pr-brand-dark);
   letter-spacing: -0.01em;
 }
@@ -522,6 +637,9 @@ html, body {
 
 .pr-main-content {
   flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -537,6 +655,7 @@ html, body {
   gap: 12px;
   margin-bottom: 10px;
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .pipeline-tabs-group {
@@ -548,6 +667,9 @@ html, body {
   border-radius: var(--radius-pill);
   border: 1px solid var(--pr-border-subtle);
   box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .pipeline-tab {
@@ -565,6 +687,7 @@ html, body {
   cursor: pointer;
   transition: all var(--duration-fast) var(--ease);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pipeline-tab:hover {
@@ -624,6 +747,8 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .filter-select-sm {
@@ -713,6 +838,9 @@ html, body {
 
 .table-container-card {
   flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid var(--pr-border-subtle);
   border-radius: var(--radius-md);
@@ -729,6 +857,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   min-height: 44px;
 }
 
@@ -816,7 +946,7 @@ html, body {
   bottom: 26px;
   left: 50%;
   transform: translateX(-50%) translateY(32px) scale(0.95);
-  z-index: 9995;
+  z-index: var(--z-popover, 1300);
   background: rgba(13, 30, 56, 0.94);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -988,7 +1118,7 @@ html, body {
   transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  z-index: 10000;
+  z-index: 10;
 }
 
 .dock-icon-btn .dock-tooltip::after {
@@ -1063,7 +1193,10 @@ html, body {
 .table-scroll-wrap {
   flex: 1;
   width: 100%;
-  overflow: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   position: relative;
   padding-bottom: 72px; /* Space so last rows aren't covered by floating dock */
 }
@@ -1330,6 +1463,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   font-size: 11.5px;
   color: var(--pr-ink-secondary);
 }
@@ -1363,7 +1498,7 @@ html, body {
   right: 28px;
   width: 580px;
   max-width: 92vw;
-  z-index: 10010;
+  z-index: var(--z-popover, 1300);
   transition: transform 0.24s var(--ease), height 0.24s var(--ease);
 }
 
@@ -1649,7 +1784,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(4px);
-  z-index: 10005;
+  z-index: var(--z-modal, 1400);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1798,7 +1933,7 @@ html, body {
   position: fixed;
   bottom: 24px;
   left: 24px;
-  z-index: 10010;
+  z-index: var(--z-toast, 1500);
   padding: 10px 16px;
   background: #1e293b;
   color: #ffffff;
@@ -1814,7 +1949,7 @@ html, body {
   opacity: 1;
   transform: translateY(0);
 }
-.pr-toast.success { background: #15803d; }
+.pr-toast.success { background: var(--em-success, #15803d); }
 .pr-toast.error { background: #dc2626; }
 .pr-toast.info { background: #176487; }
 
@@ -1849,35 +1984,215 @@ html, body {
    ========================================================================== */
 
 @media (max-width: 900px) {
-  .pr-sidebar {
-    width: 60px;
-    min-width: 60px;
+  .pr-header {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 8px 12px;
   }
-  .btn-compose span,
-  .nav-text,
-  .nav-badge,
-  .sidebar-section-title,
-  .chip-text,
-  .chip-count,
-  .doc-type-pills {
-    display: none !important;
+  .pr-header-left {
+    min-width: 0;
+    flex: 1 1 auto;
   }
-  .btn-compose {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    margin: 0 auto;
+  .pr-brand-title {
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
   }
-  .nav-folder-link {
-    justify-content: center;
-    padding: 8px;
+  .pr-header-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .pr-header-right {
+    flex-shrink: 0;
+    gap: 8px;
   }
   .live-metrics-pill {
     display: none;
   }
+
+  /* Responsive horizontal top strip instead of permanent 60px rail */
+  .pr-workspace-layout {
+    flex-direction: column;
+    overflow: visible;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pr-sidebar {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--pr-border-subtle);
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .sidebar-compose-wrap {
+    padding: 0;
+  }
+  .btn-compose {
+    height: 36px;
+    font-size: 12.5px;
+  }
+  .sidebar-nav-scroll {
+    flex-direction: row;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 2px;
+    gap: 6px;
+    width: 100%;
+  }
+  .nav-folder-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .nav-folder-link {
+    padding: 5px 10px;
+    white-space: nowrap;
+    gap: 6px;
+    border: 1px solid var(--pr-border-subtle);
+    background: #f8fafc;
+  }
+  .nav-folder-item.active .nav-folder-link {
+    border-color: #7dd3fc;
+  }
+  .nav-text {
+    overflow: visible;
+  }
+  .sidebar-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .sidebar-section-title {
+    display: none;
+  }
+  .quick-chips-stack {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .chip-item {
+    white-space: nowrap;
+    border: 1px solid var(--pr-border-subtle);
+    background: #ffffff;
+    padding: 5px 9px;
+    border-radius: var(--radius-pill);
+  }
+  .doc-type-pills {
+    display: flex;
+    flex-shrink: 0;
+    width: auto;
+  }
+  .btn-doc-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 4px 10px;
+  }
+
+  /* Compose Dock & Grids on Tablet */
   .gmail-compose-dock {
     width: 100%;
+    max-width: 100vw;
     right: 0;
+    left: 0;
+  }
+  .gmail-compose-dock.minimized {
+    width: min(320px, 100vw);
+    left: auto;
+    right: 0;
+  }
+  .compose-row-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .compose-row-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pr-header {
+    padding: 8px 10px;
+    gap: 6px 8px;
+  }
+  .retention-badge {
+    display: none;
+  }
+  .header-action-buttons .btn-text {
+    display: none;
+  }
+  .pr-main-content {
+    padding: 10px 8px;
+  }
+  .inbox-filter-bar {
+    gap: 8px;
+  }
+  .inline-filters-group {
+    width: 100%;
+    gap: 6px;
+  }
+  .filter-dropdown-wrap,
+  .page-size-wrap {
+    flex: 1 1 calc(50% - 3px);
+    min-width: 0;
+  }
+  .filter-select-sm {
+    width: 100%;
+    max-width: 100%;
+  }
+  .filter-date-group {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .filter-date-input {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .compose-body {
+    padding: 12px;
+    gap: 10px;
+  }
+  .compose-row-2,
+  .compose-row-3,
+  .compose-row-4 {
+    grid-template-columns: 1fr;
+  }
+  .compose-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .compose-actions-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-item.col-full {
+    grid-column: auto;
+  }
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+  .floating-bulk-dock {
+    bottom: 14px;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+  }
+  .pr-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    max-width: calc(100vw - 24px);
   }
 }
 
@@ -1939,7 +2254,7 @@ html, body {
     <div class="em-nav-center">
       <!-- 2. อุปกรณ์ประจำเครื่องจักร with Dropdown -->
       <div class="em-dropdown em-dropdown-bom">
-        <a href="/bom/" class="em-nav-link em-dropdown-trigger">
+        <a href="/bom/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>BoM Parts</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1957,7 +2272,7 @@ html, body {
 
       <!-- 3. โครงสร้าง with Dropdown (Master List, Machines, แผนผังระบบไฟฟ้า) -->
       <div class="em-dropdown em-dropdown-structure">
-        <a href="/parts/" class="em-nav-link em-dropdown-trigger">
+        <a href="/parts/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>โครงสร้าง</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1970,7 +2285,7 @@ html, body {
 
       <!-- 5. จัดการ Order PM with Dropdown -->
       <div class="em-dropdown em-dropdown-pm">
-        <a href="/pm/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>PM</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -1983,7 +2298,7 @@ html, body {
 
       <!-- 6. ค่าใช้จ่าย PM & ค่าใช้จ่ายแผนก with Dropdown -->
       <div class="em-dropdown em-dropdown-pm-expenses">
-        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>ค่าใช้จ่าย</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -2001,17 +2316,17 @@ html, body {
 
       <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
       <div class="em-dropdown em-dropdown-announcements">
-        <a href="/announcements/" class="em-nav-link em-dropdown-trigger">
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
         <div class="em-dropdown-menu" style="min-width:225px">
           <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
           <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
           <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
           <a class="em-dropdown-item" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -2026,7 +2341,7 @@ html, body {
 
   <!-- Mobile Drawer Overlay & Sidebar -->
   <div id="em-drawer-overlay" class="em-drawer-overlay" aria-hidden="true"></div>
-  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก">
+  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก" inert>
     <div class="em-drawer-header">
       <div class="em-drawer-brand">
         <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
@@ -2044,7 +2359,7 @@ html, body {
       <!-- User Info Card in Drawer -->
       <div id="em-drawer-user-card" class="em-drawer-user-card"></div>
 
-      <nav class="em-drawer-nav">
+      <div class="em-drawer-nav">
         <!-- 2. อุปกรณ์ประจำเครื่องจักร Accordion -->
         <div class="em-drawer-group">
           <button type="button" class="em-drawer-group-btn" aria-expanded="false">
@@ -2130,9 +2445,9 @@ html, body {
           </button>
           <div class="em-drawer-sublist" style="display:none;">
             <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
             <a class="em-drawer-subitem" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -2141,7 +2456,7 @@ html, body {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           จัดการผู้ใช้งาน
         </a>
-      </nav>
+      </div>
     </div>
 
     <!-- Drawer Footer -->
@@ -2167,10 +2482,10 @@ html, body {
   left: 0;
   right: 0;
   width: 100%;
-  z-index: 10000;
-  background: #0d1e38;
+  z-index: var(--z-nav, 1000);
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--em-font-body, 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 4px 20px rgba(10, 25, 47, 0.35);
 }
@@ -2180,7 +2495,7 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  height: 54px;
+  height: var(--em-nav-height, 54px);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -2258,6 +2573,7 @@ html, body {
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
   cursor: pointer;
+  white-space: nowrap;
 }
 .em-nav-link:hover {
   color: #ffffff;
@@ -2294,15 +2610,17 @@ html, body {
   visibility: hidden;
   transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  z-index: 10001;
+  z-index: var(--z-dropdown, 1100);
 }
 .em-dropdown:hover .em-dropdown-menu,
+.em-dropdown:focus-within .em-dropdown-menu,
 .em-dropdown.is-open .em-dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 .em-dropdown:hover .em-caret,
+.em-dropdown:focus-within .em-caret,
 .em-dropdown.is-open .em-caret {
   transform: rotate(180deg);
 }
@@ -2375,7 +2693,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 10002;
+  z-index: var(--z-drawer, 1200);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s ease, visibility 0.28s ease;
@@ -2390,17 +2708,20 @@ html, body {
   left: 0;
   bottom: 0;
   width: min(320px, 86vw);
-  background: #0a1728;
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  z-index: 10003;
+  z-index: var(--z-drawer, 1200);
   transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer.is-active {
   transform: translateX(0);
+  visibility: visible;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer-header {
   padding: 16px 18px;
@@ -2585,7 +2906,7 @@ html, body {
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
             <polyline points="22,6 12,13 2,6"></polyline>
           </svg>
-          <span class="pr-title-text">งานจัดซื้อ &amp; เบิกสโตร์</span>
+          <h1 class="pr-title-text">งานจัดซื้อ &amp; เบิกสโตร์</h1>
           <span class="pr-mode-pill" id="current-folder-pill">กล่องงาน (Inbox)</span>
           <span class="retention-badge" title="ระบบจัดเก็บข้อมูลย้อนหลัง 2 ปีอัตโนมัติ เพื่อป้องกันฐานข้อมูลบวม">🕒 ย้อนหลัง 2 ปี</span>
         </div>
@@ -2655,6 +2976,15 @@ html, body {
                 </span>
                 <span class="nav-text">กล่องงาน (Inbox)</span>
                 <span class="nav-badge badge-primary" id="badge-count-inbox">0</span>
+              </a>
+            </li>
+            <li class="nav-folder-item" data-folder="planning">
+              <a href="#planning" class="nav-folder-link">
+                <span class="nav-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+                <span class="nav-text">วางแผน</span>
+                <span class="nav-badge" id="badge-count-planning">0</span>
               </a>
             </li>
             <li class="nav-folder-item" data-folder="archive">
@@ -2998,6 +3328,9 @@ html, body {
           <div class="compose-footer">
             <button type="button" id="btn-cancel-form" class="btn btn-secondary">ยกเลิก</button>
             <div class="compose-actions-right">
+              <button type="button" id="btn-move-to-inbox" class="btn btn-outline-primary" style="display:none; border-color:#10b981; color:#059669;">
+                ย้ายไปกล่องงาน
+              </button>
               <button type="button" id="btn-save-and-continue" class="btn btn-outline-primary" data-next="true">
                 บันทึก &amp; เพิ่มต่อ
               </button>
@@ -3018,11 +3351,11 @@ html, body {
        MODALS
        ========================================================================= -->
   <!-- 1. เปลี่ยนพื้นที่พร้อมกัน -->
-  <div id="modal-bulk-area" class="modal-backdrop" style="display:none;">
+  <div id="modal-bulk-area" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bulk-area-modal-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
-        <h2 class="modal-title">ย้ายพื้นที่ / สายการผลิต สำหรับรายการที่เลือก</h2>
-        <button type="button" class="btn-close-modal" id="btn-close-bulk-area">✕</button>
+        <h2 class="modal-title" id="bulk-area-modal-title">ย้ายพื้นที่ / สายการผลิต สำหรับรายการที่เลือก</h2>
+        <button type="button" class="btn-close-modal" id="btn-close-bulk-area" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body">
         <p class="modal-desc" id="bulk-area-summary-text">กำลังอัปเดตพื้นที่สำหรับรายการที่เลือก:</p>
@@ -3053,14 +3386,14 @@ html, body {
   </div>
 
   <!-- 2. ยืนยันลบถาวรด้วยรหัสแอดมิน -->
-  <div id="modal-admin-delete" class="modal-backdrop" style="display:none;">
+  <div id="modal-admin-delete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-delete-modal-title" style="display:none;">
     <div class="modal-box modal-sm">
       <div class="modal-header header-danger">
         <div class="modal-title-danger">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-          <h2 class="modal-title">ยืนยันการลบข้อมูลถาวร</h2>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <h2 class="modal-title" id="admin-delete-modal-title">ยืนยันการลบข้อมูลถาวร</h2>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-admin-delete">✕</button>
+        <button type="button" class="btn-close-modal" id="btn-close-admin-delete" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body">
         <div class="danger-warning-box">
@@ -3087,14 +3420,14 @@ html, body {
   </div>
 
   <!-- 3. รายละเอียดฉบับเต็ม -->
-  <div id="modal-item-detail" class="modal-backdrop" style="display:none;">
+  <div id="modal-item-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
         <div class="detail-header-group">
           <span class="detail-type-badge" id="detail-type-badge">PR</span>
           <h2 class="modal-title" id="detail-modal-title">รายละเอียดงานจัดซื้อ / เบิกสโตร์</h2>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-detail">✕</button>
+        <button type="button" class="btn-close-modal" id="btn-close-detail" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body detail-modal-body" id="detail-modal-body"></div>
       <div class="modal-footer">
@@ -3197,6 +3530,50 @@ html, body {
 
  let loginPromise = null;
  let currentUser = null;
+ let closeNavDrawer = null;
+
+ const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+ function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+   if (el.hidden || el.closest('[hidden], [inert]')) return false;
+   const style = window.getComputedStyle(el);
+   return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+ }
+
+ function installFocusTrap(container, isActive, onEscape) {
+  if (!container || container._emFocusTrapInstalled) return;
+  container._emFocusTrapInstalled = true;
+  document.addEventListener('keydown', (e) => {
+   if (!isActive()) return;
+   if (e.key === 'Escape' && typeof onEscape === 'function') {
+    e.preventDefault();
+    onEscape();
+    return;
+   }
+   if (e.key !== 'Tab') return;
+   const focusables = getFocusableElements(container);
+   if (focusables.length === 0) {
+    e.preventDefault();
+    return;
+   }
+   const first = focusables[0];
+   const last = focusables[focusables.length - 1];
+   if (e.shiftKey) {
+    if (document.activeElement === first || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     last.focus();
+    }
+   } else {
+    if (document.activeElement === last || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     first.focus();
+    }
+   }
+  });
+ }
 
  function ensureLoginModal() {
   let modal = document.getElementById('em-auth-overlay');
@@ -3206,7 +3583,7 @@ html, body {
   style.textContent = `
    #em-auth-overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
-    display: flex; align-items: center; justify-content: center; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; z-index: var(--z-auth, 1600);
    }
    .em-auth-card {
     background: #ffffff; color: #1e293b; border-radius: 12px; width: 100%; max-width: 380px;
@@ -3234,10 +3611,13 @@ html, body {
 
   modal = document.createElement('div');
   modal.id = 'em-auth-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'em-auth-title');
   modal.style.display = 'none';
   modal.innerHTML = `
    <div class="em-auth-card">
-    <div class="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
+    <div class="em-auth-title" id="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
     <div class="em-auth-sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบทะเบียนและอุปกรณ์<br><small style="color:#94a3b8">(บัญชีเริ่มต้น: admin / admin1234)</small></div>
     <form id="em-auth-form">
      <div class="em-auth-field">
@@ -3249,11 +3629,12 @@ html, body {
       <input class="em-auth-input" id="em-auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
      </div>
      <button class="em-auth-btn" id="em-auth-submit" type="submit">เข้าสู่ระบบ</button>
-     <div class="em-auth-err" id="em-auth-error"></div>
+     <div class="em-auth-err" id="em-auth-error" role="alert"></div>
     </form>
    </div>
   `;
   document.body.appendChild(modal);
+  installFocusTrap(modal, () => modal.style.display !== 'none');
 
   const form = modal.querySelector('#em-auth-form');
   const errEl = modal.querySelector('#em-auth-error');
@@ -3310,10 +3691,13 @@ html, body {
    if (!modal) {
     modal = document.createElement('div');
     modal.id = 'em-force-pass-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100000;';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'em-force-title');
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:var(--z-auth, 1600);';
     modal.innerHTML = `
      <div class="em-auth-card">
-      <div class="em-auth-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
+      <div class="em-auth-title" id="em-force-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
       <div class="em-auth-sub">รหัสผ่านปัจจุบันต่ำกว่า 5 ตัวอักษร หรือได้รับการรีเซ็ต เพื่อความปลอดภัยกรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 5 ตัวอักษร)</div>
       <form id="em-force-pass-form">
        <div class="em-auth-field">
@@ -3325,17 +3709,20 @@ html, body {
         <input class="em-auth-input" id="em-conf-pass" type="password" required minlength="5" placeholder="พิมพ์ซ้ำอีกครั้ง">
        </div>
        <button class="em-auth-btn" id="em-force-submit" type="submit">บันทึกรหัสผ่านใหม่</button>
-       <div class="em-auth-err" id="em-force-err"></div>
+       <div class="em-auth-err" id="em-force-err" role="alert"></div>
       </form>
      </div>
     `;
     document.body.appendChild(modal);
+    installFocusTrap(modal, () => modal.style.display !== 'none');
    }
 
    modal.style.display = 'flex';
    const form = modal.querySelector('#em-force-pass-form');
    const errEl = modal.querySelector('#em-force-err');
    const btn = modal.querySelector('#em-force-submit');
+   const newPassInput = modal.querySelector('#em-new-pass');
+   if (newPassInput) newPassInput.focus();
    errEl.textContent = '';
 
    form.onsubmit = async (e) => {
@@ -3394,27 +3781,119 @@ html, body {
     const overlay = document.getElementById('em-drawer-overlay');
     const closeBtn = document.getElementById('em-drawer-close');
 
+    if (drawer && !drawer.classList.contains('is-active')) {
+      drawer.inert = true;
+      drawer.setAttribute('inert', '');
+    }
+
     function openDrawer() {
       if (drawer) {
+        drawer.inert = false;
+        drawer.removeAttribute('inert');
         drawer.classList.add('is-active');
         hamburgerBtn?.setAttribute('aria-expanded', 'true');
       }
       if (overlay) overlay.classList.add('is-active');
       document.body.style.overflow = 'hidden';
+      if (closeBtn) {
+        closeBtn.focus();
+      } else if (drawer) {
+        const focusables = getFocusableElements(drawer);
+        if (focusables[0]) focusables[0].focus();
+      }
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
+      const wasActive = drawer && drawer.classList.contains('is-active');
       if (drawer) {
         drawer.classList.remove('is-active');
+        drawer.inert = true;
+        drawer.setAttribute('inert', '');
         hamburgerBtn?.setAttribute('aria-expanded', 'false');
       }
       if (overlay) overlay.classList.remove('is-active');
       document.body.style.overflow = '';
+      if (restoreFocus && wasActive && hamburgerBtn) {
+        hamburgerBtn.focus();
+      }
     }
 
+    closeNavDrawer = closeDrawer;
+
     if (hamburgerBtn) hamburgerBtn.onclick = openDrawer;
-    if (closeBtn) closeBtn.onclick = closeDrawer;
-    if (overlay) overlay.onclick = closeDrawer;
+    if (closeBtn) closeBtn.onclick = () => closeDrawer(true);
+    if (overlay) overlay.onclick = () => closeDrawer(true);
+
+    if (drawer) {
+      installFocusTrap(
+        drawer,
+        () => drawer.classList.contains('is-active'),
+        () => closeDrawer(true)
+      );
+    }
+
+    // Desktop dropdowns: click/keyboard toggle + Escape-to-close
+    const dropdowns = Array.from(document.querySelectorAll('.em-dropdown'));
+    function closeAllDropdowns(except) {
+      dropdowns.forEach(dd => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        const trg = dd.querySelector('.em-dropdown-trigger');
+        if (trg) trg.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    dropdowns.forEach(dd => {
+      const trigger = dd.querySelector('.em-dropdown-trigger');
+      const menu = dd.querySelector('.em-dropdown-menu');
+      if (!trigger || !menu) return;
+
+      const setOpen = (open) => {
+        if (open) closeAllDropdowns(dd);
+        dd.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        setOpen(!dd.classList.contains('is-open'));
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') {
+          e.preventDefault();
+          setOpen(true);
+          const firstItem = menu.querySelector('.em-dropdown-item');
+          if (firstItem) firstItem.focus();
+        } else if (e.key === 'Escape') {
+          if (dd.classList.contains('is-open')) {
+            e.preventDefault();
+            setOpen(false);
+            trigger.focus();
+          }
+        }
+      });
+
+      dd.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+
+      dd.addEventListener('focusout', (e) => {
+        if (!dd.contains(e.relatedTarget)) {
+          setOpen(false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.em-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
 
     // Drawer accordions
     document.querySelectorAll('.em-drawer-group-btn').forEach(btn => {
@@ -3534,11 +4013,19 @@ html, body {
         drawerUserCard.innerHTML = '<div style="font-size:13px;color:#94a3b8;margin-bottom:8px">ยังไม่ได้เข้าสู่ระบบ</div><button id="em-drawer-open-login" style="width:100%;background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">เข้าสู่ระบบ</button>';
         const dBtn = document.getElementById('em-drawer-open-login');
         if (dBtn) dBtn.onclick = () => {
-          const overlay = document.getElementById('em-drawer-overlay');
-          const drawer = document.getElementById('em-drawer');
-          if (drawer) drawer.classList.remove('is-active');
-          if (overlay) overlay.classList.remove('is-active');
-          document.body.style.overflow = '';
+          if (typeof closeNavDrawer === 'function') {
+            closeNavDrawer(false);
+          } else {
+            const overlay = document.getElementById('em-drawer-overlay');
+            const drawer = document.getElementById('em-drawer');
+            if (drawer) {
+              drawer.classList.remove('is-active');
+              drawer.inert = true;
+              drawer.setAttribute('inert', '');
+            }
+            if (overlay) overlay.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
           promptLogin();
         };
       }
@@ -3811,7 +4298,7 @@ html, body {
       }
       .em-cb-dropdown {
         position: fixed;
-        z-index: 100200;
+        z-index: var(--z-floating-control, 1700);
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
@@ -4192,7 +4679,7 @@ html, body {
       }
       .em-act-menu {
         position: fixed;
-        z-index: 100250;
+        z-index: var(--z-floating-control, 1700);
         min-width: 168px;
         max-width: 240px;
         background: #ffffff;
@@ -4518,6 +5005,7 @@ html, body {
 
     // Sidebar Counters
     badgeCountInbox: document.getElementById('badge-count-inbox'),
+    badgeCountPlanning: document.getElementById('badge-count-planning'),
     badgeCountArchive: document.getElementById('badge-count-archive'),
     badgeCountAll: document.getElementById('badge-count-all'),
     badgeCountNearDelivery: document.getElementById('badge-count-near-delivery'),
@@ -4632,6 +5120,58 @@ html, body {
     toastTimer = setTimeout(() => {
       el.toast.className = 'pr-toast';
     }, 3200);
+  }
+
+  // Modal Accessibility Helpers (Focus Trap + Focus Restoration)
+  const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  let activeModalEl = null;
+  let lastModalTriggerEl = null;
+
+  function getFocusableElements(container) {
+    if (!container) return [];
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
+      .filter(node => node.offsetParent !== null && !node.hasAttribute('aria-hidden'));
+  }
+
+  function isModalOpen(modalEl) {
+    return Boolean(modalEl && modalEl.style.display !== 'none' && modalEl.style.display !== '');
+  }
+
+  function openModal(modalEl, initialFocusEl = null) {
+    if (!modalEl) return;
+    if (!activeModalEl) {
+      lastModalTriggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    activeModalEl = modalEl;
+    modalEl.style.display = 'flex';
+    const focusTarget = (initialFocusEl && typeof initialFocusEl.focus === 'function')
+      ? initialFocusEl
+      : getFocusableElements(modalEl)[0];
+    if (focusTarget) {
+      focusTarget.focus();
+    } else {
+      modalEl.setAttribute('tabindex', '-1');
+      modalEl.focus();
+    }
+  }
+
+  function closeModal(modalEl, { restoreFocus = true } = {}) {
+    if (!isModalOpen(modalEl)) return;
+    modalEl.style.display = 'none';
+    if (activeModalEl === modalEl) {
+      activeModalEl = null;
+    }
+    const trigger = lastModalTriggerEl;
+    lastModalTriggerEl = null;
+    if (restoreFocus && trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
+      trigger.focus();
+    }
+  }
+
+  function closeAllModals(opts = { restoreFocus: true }) {
+    [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].forEach(modal => {
+      if (isModalOpen(modal)) closeModal(modal, opts);
+    });
   }
 
   // RPC Client
@@ -4768,6 +5308,7 @@ html, body {
   // 3. Render Counters
   function renderCounters(counts = {}, metrics = {}) {
     el.badgeCountInbox.textContent = fmtNumber(counts.inbox);
+    if (el.badgeCountPlanning) el.badgeCountPlanning.textContent = fmtNumber(counts.planning || 0);
     el.badgeCountArchive.textContent = fmtNumber(counts.archive);
     el.badgeCountAll.textContent = fmtNumber(counts.all);
 
@@ -4792,6 +5333,7 @@ html, body {
 
     // Folder Pill
     if (state.folder === 'inbox') el.currentFolderPill.textContent = 'กล่องงาน (Inbox)';
+    else if (state.folder === 'planning') el.currentFolderPill.textContent = 'วางแผน';
     else if (state.folder === 'archive') el.currentFolderPill.textContent = 'รายการที่เก็บ (Archive)';
     else el.currentFolderPill.textContent = 'รายการทั้งหมด (All)';
 
@@ -5122,6 +5664,7 @@ html, body {
     el.formPane.classList.remove('minimized');
     el.formPane.style.display = 'block';
     state.isFormOpen = true;
+    updatePlanningFormUI();
     el.formDescription.focus();
   }
 
@@ -5164,6 +5707,7 @@ html, body {
       el.formPane.classList.remove('minimized');
       el.formPane.style.display = 'block';
       state.isFormOpen = true;
+      updatePlanningFormUI();
       el.formDescription.focus();
     } catch (err) {
       console.error(err);
@@ -5177,11 +5721,29 @@ html, body {
     el.formCalcTotal.textContent = fmtCurrency(qty * price);
   }
 
+  function isPlanningFormContext() {
+    if (state.formMode === 'edit' && state.activeEditId) {
+      const item = state.items.find((x) => x.id === state.activeEditId);
+      if (item) return Number(item.isArchived) === 2;
+    }
+    return state.folder === 'planning';
+  }
+
+  function updatePlanningFormUI() {
+    const isPlanning = isPlanningFormContext();
+    const btnMove = document.getElementById('btn-move-to-inbox');
+    if (btnMove) {
+      const hasOrder = Boolean(el.formOrderNo && el.formOrderNo.value.trim());
+      btnMove.style.display = (isPlanning && hasOrder) ? 'inline-flex' : 'none';
+    }
+  }
+
   let isFormSubmitting = false;
-  async function handleFormSubmit(e, forceSaveAndNext = false) {
+  async function handleFormSubmit(e, forceSaveAndNext = false, moveToInbox = false) {
     if (e) e.preventDefault();
     if (isFormSubmitting) return;
     const isSaveAndNext = forceSaveAndNext || (e?.submitter && e.submitter.dataset.next === 'true');
+    const isPlanning = isPlanningFormContext();
 
     const payload = {
       id: el.formItemId.value || undefined,
@@ -5198,7 +5760,9 @@ html, body {
       price: el.formPrice.value !== '' ? parseFloat(el.formPrice.value) : null,
       poNo: el.formPoNo.value.trim(),
       deliveryDate: el.formDeliveryDate.value,
-      notes: el.formNotes.value.trim()
+      notes: el.formNotes.value.trim(),
+      isPlanning: isPlanning && !moveToInbox,
+      moveToInbox: Boolean(moveToInbox)
     };
 
     if (!payload.description) {
@@ -5345,7 +5909,7 @@ html, body {
     el.bulkAreaDept.value = '';
     updateLineDropdown(el.bulkAreaLine, '', 'เลือกสายการผลิตใหม่...');
     updateMachineDropdown(el.bulkAreaMachine, '', '', 'เลือกเครื่องจักร...');
-    el.modalBulkArea.style.display = 'flex';
+    openModal(el.modalBulkArea, el.bulkAreaDept);
   }
 
   async function handleConfirmBulkArea() {
@@ -5366,7 +5930,7 @@ html, body {
         machineId: machineId
       });
       showToast(`เปลี่ยนพื้นที่เรียบร้อยแล้ว (${state.selectedIds.size} รายการ)`, 'success');
-      el.modalBulkArea.style.display = 'none';
+      closeModal(el.modalBulkArea);
       state.selectedIds.clear();
       await loadItems();
     } catch (err) {
@@ -5406,8 +5970,7 @@ html, body {
       </div>
     `).join('');
 
-    el.modalAdminDelete.style.display = 'flex';
-    el.inputAdminPassword.focus();
+    openModal(el.modalAdminDelete, el.inputAdminPassword);
   }
 
   async function handleConfirmAdminDelete() {
@@ -5425,7 +5988,7 @@ html, body {
         adminPassword: password
       });
       showToast(`ลบข้อมูลถาวรเรียบร้อยแล้ว (${state.pendingDeleteIds.length} รายการ)`, 'success');
-      el.modalAdminDelete.style.display = 'none';
+      closeModal(el.modalAdminDelete);
       state.pendingDeleteIds.forEach(id => state.selectedIds.delete(id));
       await loadItems();
     } catch (err) {
@@ -5503,11 +6066,11 @@ html, body {
       `;
 
       el.btnDetailEditBtn.onclick = () => {
-        el.modalItemDetail.style.display = 'none';
+        closeModal(el.modalItemDetail, { restoreFocus: false });
         openEditForm(id);
       };
 
-      el.modalItemDetail.style.display = 'flex';
+      openModal(el.modalItemDetail, el.btnCloseDetail);
     } catch (err) {
       console.error(err);
     }
@@ -5790,8 +6353,16 @@ html, body {
     });
 
     el.form.addEventListener('submit', handleFormSubmit);
-    if (el.btnSaveContinue) {
-      el.btnSaveContinue.addEventListener('click', () => handleFormSubmit(null, true));
+    const btnSaveContinue = document.getElementById('btn-save-and-continue');
+    if (btnSaveContinue) {
+      btnSaveContinue.addEventListener('click', () => handleFormSubmit(null, true));
+    }
+    const btnMoveToInbox = document.getElementById('btn-move-to-inbox');
+    if (btnMoveToInbox) {
+      btnMoveToInbox.addEventListener('click', () => handleFormSubmit(null, false, true));
+    }
+    if (el.formOrderNo) {
+      el.formOrderNo.addEventListener('input', updatePlanningFormUI);
     }
     el.formQty.addEventListener('input', updateFormCalcTotal);
     el.formPrice.addEventListener('input', updateFormCalcTotal);
@@ -5895,31 +6466,52 @@ html, body {
     el.bulkAreaLine.addEventListener('change', () => {
       updateMachineDropdown(el.bulkAreaMachine, el.bulkAreaLine.value, el.bulkAreaDept.value, 'เลือกเครื่องจักร...');
     });
-    el.btnCancelBulkArea.addEventListener('click', () => el.modalBulkArea.style.display = 'none');
-    el.btnCloseBulkArea.addEventListener('click', () => el.modalBulkArea.style.display = 'none');
+    el.btnCancelBulkArea.addEventListener('click', () => closeModal(el.modalBulkArea));
+    el.btnCloseBulkArea.addEventListener('click', () => closeModal(el.modalBulkArea));
     el.btnConfirmBulkArea.addEventListener('click', handleConfirmBulkArea);
 
     // Admin Delete Modal Controls
-    el.btnCancelAdminDelete.addEventListener('click', () => el.modalAdminDelete.style.display = 'none');
-    el.btnCloseAdminDelete.addEventListener('click', () => el.modalAdminDelete.style.display = 'none');
+    el.btnCancelAdminDelete.addEventListener('click', () => closeModal(el.modalAdminDelete));
+    el.btnCloseAdminDelete.addEventListener('click', () => closeModal(el.modalAdminDelete));
     el.btnConfirmAdminDelete.addEventListener('click', handleConfirmAdminDelete);
     el.inputAdminPassword.addEventListener('keydown', e => {
       if (e.key === 'Enter') handleConfirmAdminDelete();
     });
 
     // Detail Modal Controls
-    el.btnCloseDetail.addEventListener('click', () => el.modalItemDetail.style.display = 'none');
-    el.btnDetailCloseBtn.addEventListener('click', () => el.modalItemDetail.style.display = 'none');
+    el.btnCloseDetail.addEventListener('click', () => closeModal(el.modalItemDetail));
+    el.btnDetailCloseBtn.addEventListener('click', () => closeModal(el.modalItemDetail));
 
     // Backdrop Click
     [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].forEach(modal => {
       modal.addEventListener('click', e => {
-        if (e.target === modal) modal.style.display = 'none';
+        if (e.target === modal) closeModal(modal);
       });
     });
 
-    // Keyboard shortcuts (Save & Escape)
+    // Keyboard shortcuts (Focus Trap, Save & Escape)
     document.addEventListener('keydown', e => {
+      if (e.key === 'Tab' && activeModalEl && isModalOpen(activeModalEl)) {
+        const focusables = getFocusableElements(activeModalEl);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !activeModalEl.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !activeModalEl.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         if (state.isInlineEditing) {
           e.preventDefault();
@@ -5927,11 +6519,9 @@ html, body {
         }
       }
       if (e.key === 'Escape') {
-        const anyModalOpen = [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].some(m => m && m.style.display !== 'none' && m.style.display !== '');
+        const anyModalOpen = [el.modalBulkArea, el.modalAdminDelete, el.modalItemDetail].some(isModalOpen);
         if (anyModalOpen) {
-          el.modalBulkArea.style.display = 'none';
-          el.modalAdminDelete.style.display = 'none';
-          el.modalItemDetail.style.display = 'none';
+          closeAllModals({ restoreFocus: true });
           return;
         }
         if (state.isInlineEditing) {

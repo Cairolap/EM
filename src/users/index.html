@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>จัดการผู้ใช้งานและกำหนดสิทธิ์ - Electrical Maintenance</title>
   <link rel="icon" type="image/png" href="__APP_FAVICON__">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- APP_STYLE -->
 </head>
 <body>
@@ -137,14 +140,14 @@
   </div>
 
   <!-- User Modal (Create / Edit User & Granular Permissions) -->
-  <div id="modal-user" class="modal-backdrop" style="display:none">
+  <div id="modal-user" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-user-title" style="display:none">
     <div class="modal-card modal-lg">
       <div class="modal-header">
         <div class="modal-header-meta">
           <span class="modal-header-badge" id="modal-user-badge">ผู้ใช้งาน</span>
           <h2 id="modal-user-title" class="modal-title">เพิ่มผู้ใช้งานใหม่</h2>
         </div>
-        <button type="button" id="modal-user-close" class="modal-close-btn" title="ปิดหน้าต่าง">&times;</button>
+        <button type="button" id="modal-user-close" class="modal-close-btn" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">&times;</button>
       </div>
       
       <form id="form-user">
@@ -395,14 +398,14 @@
   </div>
 
   <!-- Reset Password Modal -->
-  <div id="modal-reset" class="modal-backdrop" style="display:none">
+  <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title" style="display:none">
     <div class="modal-card modal-sm">
       <div class="modal-header">
         <div class="modal-header-meta">
           <span class="modal-header-badge" style="background:#fef2f2;color:#b91c1c">ความปลอดภัย</span>
-          <h2 class="modal-title">ยืนยันรีเซ็ตรหัสผ่าน</h2>
+          <h2 id="modal-reset-title" class="modal-title">ยืนยันรีเซ็ตรหัสผ่าน</h2>
         </div>
-        <button type="button" id="modal-reset-close" class="modal-close-btn">&times;</button>
+        <button type="button" id="modal-reset-close" class="modal-close-btn" aria-label="ปิดหน้าต่าง">&times;</button>
       </div>
       <div class="modal-body" style="padding:16px 0">
         <p>คุณต้องการรีเซ็ตรหัสผ่านของ <strong id="reset-target-user" style="color:var(--primary)"></strong> เป็น:</p>

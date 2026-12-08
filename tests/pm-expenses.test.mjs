@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { database, seed } from './db.mjs';
-import { listExpenses, importExpenseRecords, deleteExpensesByRange, getDashboardData, saveLineBudgets, getTwoYearCutoffDate } from '../src/pm-expense-service.js';
+import { listExpenses, importExpenseRecords, deleteExpensesByRange, clearAllExpenses, getDashboardData, saveLineBudgets, getTwoYearCutoffDate } from '../src/pm-expense-service.js';
 
 test('PM Expenses service: import SAP XLS, machine auto-link, 2-year retention, and dashboard analytics', async () => {
   const db = database();
@@ -142,4 +142,23 @@ test('PM Expenses service: import SAP XLS, machine auto-link, 2-year retention, 
 
   const afterDel = await listExpenses(env, { startDate: '2026-01-01', endDate: '2026-12-31', deptId: 'D01' });
   assert.equal(afterDel.totalCount, 0);
+
+  // 8. Test clearAllExpenses security guards (admin-only + typed confirmation)
+  await importExpenseRecords(env, actor, [
+    { docDate: '2026-06-01', machineCode: 'LNR301', description: 'Guard Test Part', amount: '1200' }
+  ]);
+  const nonAdmin = { id: 'test-tech', username: 'tech', role: 'technician', permissions: { pm_expenses: 'edit' } };
+  await assert.rejects(
+    () => clearAllExpenses(env, nonAdmin, { confirmText: 'DELETE ALL' }),
+    (err) => err.status === 403
+  );
+  await assert.rejects(
+    () => clearAllExpenses(env, actor, { confirmText: '' }),
+    (err) => err.status === 400
+  );
+  const clearRes = await clearAllExpenses(env, actor, { confirmText: 'DELETE ALL' });
+  assert.equal(clearRes.success, true);
+  assert.ok(clearRes.deletedCount >= 1);
+  const afterClear = await listExpenses(env, {});
+  assert.equal(afterClear.totalCount, 0);
 });

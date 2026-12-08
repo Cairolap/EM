@@ -36,6 +36,43 @@ try {
 
 // 3. Web Bundles: /machines/, /parts/, /bom/, /users/, /announcements/
 const transportJs = await read(new URL('web/transport.js', root));
+const tokensCss = await read(new URL('src/shared/tokens.css', root));
+const baseCss = await read(new URL('src/shared/base.css', root));
+const sharedCss = tokensCss + '\n' + baseCss;
+const partsTopbarFixCss = `/* /parts/ topbar de-duplication: hide duplicate brand/privacy, keep view tabs below .em-main-nav */
+.topbar {
+  position: sticky;
+  top: var(--em-nav-height, 54px);
+  z-index: var(--z-sticky, 100);
+  min-height: 40px;
+  height: auto;
+  padding: 6px 14px;
+  justify-content: flex-start;
+  background: var(--em-bg-surface, #ffffff);
+  border-bottom: 1px solid var(--em-border-subtle, #e2e8f0);
+}
+.topbar .wordmark,
+.topbar .privacy {
+  display: none !important;
+}
+.topbar .main-nav {
+  background: var(--em-bg-muted, #f6f8fa);
+  border: 1px solid var(--em-border-subtle, #e2e8f0);
+  padding: 3px;
+  border-radius: 8px;
+}`;
+
+const srcScopes = new Set([
+  'users',
+  'announcements',
+  'en',
+  'pm',
+  'pm-expenses',
+  'pr-tracker',
+  'pm-aircooling',
+  'electrical-diagram',
+  'department-pay'
+]);
 
 for (const [sourceFile, scope] of [
   ['Spare part/Index.html', 'machines'],
@@ -52,77 +89,13 @@ for (const [sourceFile, scope] of [
   ['', 'department-pay']
 ]) {
   let output = '';
-  if (scope === 'users') {
-    const html = await read(new URL('src/users/index.html', root));
-    const css = await read(new URL('src/users/styles.css', root));
-    const appJs = await read(new URL('src/users/app.js', root));
+  if (srcScopes.has(scope)) {
+    const html = await read(new URL(`src/${scope}/index.html`, root));
+    const css = await read(new URL(`src/${scope}/styles.css`, root));
+    const appJs = await read(new URL(`src/${scope}/app.js`, root));
     const js = transportJs + '\n' + appJs;
     output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'announcements') {
-    const html = await read(new URL('src/announcements/index.html', root));
-    const css = await read(new URL('src/announcements/styles.css', root));
-    const appJs = await read(new URL('src/announcements/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'en') {
-    const html = await read(new URL('src/en/index.html', root));
-    const css = await read(new URL('src/en/styles.css', root));
-    const appJs = await read(new URL('src/en/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'pm') {
-    const html = await read(new URL('src/pm/index.html', root));
-    const css = await read(new URL('src/pm/styles.css', root));
-    const appJs = await read(new URL('src/pm/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'pm-expenses') {
-    const html = await read(new URL('src/pm-expenses/index.html', root));
-    const css = await read(new URL('src/pm-expenses/styles.css', root));
-    const appJs = await read(new URL('src/pm-expenses/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'pr-tracker') {
-    const html = await read(new URL('src/pr-tracker/index.html', root));
-    const css = await read(new URL('src/pr-tracker/styles.css', root));
-    const appJs = await read(new URL('src/pr-tracker/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'pm-aircooling') {
-    const html = await read(new URL('src/pm-aircooling/index.html', root));
-    const css = await read(new URL('src/pm-aircooling/styles.css', root));
-    const appJs = await read(new URL('src/pm-aircooling/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'electrical-diagram') {
-    const html = await read(new URL('src/electrical-diagram/index.html', root));
-    const css = await read(new URL('src/electrical-diagram/styles.css', root));
-    const appJs = await read(new URL('src/electrical-diagram/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
-      .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
-  } else if (scope === 'department-pay') {
-    const html = await read(new URL('src/department-pay/index.html', root));
-    const css = await read(new URL('src/department-pay/styles.css', root));
-    const appJs = await read(new URL('src/department-pay/app.js', root));
-    const js = transportJs + '\n' + appJs;
-    output = html
-      .replace('<!-- APP_STYLE -->', () => '<style>\n' + css + '\n</style>')
+      .replace('<!-- APP_STYLE -->', () => '<style>\n' + sharedCss + '\n' + css + '\n</style>')
       .replace('<!-- APP_SCRIPT -->', () => '<script>\n' + js + '\n</script>');
   } else {
     let html;
@@ -132,14 +105,34 @@ for (const [sourceFile, scope] of [
       html = await read(new URL(`public/${scope}/index.html`, root));
     }
 
-    // Always strip any previously injected navigation bars and transport scripts
+    // Always strip any previously injected navigation bars, shared styles, and transport scripts
     html = html.replace(/<nav\s+aria-label="ระบบซ่อมบำรุงไฟฟ้า"\s+class="em-main-nav">[\s\S]*?<\/style>/gi, '');
+    html = html.replace(/<style[^>]*id="em-shared-base"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
+    html = html.replace(/<style[^>]*id="em-parts-topbar-fix"[^>]*>[\s\S]*?<\/style>\s*/gi, '');
     html = html.replace(/<script[^>]*id="em-transport-script"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
     html = html.replace(/<script(?:\s[^>]*)?>[\s\S]*?const inFlight = new Map[\s\S]*?<\/script>\s*/gi, '');
 
+    const sharedStyleInsert = '<style id="em-shared-base">\n' + sharedCss + '\n</style>\n';
+    if (/<style(?:\s[^>]*)?>/i.test(html)) {
+      html = html.replace(/<style(?:\s[^>]*)?>/i, (match) => sharedStyleInsert + match);
+    } else if (/<\/head>/i.test(html)) {
+      html = html.replace(/<\/head>/i, (match) => sharedStyleInsert + match);
+    } else {
+      html = sharedStyleInsert + html;
+    }
+
+    if (scope === 'parts') {
+      const partsFixInsert = '<style id="em-parts-topbar-fix">\n' + partsTopbarFixCss + '\n</style>\n';
+      if (/<\/head>/i.test(html)) {
+        html = html.replace(/<\/head>/i, (match) => partsFixInsert + match);
+      } else {
+        html = html + '\n' + partsFixInsert;
+      }
+    }
+
     const scriptInsert = '<script id="em-transport-script">\n' + transportJs + '\n</script>\n';
     if (html.includes('<script')) {
-      output = html.replace(/<script(?:\s[^>]*)?>/, scriptInsert + '$&');
+      output = html.replace(/<script(?:\s[^>]*)?>/, (match) => scriptInsert + match);
     } else {
       output = html + '\n' + scriptInsert;
     }
@@ -177,7 +170,7 @@ for (const [sourceFile, scope] of [
     <div class="em-nav-center">
       <!-- 2. อุปกรณ์ประจำเครื่องจักร with Dropdown -->
       <div class="em-dropdown em-dropdown-bom">
-        <a href="/bom/" class="em-nav-link em-dropdown-trigger${scope === 'bom' ? ' active' : ''}"${scope === 'bom' ? ' aria-current="page"' : ''}>
+        <a href="/bom/" class="em-nav-link em-dropdown-trigger${scope === 'bom' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'bom' ? ' aria-current="page"' : ''}>
           <span>BoM Parts</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -195,7 +188,7 @@ for (const [sourceFile, scope] of [
 
       <!-- 3. โครงสร้าง with Dropdown (Master List, Machines, แผนผังระบบไฟฟ้า) -->
       <div class="em-dropdown em-dropdown-structure">
-        <a href="/parts/" class="em-nav-link em-dropdown-trigger${scope === 'parts' || scope === 'machines' || scope === 'electrical-diagram' ? ' active' : ''}"${scope === 'parts' || scope === 'machines' || scope === 'electrical-diagram' ? ' aria-current="page"' : ''}>
+        <a href="/parts/" class="em-nav-link em-dropdown-trigger${scope === 'parts' || scope === 'machines' || scope === 'electrical-diagram' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'parts' || scope === 'machines' || scope === 'electrical-diagram' ? ' aria-current="page"' : ''}>
           <span>โครงสร้าง</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -208,7 +201,7 @@ for (const [sourceFile, scope] of [
 
       <!-- 5. จัดการ Order PM with Dropdown -->
       <div class="em-dropdown em-dropdown-pm">
-        <a href="/pm/" class="em-nav-link em-dropdown-trigger${scope === 'pm' || scope === 'pm-aircooling' ? ' active' : ''}"${scope === 'pm' ? ' aria-current="page"' : ''}>
+        <a href="/pm/" class="em-nav-link em-dropdown-trigger${scope === 'pm' || scope === 'pm-aircooling' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'pm' ? ' aria-current="page"' : ''}>
           <span>PM</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -221,7 +214,7 @@ for (const [sourceFile, scope] of [
 
       <!-- 6. ค่าใช้จ่าย PM & ค่าใช้จ่ายแผนก with Dropdown -->
       <div class="em-dropdown em-dropdown-pm-expenses">
-        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger${scope === 'pm-expenses' || scope === 'department-pay' ? ' active' : ''}"${scope === 'pm-expenses' || scope === 'department-pay' ? ' aria-current="page"' : ''}>
+        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger${scope === 'pm-expenses' || scope === 'department-pay' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'pm-expenses' || scope === 'department-pay' ? ' aria-current="page"' : ''}>
           <span>ค่าใช้จ่าย</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -239,17 +232,17 @@ for (const [sourceFile, scope] of [
 
       <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
       <div class="em-dropdown em-dropdown-announcements">
-        <a href="/announcements/" class="em-nav-link em-dropdown-trigger${scope === 'announcements' || scope === 'en' ? ' active' : ''}"${scope === 'announcements' || scope === 'en' ? ' aria-current="page"' : ''}>
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger${scope === 'announcements' || scope === 'en' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'announcements' || scope === 'en' ? ' aria-current="page"' : ''}>
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
         <div class="em-dropdown-menu" style="min-width:225px">
           <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
           <a class="em-dropdown-item${scope === 'announcements' ? ' active' : ''}" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
           <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
           <a class="em-dropdown-item${scope === 'en' ? ' active' : ''}" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -264,7 +257,7 @@ for (const [sourceFile, scope] of [
 
   <!-- Mobile Drawer Overlay & Sidebar -->
   <div id="em-drawer-overlay" class="em-drawer-overlay" aria-hidden="true"></div>
-  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก">
+  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก" inert>
     <div class="em-drawer-header">
       <div class="em-drawer-brand">
         <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
@@ -282,7 +275,7 @@ for (const [sourceFile, scope] of [
       <!-- User Info Card in Drawer -->
       <div id="em-drawer-user-card" class="em-drawer-user-card"></div>
 
-      <nav class="em-drawer-nav">
+      <div class="em-drawer-nav">
         <!-- 2. อุปกรณ์ประจำเครื่องจักร Accordion -->
         <div class="em-drawer-group">
           <button type="button" class="em-drawer-group-btn" aria-expanded="${scope === 'bom' ? 'true' : 'false'}">
@@ -368,9 +361,9 @@ for (const [sourceFile, scope] of [
           </button>
           <div class="em-drawer-sublist"${scope === 'announcements' || scope === 'en' ? '' : ' style="display:none;"'}>
             <a class="em-drawer-subitem${scope === 'announcements' ? ' active' : ''}" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
             <a class="em-drawer-subitem${scope === 'en' ? ' active' : ''}" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -379,7 +372,7 @@ for (const [sourceFile, scope] of [
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           จัดการผู้ใช้งาน
         </a>
-      </nav>
+      </div>
     </div>
 
     <!-- Drawer Footer -->
@@ -405,10 +398,10 @@ html, body {
   left: 0;
   right: 0;
   width: 100%;
-  z-index: 10000;
-  background: #0d1e38;
+  z-index: var(--z-nav, 1000);
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--em-font-body, 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 4px 20px rgba(10, 25, 47, 0.35);
 }
@@ -418,7 +411,7 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  height: 54px;
+  height: var(--em-nav-height, 54px);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -496,6 +489,7 @@ html, body {
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
   cursor: pointer;
+  white-space: nowrap;
 }
 .em-nav-link:hover {
   color: #ffffff;
@@ -532,15 +526,17 @@ html, body {
   visibility: hidden;
   transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  z-index: 10001;
+  z-index: var(--z-dropdown, 1100);
 }
 .em-dropdown:hover .em-dropdown-menu,
+.em-dropdown:focus-within .em-dropdown-menu,
 .em-dropdown.is-open .em-dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 .em-dropdown:hover .em-caret,
+.em-dropdown:focus-within .em-caret,
 .em-dropdown.is-open .em-caret {
   transform: rotate(180deg);
 }
@@ -613,7 +609,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 10002;
+  z-index: var(--z-drawer, 1200);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s ease, visibility 0.28s ease;
@@ -628,17 +624,20 @@ html, body {
   left: 0;
   bottom: 0;
   width: min(320px, 86vw);
-  background: #0a1728;
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  z-index: 10003;
+  z-index: var(--z-drawer, 1200);
   transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer.is-active {
   transform: translateX(0);
+  visibility: visible;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer-header {
   padding: 16px 18px;

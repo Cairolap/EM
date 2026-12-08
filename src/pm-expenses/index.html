@@ -392,14 +392,14 @@
   <!-- =========================================================================
        MODAL: นำเข้าไฟล์ (Import SAP File Modal)
        ========================================================================= -->
-  <div id="modal-import" class="modal-backdrop" style="display:none;">
+  <div id="modal-import" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-import-title" style="display:none;">
     <div class="modal-box modal-lg">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 class="modal-title">นำเข้ารายการค่าใช้จ่าย PM จากไฟล์ตาราง (SAP XLS)</h2>
+          <h2 id="modal-import-title" class="modal-title">นำเข้ารายการค่าใช้จ่าย PM จากไฟล์ตาราง (SAP XLS)</h2>
           <p class="modal-subtitle">รองรับไฟล์ส่งออกจาก SAP รายงาน ZLPMRP71EXP (.XLS, .XLSX, .CSV, .TSV)</p>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-import-modal">×</button>
+        <button type="button" class="btn-close-modal" id="btn-close-import-modal" aria-label="ปิดหน้าต่าง">×</button>
       </div>
 
       <div class="modal-body">
@@ -479,14 +479,14 @@
   <!-- =========================================================================
        MODAL: ตั้งค่างบประมาณประจำปี (Set Budget Modal)
        ========================================================================= -->
-  <div id="modal-budget" class="modal-backdrop" style="display:none;">
+  <div id="modal-budget" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-budget-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 class="modal-title">ตั้งค่างบประมาณประจำปี (Line Budgets)</h2>
+          <h2 id="modal-budget-title" class="modal-title">ตั้งค่างบประมาณประจำปี (Line Budgets)</h2>
           <p class="modal-subtitle">กำหนดงบประมาณค่าใช้จ่าย PM สำหรับแต่ละสายการผลิต</p>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-budget-modal">×</button>
+        <button type="button" class="btn-close-modal" id="btn-close-budget-modal" aria-label="ปิดหน้าต่าง">×</button>
       </div>
 
       <div class="modal-body">
@@ -525,11 +525,11 @@
   <!-- =========================================================================
        MODAL: เพิ่ม / แก้ไขรายการค่าใช้จ่าย (Add / Edit Expense Modal)
        ========================================================================= -->
-  <div id="modal-expense-form" class="modal-backdrop" style="display:none;">
+  <div id="modal-expense-form" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
         <h2 class="modal-title" id="expense-modal-title">เพิ่มรายการค่าใช้จ่าย PM</h2>
-        <button type="button" class="btn-close-modal" id="btn-close-expense-modal">×</button>
+        <button type="button" class="btn-close-modal" id="btn-close-expense-modal" aria-label="ปิดหน้าต่าง">×</button>
       </div>
 
       <form id="form-single-expense" class="modal-body form-grid">
@@ -600,14 +600,14 @@
   <!-- =========================================================================
        MODAL: เลือกลบรายการตามช่วงวันที่ (Delete Expenses By Range Modal)
        ========================================================================= -->
-  <div id="modal-delete-range" class="modal-backdrop" style="display:none;">
+  <div id="modal-delete-range" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-delete-range-title" style="display:none;">
     <div class="modal-box" style="max-width: 480px;">
       <div class="modal-header">
-        <h2 class="modal-title" style="color: #dc2626; display: flex; align-items: center; gap: 8px;">
+        <h2 id="modal-delete-range-title" class="modal-title" style="color: #dc2626; display: flex; align-items: center; gap: 8px;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
           <span>เลือกลบข้อมูลตามช่วงวันที่</span>
         </h2>
-        <button type="button" class="btn-close-modal" id="btn-close-delete-range-modal">×</button>
+        <button type="button" class="btn-close-modal" id="btn-close-delete-range-modal" aria-label="ปิดหน้าต่าง">×</button>
       </div>
 
       <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
@@ -647,6 +647,47 @@
       </div>
     </div>
   </div>
+
+  <!-- Clear All Expenses Confirmation Dialog -->
+  <dialog id="dialog-clear-all-expenses" class="clear-all-dialog" aria-labelledby="clear-all-dialog-title" aria-describedby="clear-all-dialog-desc">
+    <form method="dialog" id="form-clear-all-expenses" class="clear-all-dialog-form">
+      <div class="modal-header clear-all-dialog-header">
+        <div>
+          <h3 id="clear-all-dialog-title" class="clear-all-dialog-title">⚠️ ยืนยันการลบข้อมูลค่าใช้จ่าย PM ทั้งหมด</h3>
+          <p class="modal-subtitle">การดำเนินการนี้ไม่สามารถย้อนกลับได้ (Permanent Delete)</p>
+        </div>
+        <button type="button" class="btn-close-modal" id="btn-close-clear-all-dialog" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+
+      <div class="modal-body clear-all-dialog-body">
+        <div id="clear-all-dialog-desc" class="clear-all-warning-box">
+          คุณกำลังจะลบข้อมูลค่าใช้จ่าย PM ทั้งหมดในระบบจำนวน
+          <strong id="clear-all-record-count">0</strong> รายการ
+          (เฉพาะผู้ดูแลระบบ Admin เท่านั้น)
+        </div>
+
+        <div class="form-field">
+          <label for="clear-all-confirm-input">
+            พิมพ์ <code>DELETE ALL</code> หรือ <code>ลบทั้งหมด</code> เพื่อยืนยัน
+          </label>
+          <input
+            type="text"
+            id="clear-all-confirm-input"
+            class="form-input"
+            autocomplete="off"
+            placeholder="DELETE ALL หรือ ลบทั้งหมด"
+          >
+        </div>
+      </div>
+
+      <div class="modal-footer clear-all-dialog-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-clear-all">ยกเลิก</button>
+        <button type="submit" class="btn btn-danger" id="btn-confirm-clear-all" disabled>
+          ยืนยันลบข้อมูลทั้งหมด
+        </button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Global Toast Notification -->
   <div id="toast" class="pm-toast" role="alert" aria-live="polite"></div>

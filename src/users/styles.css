@@ -10,7 +10,7 @@
   /* Neutrals & Surfaces */
   --ink: #0f172a;
   --ink-secondary: #475569;
-  --ink-muted: #94a3b8;
+  --ink-muted: var(--em-ink-muted, #526478);
   --bg-page: #f8fafc;
   --bg-surface: #ffffff;
   --bg-surface-muted: #f1f5f9;
@@ -18,7 +18,7 @@
   --border-subtle: #f1f5f9;
 
   /* Semantic State Colors */
-  --success: #16a34a;
+  --success: var(--em-success, #15803D);
   --success-surface: #ecfdf5;
   --warning: #d97706;
   --warning-surface: #fffbeb;
@@ -494,10 +494,9 @@ body {
 
 .perm-chip.chip-none {
   background: #fff;
-  color: #94a3b8;
+  color: var(--em-ink-muted, #526478);
   border-color: #e2e8f0;
   text-decoration: line-through;
-  opacity: 0.7;
 }
 .perm-chip.chip-none .perm-chip-dot { background: #cbd5e1; }
 
@@ -565,7 +564,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10050;
+  z-index: var(--z-modal, 1400);
   padding: 20px;
 }
 
@@ -1051,7 +1050,7 @@ input:checked + .switch-slider:before {
   font-size: 14px;
   font-weight: 500;
   box-shadow: var(--shadow-lg);
-  z-index: 9999;
+  z-index: var(--z-toast, 1500);
   animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   align-items: center;

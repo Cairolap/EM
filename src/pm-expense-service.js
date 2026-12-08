@@ -386,11 +386,14 @@ export async function deleteExpenseItem(env, actor, id) {
   return { success: true, deletedId: id };
 }
 
-export async function clearAllExpenses(env, actor) {
-  try {
-    authorizeDelete(actor, env, 'pm');
-  } catch (_) {
-    authorizeDelete(actor, env, 'machines');
+export async function clearAllExpenses(env, actor, options = {}) {
+  if (!actor || (actor.role !== 'admin' && actor.permissions?.users !== 'admin')) {
+    fail('FORBIDDEN', 'เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถลบข้อมูลค่าใช้จ่าย PM ทั้งหมดได้', 403);
+  }
+  authorizeDelete(actor, env, 'pm_expenses');
+  const confirmText = String(options?.confirmText || '').trim();
+  if (confirmText !== 'DELETE ALL' && confirmText !== 'ลบทั้งหมด') {
+    fail('VALIDATION', 'กรุณายืนยันการลบข้อมูลทั้งหมดด้วยการพิมพ์ DELETE ALL หรือ ลบทั้งหมด', 400);
   }
   const res = await env.DB.prepare('DELETE FROM pm_expenses').run();
   return { success: true, deletedCount: res.meta?.changes || 0 };

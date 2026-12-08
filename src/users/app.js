@@ -251,8 +251,8 @@
         : '';
 
       const delBadge = p.can_delete
-        ? `<span style="color:#16a34a;font-weight:700">✓ ได้</span>`
-        : `<span style="color:#94a3b8;font-weight:500">—</span>`;
+        ? `<span style="color:var(--em-success, #15803D);font-weight:700">✓ ได้</span>`
+        : `<span style="color:var(--em-ink-muted, #526478);font-weight:500">—</span>`;
 
       const initialChar = (u.displayName || u.username || '?').charAt(0).toUpperCase();
       const avatarClass = isAdmin ? 'avatar-admin' : u.userType === 'temporary' ? 'avatar-temp' : '';
@@ -369,6 +369,79 @@
     showToast(value === 'write' ? 'ให้สิทธิ์แก้ไขทุกโมดูลแล้ว' : value === 'read' ? 'ให้สิทธิ์ดูได้ทุกโมดูลแล้ว' : 'ปิดการเข้าถึงทุกโมดูลแล้ว');
   }
 
+  // Modal Accessibility Helpers (Focus Trap, Escape Close, Focus Restoration)
+  const FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const modalTriggerMap = new WeakMap();
+
+  function getFocusableElements(container) {
+    return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+      return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+    });
+  }
+
+  function getActiveModal() {
+    const modals = [document.getElementById('modal-reset'), document.getElementById('modal-user')];
+    return modals.find(m => m && m.style.display !== 'none') || null;
+  }
+
+  function openModalEl(modal, preferredFocusEl = null) {
+    if (!modal) return;
+    if (document.activeElement && document.activeElement instanceof HTMLElement) {
+      modalTriggerMap.set(modal, document.activeElement);
+    }
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      if (preferredFocusEl && !preferredFocusEl.disabled && preferredFocusEl.offsetParent !== null) {
+        preferredFocusEl.focus();
+        return;
+      }
+      const focusables = getFocusableElements(modal);
+      if (focusables.length) focusables[0].focus();
+    }, 50);
+  }
+
+  function closeModalEl(modal) {
+    if (!modal) return;
+    modal.style.display = 'none';
+    const trigger = modalTriggerMap.get(modal);
+    modalTriggerMap.delete(modal);
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+      trigger.focus();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const activeModal = getActiveModal();
+    if (!activeModal) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModalEl(activeModal);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = getFocusableElements(activeModal);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
   function openCreateModal() {
     document.getElementById('modal-user-badge').textContent = 'สร้างใหม่';
     document.getElementById('modal-user-title').textContent = 'เพิ่มผู้ใช้งานใหม่';
@@ -387,8 +460,7 @@
     currentPerms = { ...ROLE_PRESETS.tech };
     syncPermsUI();
 
-    document.getElementById('modal-user').style.display = 'flex';
-    setTimeout(() => { document.getElementById('u-username').focus(); }, 100);
+    openModalEl(document.getElementById('modal-user'), document.getElementById('u-username'));
   }
 
   function openEditModal(id) {
@@ -432,13 +504,13 @@
     };
 
     syncPermsUI();
-    document.getElementById('modal-user').style.display = 'flex';
+    openModalEl(document.getElementById('modal-user'), document.getElementById('u-display-name'));
   }
 
   function openResetModal(id, username) {
     currentTargetUserId = id;
     document.getElementById('reset-target-user').textContent = '@' + username;
-    document.getElementById('modal-reset').style.display = 'flex';
+    openModalEl(document.getElementById('modal-reset'), document.getElementById('btn-cancel-reset'));
   }
 
   async function toggleUserStatus(id, currentlyActive) {
@@ -538,7 +610,7 @@
         await rpcUsers('createUser', { username, password, displayName, role, userType, expiresAt, permissions });
         showToast('สร้างผู้ใช้งานใหม่เรียบร้อยแล้ว');
       }
-      document.getElementById('modal-user').style.display = 'none';
+      closeModalEl(document.getElementById('modal-user'));
       loadUsers();
     } catch (err) {
       showToast(err.message, true);
@@ -551,7 +623,7 @@
     try {
       await rpcUsers('resetPassword', currentTargetUserId);
       showToast('รีเซ็ตรหัสผ่านเป็น 1234 เรียบร้อย ผู้ใช้จะถูกบังคับเปลี่ยนรหัสผ่านทันที');
-      document.getElementById('modal-reset').style.display = 'none';
+      closeModalEl(document.getElementById('modal-reset'));
       loadUsers();
     } catch (err) {
       showToast(err.message, true);
@@ -565,10 +637,10 @@
 
   // Close modals
   document.getElementById('btn-create-user').onclick = openCreateModal;
-  document.getElementById('modal-user-close').onclick = () => { document.getElementById('modal-user').style.display = 'none'; };
-  document.getElementById('btn-cancel-user').onclick = () => { document.getElementById('modal-user').style.display = 'none'; };
-  document.getElementById('modal-reset-close').onclick = () => { document.getElementById('modal-reset').style.display = 'none'; };
-  document.getElementById('btn-cancel-reset').onclick = () => { document.getElementById('modal-reset').style.display = 'none'; };
+  document.getElementById('modal-user-close').onclick = () => closeModalEl(document.getElementById('modal-user'));
+  document.getElementById('btn-cancel-user').onclick = () => closeModalEl(document.getElementById('modal-user'));
+  document.getElementById('modal-reset-close').onclick = () => closeModalEl(document.getElementById('modal-reset'));
+  document.getElementById('btn-cancel-reset').onclick = () => closeModalEl(document.getElementById('modal-reset'));
 
   // Search & Filter listeners
   document.getElementById('input-search').oninput = renderTable;

@@ -1025,7 +1025,7 @@ body {
   box-shadow: var(--shadow-lg);
   font-size: 13.5px;
   font-weight: 500;
-  z-index: 9999;
+  z-index: var(--z-toast, 1500);
   animation: slideInToast 200ms var(--ease);
 }
 

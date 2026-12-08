@@ -4,7 +4,7 @@
   --dp-primary-surface: #e0f2fe;
   --dp-ink: #0f172a;
   --dp-ink-secondary: #475569;
-  --dp-ink-muted: #94a3b8;
+  --dp-ink-muted: var(--em-ink-muted, #526478);
   --dp-bg-page: #f1f5f9;
   --dp-bg-surface: #ffffff;
   --dp-bg-muted: #f8fafc;
@@ -809,7 +809,7 @@ body {
    ========================================================================== */
 .dp-quick-move-popover {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popover, 1300);
   width: 250px;
   background: #ffffff;
   border: 1px solid #94a3b8;

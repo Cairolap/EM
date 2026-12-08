@@ -9,8 +9,8 @@
   --exp-primary-light: #eff6ff;
   --exp-primary-border: #bfdbfe;
   
-  --exp-success: #16a34a;
-  --exp-success-hover: #15803d;
+  --exp-success: var(--em-success, #15803D);
+  --exp-success-hover: #166534;
   --exp-success-light: #f0fdf4;
   --exp-success-border: #bbf7d0;
 
@@ -31,7 +31,7 @@
   --exp-bg-card: #ffffff;
   --exp-text-main: #0f172a;
   --exp-text-muted: #64748b;
-  --exp-text-subtle: #94a3b8;
+  --exp-text-subtle: var(--em-ink-muted, #526478);
   --exp-border: #e2e8f0;
   --exp-border-light: #f1f5f9;
 
@@ -787,7 +787,7 @@ html, body {
 }
 
 .icon-actual { background: #fee2e2; color: #dc2626; }
-.icon-budget { background: #dcfce7; color: #16a34a; }
+.icon-budget { background: #dcfce7; color: var(--em-success, #15803D); }
 .icon-variance { background: #eff6ff; color: #2563eb; }
 .icon-percent { background: #f5f3ff; color: #7c3aed; }
 
@@ -801,7 +801,7 @@ html, body {
 }
 
 .kpi-card-actual .kpi-value { color: #dc2626; }
-.kpi-card-budget .kpi-value { color: #16a34a; }
+.kpi-card-budget .kpi-value { color: var(--em-success, #15803D); }
 
 .kpi-progress-bar {
   width: 100%;
@@ -1074,7 +1074,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(3px);
-  z-index: 10050;
+  z-index: var(--z-modal, 1400);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1233,7 +1233,7 @@ html, body {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.text-success { color: #16a34a !important; }
+.text-success { color: var(--em-success, #15803D) !important; }
 .text-warning { color: #d97706 !important; }
 .text-primary { color: #2563eb !important; }
 
@@ -1333,7 +1333,7 @@ html, body {
   font-size: 13.5px;
   border-radius: var(--exp-radius);
   box-shadow: var(--exp-shadow-lg);
-  z-index: 10100;
+  z-index: var(--z-toast, 1500);
   display: none;
   animation: toastFadeIn 0.25s ease-out;
 }
@@ -1364,4 +1364,69 @@ html, body {
   .search-input-box {
     max-width: 100%;
   }
+}
+
+/* Clear All Expenses Confirmation Dialog */
+dialog.clear-all-dialog {
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 0;
+  max-width: 480px;
+  width: calc(100% - 32px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  color: #1e293b;
+}
+
+dialog.clear-all-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.clear-all-dialog-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.clear-all-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #b91c1c;
+}
+
+.clear-all-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.clear-all-warning-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  color: #991b1b;
+  line-height: 1.5;
+}
+
+.clear-all-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.clear-all-dialog-footer .btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clear-all-dialog-footer .btn-danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

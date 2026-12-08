@@ -65,13 +65,13 @@ body {
 }
 
 .btn-success {
-  background-color: #10b981;
+  background-color: var(--em-success, #15803D);
   color: #ffffff;
 }
 
 .btn-success:hover {
-  background-color: #059669;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+  background-color: #166534;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.25);
 }
 
 .btn-block {
@@ -264,7 +264,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #10b981;
+  background: var(--em-success, #15803D);
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -280,9 +280,9 @@ body {
 }
 
 .btn-force-show:hover {
-  background: #059669;
+  background: #166534;
   transform: translateY(-1px);
-  box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 2px 5px rgba(21, 128, 61, 0.35);
 }
 
 .btn-force-show:active {
@@ -298,7 +298,7 @@ body {
   position: absolute;
   top: 6px;
   left: 6px;
-  background: rgba(16, 185, 129, 0.92);
+  background: rgba(21, 128, 61, 0.94);
   backdrop-filter: blur(4px);
   color: #ffffff;
   padding: 2px 7px;
@@ -442,7 +442,7 @@ body {
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
   font-size: 14px;
-  z-index: 99999;
+  z-index: var(--z-toast, 1500);
 }
 
 .loading-state {

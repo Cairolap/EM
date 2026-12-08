@@ -63,11 +63,22 @@
       flex-direction: row-reverse;
     }
 
+    .header-snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .header-brand {
       display: flex;
       align-items: center;
       gap: 14px;
       will-change: transform;
+      position: relative;
+      z-index: 2;
     }
 
     .brand-icon {
@@ -147,6 +158,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      position: relative;
+      z-index: 2;
     }
 
     .header-clock {
@@ -422,6 +435,7 @@
   <div class="tv-wrapper">
     <!-- Header -->
     <header class="tv-header" id="tv-header">
+      <canvas class="header-snow-canvas" id="header-snow-canvas" aria-hidden="true"></canvas>
       <div class="header-brand">
         <div class="brand-icon">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
@@ -514,6 +528,7 @@
 
       function init() {
         startClock();
+        initHeaderSnow();
         fetchPublicData();
         setupFullscreen();
         setupNavigation();
@@ -1108,6 +1123,140 @@
           isFlipped = !isFlipped;
           if (header) header.classList.toggle('flipped-header', isFlipped);
         }, 10 * 60 * 1000);
+      }
+
+      function initHeaderSnow() {
+        const canvas = document.getElementById('header-snow-canvas');
+        const header = document.getElementById('tv-header');
+        if (!canvas || !header) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const binSize = 6;
+        let drift = [];
+        let flakes = [];
+        const maxDrift = 9.5;
+
+        function seedDrift(bins) {
+          const arr = new Float32Array(bins);
+          for (let i = 0; i < bins; i++) {
+            const edgeFade = Math.min(1, i / 5, (bins - 1 - i) / 5);
+            const wave = Math.sin(i * 0.38) * 1.4 + Math.cos(i * 0.85) * 0.9 + Math.sin(i * 0.17) * 1.1;
+            arr[i] = Math.max(0.8, (3.6 + wave) * edgeFade);
+          }
+          return arr;
+        }
+
+        function createFlake(randomY) {
+          return {
+            x: Math.random() * width,
+            y: randomY ? Math.random() * height : -4 - Math.random() * 14,
+            r: 1.0 + Math.random() * 1.8,
+            vy: 0.25 + Math.random() * 0.45,
+            vx: (Math.random() - 0.5) * 0.25,
+            phase: Math.random() * Math.PI * 2,
+            sway: 0.15 + Math.random() * 0.35,
+            alpha: 0.35 + Math.random() * 0.45
+          };
+        }
+
+        function resize() {
+          const rect = header.getBoundingClientRect();
+          width = Math.max(100, Math.floor(rect.width));
+          height = Math.max(40, Math.floor(rect.height));
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const bins = Math.ceil(width / binSize) + 1;
+          drift = seedDrift(bins);
+
+          const targetFlakes = Math.max(24, Math.min(60, Math.floor(width / 26)));
+          flakes = Array.from({ length: targetFlakes }, () => createFlake(true));
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        function step() {
+          ctx.clearRect(0, 0, width, height);
+
+          // Update & draw falling snowflakes
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += 0.025;
+            f.x += f.vx + Math.sin(f.phase) * f.sway;
+            f.y += f.vy;
+
+            if (f.x < -5) f.x = width + 5;
+            if (f.x > width + 5) f.x = -5;
+
+            const bin = Math.max(0, Math.min(drift.length - 1, Math.round(f.x / binSize)));
+            const floorY = height - (drift[bin] || 0);
+
+            if (f.y >= floorY) {
+              // Gently accumulate snowdrift with neighbor smoothing
+              const edgeFade = Math.min(1, bin / 4, (drift.length - 1 - bin) / 4);
+              const add = (0.35 + f.r * 0.12) * edgeFade;
+              drift[bin] = Math.min(maxDrift, drift[bin] + add);
+              if (bin > 0) drift[bin - 1] = Math.min(maxDrift, drift[bin - 1] + add * 0.45);
+              if (bin < drift.length - 1) drift[bin + 1] = Math.min(maxDrift, drift[bin + 1] + add * 0.45);
+              flakes[i] = createFlake(false);
+              continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(96, 165, 250, ${f.alpha})`;
+            ctx.fill();
+          }
+
+          // Subtle smoothing & slow melt so drift stays natural on 24/7 TV
+          for (let i = 1; i < drift.length - 1; i++) {
+            const avg = (drift[i - 1] + drift[i] * 2 + drift[i + 1]) * 0.25;
+            drift[i] = drift[i] * 0.96 + avg * 0.04;
+            if (drift[i] > 4.5) drift[i] -= 0.0025;
+          }
+
+          // Draw soft wavy snowdrift along bottom of header
+          if (drift.length > 2) {
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let i = 0; i < drift.length; i++) {
+              const x = i * binSize;
+              const y = height - drift[i];
+              if (i === 0) {
+                ctx.lineTo(x, y);
+              } else {
+                const prevX = (i - 1) * binSize;
+                const prevY = height - drift[i - 1];
+                const midX = (prevX + x) * 0.5;
+                const midY = (prevY + y) * 0.5;
+                ctx.quadraticCurveTo(prevX, prevY, midX, midY);
+              }
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, height - maxDrift, 0, height);
+            grad.addColorStop(0, 'rgba(147, 197, 253, 0.42)');
+            grad.addColorStop(1, 'rgba(224, 242, 254, 0.18)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(96, 165, 250, 0.42)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          requestAnimationFrame(step);
+        }
+
+        requestAnimationFrame(step);
       }
 
       function setupFullscreen() {

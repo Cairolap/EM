@@ -105,6 +105,7 @@ export async function listPRItems(env, filters = {}) {
   const countRes = await env.DB.prepare(`
     SELECT
       COUNT(CASE WHEN is_archived = 0 THEN 1 END) as total_inbox,
+      COUNT(CASE WHEN is_archived = 2 THEN 1 END) as total_planning,
       COUNT(CASE WHEN is_archived = 1 THEN 1 END) as total_archive,
       COUNT(*) as total_all,
       COUNT(CASE WHEN is_archived = 0 AND (doc_no IS NULL OR TRIM(doc_no) = '') THEN 1 END) as pending_pr,
@@ -118,6 +119,7 @@ export async function listPRItems(env, filters = {}) {
 
   const pipelineCounts = {
     inbox: Number(countRes?.total_inbox) || 0,
+    planning: Number(countRes?.total_planning) || 0,
     archive: Number(countRes?.total_archive) || 0,
     all: Number(countRes?.total_all) || 0,
     pendingPr: Number(countRes?.pending_pr) || 0,
@@ -138,6 +140,8 @@ export async function listPRItems(env, filters = {}) {
   // Folder filtering
   if (folder === 'inbox') {
     whereClauses.push('p.is_archived = 0');
+  } else if (folder === 'planning') {
+    whereClauses.push('p.is_archived = 2');
   } else if (folder === 'archive') {
     whereClauses.push('p.is_archived = 1');
   }
@@ -396,10 +400,16 @@ export async function savePRItem(env, actor, payload) {
 
   const isExisting = Boolean(payload.id);
   const id = isExisting ? payload.id : `PRT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+  const moveToInbox = Boolean(payload.moveToInbox);
+  const isPlanningCreate = !isExisting && Boolean(payload.isPlanning) && !moveToInbox;
 
   if (isExisting) {
     const existing = await env.DB.prepare('SELECT id, is_archived, archived_at, archived_by FROM pr_tracker_items WHERE id = ?').bind(id).first();
     if (!existing) fail('NOT_FOUND', 'ไม่พบรายการที่ต้องการแก้ไข', 404);
+
+    const nextArchived = moveToInbox ? 0 : existing.is_archived;
+    const nextArchivedAt = moveToInbox ? null : existing.archived_at;
+    const nextArchivedBy = moveToInbox ? '' : existing.archived_by;
 
     await env.DB.prepare(`
       UPDATE pr_tracker_items
@@ -418,13 +428,18 @@ export async function savePRItem(env, actor, payload) {
         price = ?,
         po_no = ?,
         delivery_date = ?,
+        is_archived = ?,
+        archived_at = ?,
+        archived_by = ?,
         notes = ?,
         updated_at = ?,
         updated_by = ?
       WHERE id = ?
     `).bind(
       createdDate, docType, docNo, deptId, lineId, machineId, machineCode, orderNo,
-      description, qty, unit, price, poNo, deliveryDate, notes, now, user, id
+      description, qty, unit, price, poNo, deliveryDate,
+      nextArchived, nextArchivedAt, nextArchivedBy,
+      notes, now, user, id
     ).run();
   } else {
     await env.DB.prepare(`
@@ -433,10 +448,11 @@ export async function savePRItem(env, actor, payload) {
         order_no, description, qty, unit, price, po_no, delivery_date,
         is_archived, archived_at, archived_by, notes,
         created_at, created_by, updated_at, updated_by
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, '', ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, '', ?, ?, ?, ?, ?)
     `).bind(
       id, createdDate, docType, docNo, deptId, lineId, machineId, machineCode,
       orderNo, description, qty, unit, price, poNo, deliveryDate,
+      isPlanningCreate ? 2 : 0,
       notes, now, user, now, user
     ).run();
   }

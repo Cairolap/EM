@@ -21,7 +21,7 @@
             <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
             <polyline points="22,6 12,13 2,6"></polyline>
           </svg>
-          <span class="pr-title-text">งานจัดซื้อ &amp; เบิกสโตร์</span>
+          <h1 class="pr-title-text">งานจัดซื้อ &amp; เบิกสโตร์</h1>
           <span class="pr-mode-pill" id="current-folder-pill">กล่องงาน (Inbox)</span>
           <span class="retention-badge" title="ระบบจัดเก็บข้อมูลย้อนหลัง 2 ปีอัตโนมัติ เพื่อป้องกันฐานข้อมูลบวม">🕒 ย้อนหลัง 2 ปี</span>
         </div>
@@ -91,6 +91,15 @@
                 </span>
                 <span class="nav-text">กล่องงาน (Inbox)</span>
                 <span class="nav-badge badge-primary" id="badge-count-inbox">0</span>
+              </a>
+            </li>
+            <li class="nav-folder-item" data-folder="planning">
+              <a href="#planning" class="nav-folder-link">
+                <span class="nav-icon">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+                <span class="nav-text">วางแผน</span>
+                <span class="nav-badge" id="badge-count-planning">0</span>
               </a>
             </li>
             <li class="nav-folder-item" data-folder="archive">
@@ -434,6 +443,9 @@
           <div class="compose-footer">
             <button type="button" id="btn-cancel-form" class="btn btn-secondary">ยกเลิก</button>
             <div class="compose-actions-right">
+              <button type="button" id="btn-move-to-inbox" class="btn btn-outline-primary" style="display:none; border-color:#10b981; color:#059669;">
+                ย้ายไปกล่องงาน
+              </button>
               <button type="button" id="btn-save-and-continue" class="btn btn-outline-primary" data-next="true">
                 บันทึก &amp; เพิ่มต่อ
               </button>
@@ -454,11 +466,11 @@
        MODALS
        ========================================================================= -->
   <!-- 1. เปลี่ยนพื้นที่พร้อมกัน -->
-  <div id="modal-bulk-area" class="modal-backdrop" style="display:none;">
+  <div id="modal-bulk-area" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bulk-area-modal-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
-        <h2 class="modal-title">ย้ายพื้นที่ / สายการผลิต สำหรับรายการที่เลือก</h2>
-        <button type="button" class="btn-close-modal" id="btn-close-bulk-area">✕</button>
+        <h2 class="modal-title" id="bulk-area-modal-title">ย้ายพื้นที่ / สายการผลิต สำหรับรายการที่เลือก</h2>
+        <button type="button" class="btn-close-modal" id="btn-close-bulk-area" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body">
         <p class="modal-desc" id="bulk-area-summary-text">กำลังอัปเดตพื้นที่สำหรับรายการที่เลือก:</p>
@@ -489,14 +501,14 @@
   </div>
 
   <!-- 2. ยืนยันลบถาวรด้วยรหัสแอดมิน -->
-  <div id="modal-admin-delete" class="modal-backdrop" style="display:none;">
+  <div id="modal-admin-delete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-delete-modal-title" style="display:none;">
     <div class="modal-box modal-sm">
       <div class="modal-header header-danger">
         <div class="modal-title-danger">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-          <h2 class="modal-title">ยืนยันการลบข้อมูลถาวร</h2>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <h2 class="modal-title" id="admin-delete-modal-title">ยืนยันการลบข้อมูลถาวร</h2>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-admin-delete">✕</button>
+        <button type="button" class="btn-close-modal" id="btn-close-admin-delete" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body">
         <div class="danger-warning-box">
@@ -523,14 +535,14 @@
   </div>
 
   <!-- 3. รายละเอียดฉบับเต็ม -->
-  <div id="modal-item-detail" class="modal-backdrop" style="display:none;">
+  <div id="modal-item-detail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title" style="display:none;">
     <div class="modal-box modal-md">
       <div class="modal-header">
         <div class="detail-header-group">
           <span class="detail-type-badge" id="detail-type-badge">PR</span>
           <h2 class="modal-title" id="detail-modal-title">รายละเอียดงานจัดซื้อ / เบิกสโตร์</h2>
         </div>
-        <button type="button" class="btn-close-modal" id="btn-close-detail">✕</button>
+        <button type="button" class="btn-close-modal" id="btn-close-detail" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
       <div class="modal-body detail-modal-body" id="detail-modal-body"></div>
       <div class="modal-footer">

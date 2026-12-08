@@ -23,6 +23,50 @@
 
  let loginPromise = null;
  let currentUser = null;
+ let closeNavDrawer = null;
+
+ const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+ function getFocusableElements(container) {
+  if (!container) return [];
+  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(el => {
+   if (el.hidden || el.closest('[hidden], [inert]')) return false;
+   const style = window.getComputedStyle(el);
+   return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+ }
+
+ function installFocusTrap(container, isActive, onEscape) {
+  if (!container || container._emFocusTrapInstalled) return;
+  container._emFocusTrapInstalled = true;
+  document.addEventListener('keydown', (e) => {
+   if (!isActive()) return;
+   if (e.key === 'Escape' && typeof onEscape === 'function') {
+    e.preventDefault();
+    onEscape();
+    return;
+   }
+   if (e.key !== 'Tab') return;
+   const focusables = getFocusableElements(container);
+   if (focusables.length === 0) {
+    e.preventDefault();
+    return;
+   }
+   const first = focusables[0];
+   const last = focusables[focusables.length - 1];
+   if (e.shiftKey) {
+    if (document.activeElement === first || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     last.focus();
+    }
+   } else {
+    if (document.activeElement === last || !container.contains(document.activeElement)) {
+     e.preventDefault();
+     first.focus();
+    }
+   }
+  });
+ }
 
  function ensureLoginModal() {
   let modal = document.getElementById('em-auth-overlay');
@@ -32,7 +76,7 @@
   style.textContent = `
    #em-auth-overlay {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px);
-    display: flex; align-items: center; justify-content: center; z-index: 99999;
+    display: flex; align-items: center; justify-content: center; z-index: var(--z-auth, 1600);
    }
    .em-auth-card {
     background: #ffffff; color: #1e293b; border-radius: 12px; width: 100%; max-width: 380px;
@@ -60,10 +104,13 @@
 
   modal = document.createElement('div');
   modal.id = 'em-auth-overlay';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'em-auth-title');
   modal.style.display = 'none';
   modal.innerHTML = `
    <div class="em-auth-card">
-    <div class="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
+    <div class="em-auth-title" id="em-auth-title">เข้าสู่ระบบ Electrical Maintenance</div>
     <div class="em-auth-sub">กรุณาเข้าสู่ระบบเพื่อใช้งานระบบทะเบียนและอุปกรณ์<br><small style="color:#94a3b8">(บัญชีเริ่มต้น: admin / admin1234)</small></div>
     <form id="em-auth-form">
      <div class="em-auth-field">
@@ -75,11 +122,12 @@
       <input class="em-auth-input" id="em-auth-pass" type="password" autocomplete="current-password" required placeholder="••••••••">
      </div>
      <button class="em-auth-btn" id="em-auth-submit" type="submit">เข้าสู่ระบบ</button>
-     <div class="em-auth-err" id="em-auth-error"></div>
+     <div class="em-auth-err" id="em-auth-error" role="alert"></div>
     </form>
    </div>
   `;
   document.body.appendChild(modal);
+  installFocusTrap(modal, () => modal.style.display !== 'none');
 
   const form = modal.querySelector('#em-auth-form');
   const errEl = modal.querySelector('#em-auth-error');
@@ -136,10 +184,13 @@
    if (!modal) {
     modal = document.createElement('div');
     modal.id = 'em-force-pass-overlay';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100000;';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'em-force-title');
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:var(--z-auth, 1600);';
     modal.innerHTML = `
      <div class="em-auth-card">
-      <div class="em-auth-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
+      <div class="em-auth-title" id="em-force-title" style="color:#dc2626">⚠️ บังคับตั้งรหัสผ่านใหม่</div>
       <div class="em-auth-sub">รหัสผ่านปัจจุบันต่ำกว่า 5 ตัวอักษร หรือได้รับการรีเซ็ต เพื่อความปลอดภัยกรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 5 ตัวอักษร)</div>
       <form id="em-force-pass-form">
        <div class="em-auth-field">
@@ -151,17 +202,20 @@
         <input class="em-auth-input" id="em-conf-pass" type="password" required minlength="5" placeholder="พิมพ์ซ้ำอีกครั้ง">
        </div>
        <button class="em-auth-btn" id="em-force-submit" type="submit">บันทึกรหัสผ่านใหม่</button>
-       <div class="em-auth-err" id="em-force-err"></div>
+       <div class="em-auth-err" id="em-force-err" role="alert"></div>
       </form>
      </div>
     `;
     document.body.appendChild(modal);
+    installFocusTrap(modal, () => modal.style.display !== 'none');
    }
 
    modal.style.display = 'flex';
    const form = modal.querySelector('#em-force-pass-form');
    const errEl = modal.querySelector('#em-force-err');
    const btn = modal.querySelector('#em-force-submit');
+   const newPassInput = modal.querySelector('#em-new-pass');
+   if (newPassInput) newPassInput.focus();
    errEl.textContent = '';
 
    form.onsubmit = async (e) => {
@@ -220,27 +274,119 @@
     const overlay = document.getElementById('em-drawer-overlay');
     const closeBtn = document.getElementById('em-drawer-close');
 
+    if (drawer && !drawer.classList.contains('is-active')) {
+      drawer.inert = true;
+      drawer.setAttribute('inert', '');
+    }
+
     function openDrawer() {
       if (drawer) {
+        drawer.inert = false;
+        drawer.removeAttribute('inert');
         drawer.classList.add('is-active');
         hamburgerBtn?.setAttribute('aria-expanded', 'true');
       }
       if (overlay) overlay.classList.add('is-active');
       document.body.style.overflow = 'hidden';
+      if (closeBtn) {
+        closeBtn.focus();
+      } else if (drawer) {
+        const focusables = getFocusableElements(drawer);
+        if (focusables[0]) focusables[0].focus();
+      }
     }
 
-    function closeDrawer() {
+    function closeDrawer(restoreFocus = true) {
+      const wasActive = drawer && drawer.classList.contains('is-active');
       if (drawer) {
         drawer.classList.remove('is-active');
+        drawer.inert = true;
+        drawer.setAttribute('inert', '');
         hamburgerBtn?.setAttribute('aria-expanded', 'false');
       }
       if (overlay) overlay.classList.remove('is-active');
       document.body.style.overflow = '';
+      if (restoreFocus && wasActive && hamburgerBtn) {
+        hamburgerBtn.focus();
+      }
     }
 
+    closeNavDrawer = closeDrawer;
+
     if (hamburgerBtn) hamburgerBtn.onclick = openDrawer;
-    if (closeBtn) closeBtn.onclick = closeDrawer;
-    if (overlay) overlay.onclick = closeDrawer;
+    if (closeBtn) closeBtn.onclick = () => closeDrawer(true);
+    if (overlay) overlay.onclick = () => closeDrawer(true);
+
+    if (drawer) {
+      installFocusTrap(
+        drawer,
+        () => drawer.classList.contains('is-active'),
+        () => closeDrawer(true)
+      );
+    }
+
+    // Desktop dropdowns: click/keyboard toggle + Escape-to-close
+    const dropdowns = Array.from(document.querySelectorAll('.em-dropdown'));
+    function closeAllDropdowns(except) {
+      dropdowns.forEach(dd => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        const trg = dd.querySelector('.em-dropdown-trigger');
+        if (trg) trg.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    dropdowns.forEach(dd => {
+      const trigger = dd.querySelector('.em-dropdown-trigger');
+      const menu = dd.querySelector('.em-dropdown-menu');
+      if (!trigger || !menu) return;
+
+      const setOpen = (open) => {
+        if (open) closeAllDropdowns(dd);
+        dd.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', String(open));
+      };
+
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        setOpen(!dd.classList.contains('is-open'));
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') {
+          e.preventDefault();
+          setOpen(true);
+          const firstItem = menu.querySelector('.em-dropdown-item');
+          if (firstItem) firstItem.focus();
+        } else if (e.key === 'Escape') {
+          if (dd.classList.contains('is-open')) {
+            e.preventDefault();
+            setOpen(false);
+            trigger.focus();
+          }
+        }
+      });
+
+      dd.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+
+      dd.addEventListener('focusout', (e) => {
+        if (!dd.contains(e.relatedTarget)) {
+          setOpen(false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.em-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
 
     // Drawer accordions
     document.querySelectorAll('.em-drawer-group-btn').forEach(btn => {
@@ -360,11 +506,19 @@
         drawerUserCard.innerHTML = '<div style="font-size:13px;color:#94a3b8;margin-bottom:8px">ยังไม่ได้เข้าสู่ระบบ</div><button id="em-drawer-open-login" style="width:100%;background:linear-gradient(135deg, #0284c7, #0369a1);color:#fff;border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;font-size:13px;font-weight:600;cursor:pointer">เข้าสู่ระบบ</button>';
         const dBtn = document.getElementById('em-drawer-open-login');
         if (dBtn) dBtn.onclick = () => {
-          const overlay = document.getElementById('em-drawer-overlay');
-          const drawer = document.getElementById('em-drawer');
-          if (drawer) drawer.classList.remove('is-active');
-          if (overlay) overlay.classList.remove('is-active');
-          document.body.style.overflow = '';
+          if (typeof closeNavDrawer === 'function') {
+            closeNavDrawer(false);
+          } else {
+            const overlay = document.getElementById('em-drawer-overlay');
+            const drawer = document.getElementById('em-drawer');
+            if (drawer) {
+              drawer.classList.remove('is-active');
+              drawer.inert = true;
+              drawer.setAttribute('inert', '');
+            }
+            if (overlay) overlay.classList.remove('is-active');
+            document.body.style.overflow = '';
+          }
           promptLogin();
         };
       }
@@ -637,7 +791,7 @@
       }
       .em-cb-dropdown {
         position: fixed;
-        z-index: 100200;
+        z-index: var(--z-floating-control, 1700);
         background: #ffffff;
         border: 1px solid #cbd5e1;
         border-radius: 8px;
@@ -1018,7 +1172,7 @@
       }
       .em-act-menu {
         position: fixed;
-        z-index: 100250;
+        z-index: var(--z-floating-control, 1700);
         min-width: 168px;
         max-width: 240px;
         background: #ffffff;
@@ -1303,7 +1457,120 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <style>:root {
+    <style id="em-shared-base">
+/* ==========================================================================
+   Electrical Maintenance — Unified Design Tokens ("Precision Switchgear")
+   WCAG AA contrast compliant palette + strict z-index ladder
+   ========================================================================== */
+
+:root {
+  /* Navigation Shell */
+  --em-nav-bg: #0B192C;
+  --em-nav-height: 54px;
+
+  /* Brand & Accent */
+  --em-primary: #0F4C75;
+  --em-primary-hover: #0A3656;
+  --em-primary-surface: #EAF3F7;
+  --em-accent: #0284C7;
+  --em-accent-bright: #38BDF8;
+
+  /* Surfaces */
+  --em-bg-page: #EEF2F6;
+  --em-bg-surface: #FFFFFF;
+  --em-bg-muted: #F6F8FA;
+
+  /* Ink / Typography Colors */
+  --em-ink: #0F172A;
+  --em-ink-secondary: #334155;
+  --em-ink-muted: #526478;
+
+  /* Borders */
+  --em-border: #CBD5E1;
+  --em-border-subtle: #E2E8F0;
+
+  /* Semantic Status */
+  --em-success: #15803D;
+  --em-success-surface: #DCFCE7;
+  --em-warning: #B45309;
+  --em-warning-surface: #FEF3C7;
+  --em-danger: #B91C1C;
+  --em-danger-surface: #FEE2E2;
+
+  /* Typography */
+  --em-font-body: "Prompt", system-ui, -apple-system, sans-serif;
+  --em-font-mono: "JetBrains Mono", Consolas, monospace;
+
+  /* Strict Z-Index Ladder */
+  --z-sticky: 100;
+  --z-nav: 1000;
+  --z-dropdown: 1100;
+  --z-drawer: 1200;
+  --z-popover: 1300;
+  --z-modal: 1400;
+  --z-toast: 1500;
+  --z-auth: 1600;
+  --z-floating-control: 1700;
+}
+
+/* ==========================================================================
+   Electrical Maintenance — Shared Low-Specificity Base Styles
+   ========================================================================== */
+
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+:focus-visible {
+  outline: 3px solid var(--em-accent-bright, #38BDF8);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbar defaults (low specificity) */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--em-border, #CBD5E1) transparent;
+}
+
+:where(*)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:where(*)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-thumb {
+  background-color: var(--em-border, #CBD5E1);
+  border-radius: 999px;
+}
+
+:where(*)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--em-ink-muted, #526478);
+}
+
+/* Safe-area toast utility */
+.em-toast-safe {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast, 1500);
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+<style>:root {
   --primary:#1e4976;--primaryStrong:#123254;--ink:#142233;--muted:#576b7e;--background:#eef3f8;--surface:#ffffff;--surfaceMuted:#f4f7fb;--border:#cdd9e5;--accent:#80182a;--success:#1e6f47;--warning:#945a0d;--danger:#871828;--onPrimary:#ffffff;--selection:#e1ecf7;--warningSurface:#fff4e3;--dangerSurface:#fdf1f2;
   --font-body:"Prompt",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai",Tahoma,sans-serif;--font-display:"Prompt",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font-mono:Consolas,"Courier New",monospace;--radius-control:8px;--radius-panel:12px;--space:8px;--control-height:44px;--dialog-width:880px;
   --scroll-thumb:#8da2b6;--scroll-track:#eef3f8;--scroll-hover:#677e94;--scroll-active:#1e4976;
@@ -1316,7 +1583,7 @@ input,select,textarea{min-width:0;width:100%;border:1px solid var(--border);bord
 .header-logo-wrap{display:flex;align-items:center;width:164px;height:44px;padding-right:16px;border-right:1px solid var(--border);flex:0 0 auto;overflow:hidden}.header-logo{display:block;width:148px;height:44px;object-fit:contain;object-position:left center}.app-identity{min-width:0}
 .login-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:80px;max-width:1100px;margin:80px auto;padding:24px;align-items:center}.login-intro h1{font-size:clamp(2rem,4vw,3rem);line-height:1.6;margin:20px 0}.login-intro>p:not(.eyebrow){color:var(--muted)}.journey{display:flex;flex-wrap:wrap;gap:18px;margin-top:32px;font-size:.9rem;color:var(--primary)}.login-card{padding:32px;background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--primary);border-radius:var(--radius-panel);box-shadow:0 4px 20px rgba(20,34,51,0.04)}.login-card>.muted{margin:8px 0 24px}.secret{display:flex;position:relative}.secret input{padding-right:74px}.secret button{position:absolute;right:1px;top:1px;min-height:42px}.field-error{min-height:26px;color:var(--danger);font-size:.85rem;margin-top:6px;white-space:pre-wrap}.login-card .field-error{margin-bottom:16px}.workspace{display:grid;grid-template-columns:216px minmax(0,1fr);max-width:1600px;margin:auto}.sidebar{padding:30px 16px;border-right:1px solid var(--border);min-height:calc(100vh - 88px)}.sidebar h2{margin-bottom:20px;padding-left:12px}.sidebar .eyebrow{padding-left:12px}.sidebar nav{display:grid;gap:6px}.department-button{text-align:left;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;font-size:.88rem;width:100%}.department-button:hover{background:var(--surface)}.department-button[aria-current=true]{background:var(--surface);border-color:#b4c8dc;color:var(--primary);font-weight:600;box-shadow:0 1px 4px rgba(30,73,118,0.08)}.department-button .code{font:600 .82rem var(--font-mono);min-width:34px;padding:5px 0;border-right:2px solid var(--border)}.department-button[aria-current=true] .code{border-color:var(--accent);color:var(--accent)}.sidebar-note{font-size:.75rem;color:var(--muted);padding:24px 12px}.content{padding:26px 32px;min-width:0}.breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.78rem;color:var(--muted);min-height:30px;margin-bottom:16px}.breadcrumb button{background:none;border:0;color:var(--primary);padding:4px}.breadcrumb button:hover{text-decoration:underline}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin:16px 0 24px}.line-select{max-width:380px;margin:16px 0}.machine-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;gap:14px}.machine-card{text-align:left;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:10px;padding:14px 16px;min-height:auto;display:flex;flex-direction:column;gap:5px;position:relative;box-shadow:0 1px 3px rgba(20,34,51,.04),0 1px 2px rgba(20,34,51,.02);transition:transform .22s cubic-bezier(0.16,1,0.3,1),box-shadow .22s cubic-bezier(0.16,1,0.3,1),border-color .2s ease,background-color .2s ease;cursor:pointer}.machine-card:hover{background:#ffffff;border-color:#93b4d4;border-left-color:var(--primaryStrong,#0f3d63);transform:translateY(-3px);box-shadow:0 10px 24px -4px rgba(20,50,85,.12),0 4px 8px -2px rgba(20,50,85,.06)}.machine-card:active{transform:translateY(-1px);box-shadow:0 4px 10px -2px rgba(20,50,85,.10)}.machine-card strong{display:block;margin:3px 0 6px;font-size:.94rem;font-weight:700;color:var(--ink);line-height:1.35;word-break:break-word;transition:color .18s ease}.machine-card:hover strong{color:var(--primary)}.machine-card small{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.74rem;color:var(--muted);font-weight:500;margin-top:auto;padding-top:8px;border-top:1px dashed var(--border);transition:color .18s ease,font-weight .18s ease}.machine-card:hover small{color:var(--primary);font-weight:600}.machine-card .mono{display:inline-block;font-size:.74rem;font-weight:700;font-family:var(--font-mono);color:var(--primary);background:var(--selection);border:1px solid rgba(30,73,118,.18);padding:2px 7px;border-radius:4px;width:fit-content;letter-spacing:.02em;transition:all .18s ease}.machine-card:hover .mono{background:var(--primary);color:#ffffff;border-color:var(--primary);box-shadow:0 2px 6px rgba(30,73,118,.22)}.totals{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);margin-bottom:24px}.total{padding:16px 24px;flex:1;border-right:1px solid var(--border)}.total:last-child{border:0}.total strong{font:500 1.7rem var(--font-display);margin-right:10px}.total span{font-size:.82rem;color:var(--muted)}.total.attention strong{color:var(--danger)}.register{border:1px solid var(--border);border-radius:var(--radius-panel);background:var(--surface);overflow:clip}.filterbar{display:flex;align-items:flex-end;gap:12px;padding:12px 16px;flex-wrap:wrap}.filterbar .search-field{flex:0 1 480px;min-width:220px;max-width:480px}.filterbar .desktop-filter{flex:0 0 150px;width:150px}input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit-search-decoration,input[type="search"]::-webkit-search-results-button,input[type="search"]::-webkit-search-results-decoration{-webkit-appearance:none;appearance:none;display:none !important}input[type="search"]::-ms-clear,input[type="search"]::-ms-reveal{display:none !important;width:0;height:0}.search-control{position:relative;display:flex;align-items:center}.search-control input{padding-right:36px !important}.clear-button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-width:26px;min-height:26px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:50%;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0;z-index:3;user-select:none;-webkit-user-select:none;transition:background .15s ease,color .15s ease,transform .12s ease}.clear-button:hover:not(:disabled){background:var(--selection);color:var(--primary)}.clear-button:active:not(:disabled){transform:translateY(-50%) scale(.92)}.clear-button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}.selection-bar{min-height:66px;padding:10px 20px;display:flex;align-items:center;gap:16px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surfaceMuted);flex-wrap:wrap}.checkbox-label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:.8rem}.selection-bar>span{font-size:.78rem;color:var(--muted);margin-left:auto}.selection-bar .button{min-height:38px;font-size:.8rem}.list-status{font-size:.8rem;color:var(--muted);min-height:32px;padding:6px 20px}.groups{min-height:280px}.group{border-top:1px solid var(--border)}.group summary{display:flex;align-items:center;gap:16px;padding:16px 20px;list-style:none;background:var(--surface)}.group summary::-webkit-details-marker{display:none}.group summary:after{content:'＋';color:var(--muted);font-size:18px}.group[open] summary:after{content:'−'}.group summary:hover{background:var(--surfaceMuted)}.part-image{width:52px;height:52px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;color:var(--muted);background:var(--surfaceMuted);font-family:var(--font-mono);font-size:.72rem;overflow:hidden}.part-image img{width:100%;height:100%;object-fit:contain}.part-info{flex:1;min-width:0;overflow-wrap:anywhere}.part-info strong{font-size:.95rem}.part-info p{font-size:.83rem;color:var(--muted)}.part-info small{font: .73rem var(--font-mono);margin-top:4px}.group-quantity{text-align:right;font-size:.8rem;min-width:70px}.group-quantity strong{font:500 1.25rem var(--font-display);display:block}.summary-label-preview{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;white-space:nowrap}.summary-label-preview .label-tag{flex-shrink:0;font-size:.72rem;padding:1px 5px;border-radius:4px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--surfaceMuted);color:var(--ink);border:1px solid var(--border);line-height:1.4}.summary-label-preview .label-more{flex-shrink:0;font-size:.7rem;font-weight:600;padding:1px 5px;border-radius:4px;background:var(--selection);color:var(--primary);border:1px solid #b4c8dc;line-height:1.4}.summary-label-preview .label-tag.overdue,.summary-label-preview .label-tag.today,.label-tag.overdue,.label-tag.today{background:var(--dangerSurface);color:var(--danger);border-color:rgba(135,24,40,0.35);font-weight:600}.summary-label-preview .label-tag.overdue:hover,.summary-label-preview .label-tag.today:hover{background:#fbe5e7;border-color:var(--danger)}.summary-label-preview .label-tag.soon,.label-tag.soon{background:var(--warningSurface);color:var(--warning);border-color:rgba(148,90,13,0.35);font-weight:600}.summary-label-preview .label-tag.soon:hover{background:#feecd2;border-color:var(--warning)}.summary-label-preview .label-more.overdue{background:var(--dangerSurface);color:var(--danger);border-color:rgba(135,24,40,0.35)}.summary-label-preview .label-more.soon{background:var(--warningSurface);color:var(--warning);border-color:rgba(148,90,13,0.35)}.group-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:7px 20px 7px 88px;border-top:1px solid var(--border);background:var(--surfaceMuted)}.group-tools>span{margin-right:auto;font-size:.72rem;color:var(--muted)}.add-label-button{min-height:30px;padding:3px 10px;font-size:.75rem;background:var(--surface)}.label-list{padding:0 20px 12px 88px}.label-row{display:grid;grid-template-columns:24px minmax(110px,1fr) minmax(170px,1.4fr) minmax(160px,1.2fr) auto;gap:12px;align-items:center;border-top:1px solid var(--border);padding:15px 0}.label-tag{display:inline-block;font:.8rem var(--font-mono);border:1px solid var(--border);padding:2px 6px;background:var(--surfaceMuted);overflow-wrap:anywhere}.label-row small{font-size:.75rem;margin-top:4px}.label-row .button{padding:6px 8px;min-height:36px;font-size:.76rem}.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;background:var(--surfaceMuted);color:var(--muted);font-size:.75rem;font-weight:600;white-space:nowrap;line-height:1.3}.badge.overdue,.badge.today{background:var(--dangerSurface);color:var(--danger);border:1px solid rgba(135,24,40,0.22)}.badge.soon{background:var(--warningSurface);color:var(--warning);border:1px solid rgba(148,90,13,0.22)}.badge.normal{background:var(--selection);color:var(--primary);border:1px solid rgba(30,73,118,0.22)}.pagination{border-top:1px solid var(--border);padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:.8rem;flex-wrap:wrap;min-height:80px}.page-size{display:flex;align-items:center;gap:8px;font-weight:400;margin:0}.page-size select{width:74px}.empty{padding:48px 24px;text-align:center;color:var(--muted)}.empty h3{font-size:1.1rem;color:var(--ink);margin-bottom:8px}.empty .button{margin-top:16px}.loading{padding:24px;min-height:80px;color:var(--primary)}.error-banner{padding:16px;background:var(--dangerSurface);color:var(--danger);border:1px solid var(--danger);border-radius:8px;margin-bottom:16px}.error-banner .button{margin-left:12px}
 .machine-card-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:5px 0 7px;padding:7px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);min-height:48px;border-radius:6px;background:var(--surfaceMuted);transition:background-color .18s ease,border-color .18s ease}.machine-card:hover .machine-card-stats{background:#f8fafc;border-color:#cbdbe9}.machine-stat{min-width:0;text-align:center;border-right:1px solid var(--border)}.machine-stat:last-child{border-right:0}.machine-stat dt{font-size:.66rem;line-height:1.2;color:var(--muted);white-space:nowrap}.machine-stat dd{margin:0;font:600 .94rem/1.25 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink)}.machine-stat.attention.needs-attention{background:var(--warningSurface)}.machine-stat.attention.needs-attention dd{color:var(--danger)}.machine-card-stats[aria-busy="true"] .machine-stat-value{color:var(--muted)}.machine-stats-error{grid-column:1/-1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px;border:1px solid var(--warning);border-radius:var(--radius-control);background:var(--warningSurface);color:var(--warning);font-size:.76rem}.machine-stats-error .button{min-height:30px;padding:3px 10px;font-size:.74rem}
-dialog{border:1px solid var(--border);border-radius:var(--radius-panel);padding:0;background:var(--surface);color:var(--ink);width:min(var(--dialog-width),calc(100% - 32px));max-height:calc(100dvh - 32px);box-shadow:0 24px 80px #18313d40;overflow:auto;scrollbar-gutter:stable}dialog::backdrop{background:#18313d70}dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px)}.dialog-header{padding:20px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}.dialog-header h2{font-size:1.15rem}.dialog-body{padding:24px;overflow:auto;min-height:0;scrollbar-gutter:stable}.dialog-footer{padding:16px 24px;display:flex;gap:12px;align-items:center;justify-content:flex-end;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:18px 0}.field.full{grid-column:1/-1}.field small{font-size:.76rem}.part-choice{padding:16px;background:var(--surfaceMuted);border:1px solid var(--border);border-radius:8px;margin:16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.part-choice p{flex:1;min-width:150px}.label-editor{padding:12px;border:1px solid var(--border);border-radius:8px;display:grid;grid-template-columns:1fr 90px 1fr 1fr auto;gap:10px;margin:12px 0;align-items:start}.label-editor label{font-size:.75rem}.label-editor input{font-size:.85rem;padding:9px}.label-editor .button{margin-top:27px;padding:8px;min-width:38px}.label-editor .field-error:empty{display:none}.review{padding:16px;background:var(--selection);border:1px solid var(--primary);border-radius:8px;margin-top:16px}.review ul{margin-bottom:0;padding-left:20px}.review li{margin-top:8px;overflow-wrap:anywhere}.review p{font-size:.85rem}.part-results{display:grid;gap:8px;min-height:200px}.part-result{text-align:left;border:1px solid var(--border);border-radius:8px;padding:16px;background:var(--surface)}.part-result:hover{background:var(--selection);border-color:var(--primary)}.part-result strong{display:block}.part-result small{font-size:.78rem}.data-fields{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;margin:16px 0}.data-fields dt{color:var(--muted);font-size:.85rem}.data-fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.timeline{padding:0;margin:0;list-style:none}.timeline li{position:relative;padding:0 0 18px 20px;border-left:2px solid var(--border);display:grid;gap:2px}.timeline li:before{content:'';position:absolute;width:8px;height:8px;border-radius:50%;left:-5px;top:6px;background:var(--primary);box-shadow:0 0 0 3px var(--selection)}.timeline li:last-child{padding-bottom:0}.timeline small{font-size:.75rem;color:var(--muted)}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;background:var(--ink);color:var(--onPrimary);max-width:calc(100% - 32px);z-index:10;font-size:.9rem}#discard{max-width:460px}
+dialog{border:1px solid var(--border);border-radius:var(--radius-panel);padding:0;background:var(--surface);color:var(--ink);width:min(var(--dialog-width),calc(100% - 32px));max-height:calc(100dvh - 32px);box-shadow:0 24px 80px #18313d40;overflow:auto;scrollbar-gutter:stable}dialog::backdrop{background:#18313d70}dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px)}.dialog-header{padding:20px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}.dialog-header h2{font-size:1.15rem}.dialog-body{padding:24px;overflow:auto;min-height:0;scrollbar-gutter:stable}.dialog-footer{padding:16px 24px;display:flex;gap:12px;align-items:center;justify-content:flex-end;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:18px 0}.field.full{grid-column:1/-1}.field small{font-size:.76rem}.part-choice{padding:16px;background:var(--surfaceMuted);border:1px solid var(--border);border-radius:8px;margin:16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.part-choice p{flex:1;min-width:150px}.label-editor{padding:12px;border:1px solid var(--border);border-radius:8px;display:grid;grid-template-columns:1fr 90px 1fr 1fr auto;gap:10px;margin:12px 0;align-items:start}.label-editor label{font-size:.75rem}.label-editor input{font-size:.85rem;padding:9px}.label-editor .button{margin-top:27px;padding:8px;min-width:38px}.label-editor .field-error:empty{display:none}.review{padding:16px;background:var(--selection);border:1px solid var(--primary);border-radius:8px;margin-top:16px}.review ul{margin-bottom:0;padding-left:20px}.review li{margin-top:8px;overflow-wrap:anywhere}.review p{font-size:.85rem}.part-results{display:grid;gap:8px;min-height:200px}.part-result{text-align:left;border:1px solid var(--border);border-radius:8px;padding:16px;background:var(--surface)}.part-result:hover{background:var(--selection);border-color:var(--primary)}.part-result strong{display:block}.part-result small{font-size:.78rem}.data-fields{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;margin:16px 0}.data-fields dt{color:var(--muted);font-size:.85rem}.data-fields dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}.timeline{padding:0;margin:0;list-style:none}.timeline li{position:relative;padding:0 0 18px 20px;border-left:2px solid var(--border);display:grid;gap:2px}.timeline li:before{content:'';position:absolute;width:8px;height:8px;border-radius:50%;left:-5px;top:6px;background:var(--primary);box-shadow:0 0 0 3px var(--selection)}.timeline li:last-child{padding-bottom:0}.timeline small{font-size:.75rem;color:var(--muted)}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;background:var(--ink);color:var(--onPrimary);max-width:calc(100% - 32px);z-index:var(--z-toast,1500);font-size:.9rem}#discard{max-width:460px}
 .sidebar-main{min-height:0}.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:10px}.related-links{display:grid;gap:5px}.related-links>.eyebrow{padding-left:8px;margin-bottom:2px}.related-link{display:grid;gap:1px;padding:7px 9px;border:1px solid transparent;border-radius:6px;color:var(--ink);text-decoration:none}.related-link:hover{border-color:#b4c8dc;background:var(--selection)}.related-link strong{font-size:.76rem}.related-link small{font-size:.66rem;color:var(--muted)}
 #detail{width:min(960px,calc(100% - 32px));overflow:hidden}#detail[open]{display:flex;flex-direction:column}#detail .dialog-header{flex-shrink:0;background:var(--surface);z-index:1}#detail .dialog-body{display:grid;gap:18px;padding:20px 24px 28px}.dialog-close{min-width:72px}.close-mark{position:relative;width:12px;height:12px;display:inline-block}.close-mark:before,.close-mark:after{content:'';position:absolute;left:5px;top:0;width:2px;height:12px;border-radius:1px;background:currentColor}.close-mark:before{transform:rotate(45deg)}.close-mark:after{transform:rotate(-45deg)}
 .detail-summary{display:grid;grid-template-columns:148px minmax(0,1fr);gap:22px;align-items:center;padding:18px;border:1px solid #b4c8dc;border-left:5px solid var(--primary);border-radius:var(--radius-panel);background:linear-gradient(100deg,var(--selection),var(--surface) 68%)}.part-image.detail-image{width:148px;height:112px;border-radius:6px;background:var(--surface);font-family:var(--font-body)}.part-image.detail-image img{object-fit:contain}.detail-identity{min-width:0}.detail-identity h3{font-size:1.35rem;line-height:1.35;overflow-wrap:anywhere}.detail-description{margin-top:7px;color:var(--ink);overflow-wrap:anywhere}.detail-chips,.picture-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.detail-chip{padding:3px 8px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-size:.75rem;color:var(--muted)}
@@ -3192,7 +3459,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
     <div class="em-nav-center">
       <!-- 2. อุปกรณ์ประจำเครื่องจักร with Dropdown -->
       <div class="em-dropdown em-dropdown-bom">
-        <a href="/bom/" class="em-nav-link em-dropdown-trigger active" aria-current="page">
+        <a href="/bom/" class="em-nav-link em-dropdown-trigger active" aria-haspopup="true" aria-expanded="false" aria-current="page">
           <span>BoM Parts</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -3210,7 +3477,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
 
       <!-- 3. โครงสร้าง with Dropdown (Master List, Machines, แผนผังระบบไฟฟ้า) -->
       <div class="em-dropdown em-dropdown-structure">
-        <a href="/parts/" class="em-nav-link em-dropdown-trigger">
+        <a href="/parts/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>โครงสร้าง</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -3223,7 +3490,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
 
       <!-- 5. จัดการ Order PM with Dropdown -->
       <div class="em-dropdown em-dropdown-pm">
-        <a href="/pm/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>PM</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -3236,7 +3503,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
 
       <!-- 6. ค่าใช้จ่าย PM & ค่าใช้จ่ายแผนก with Dropdown -->
       <div class="em-dropdown em-dropdown-pm-expenses">
-        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger">
+        <a href="/pm-expenses/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>ค่าใช้จ่าย</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
@@ -3254,17 +3521,17 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
 
       <!-- 8. สื่อประชาสัมพันธ์ with Dropdown -->
       <div class="em-dropdown em-dropdown-announcements">
-        <a href="/announcements/" class="em-nav-link em-dropdown-trigger">
+        <a href="/announcements/" class="em-nav-link em-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
           <span>สื่อประชาสัมพันธ์</span>
           <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </a>
         <div class="em-dropdown-menu" style="min-width:225px">
           <div class="em-dropdown-header">แผนกซ่อมไฟฟ้า</div>
           <a class="em-dropdown-item" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+          <a class="em-dropdown-item" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
           <div class="em-dropdown-header" style="margin-top:6px">พลังงาน</div>
           <a class="em-dropdown-item" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-          <a class="em-dropdown-item" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          <a class="em-dropdown-item" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
         </div>
       </div>
 
@@ -3279,7 +3546,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
 
   <!-- Mobile Drawer Overlay & Sidebar -->
   <div id="em-drawer-overlay" class="em-drawer-overlay" aria-hidden="true"></div>
-  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก">
+  <aside id="em-drawer" class="em-drawer" aria-label="เมนูนำทางหลัก" inert>
     <div class="em-drawer-header">
       <div class="em-drawer-brand">
         <img class="em-brand-logo" src="/Logo%20small.png" alt="แผนกซ่อมไฟฟ้า">
@@ -3297,7 +3564,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
       <!-- User Info Card in Drawer -->
       <div id="em-drawer-user-card" class="em-drawer-user-card"></div>
 
-      <nav class="em-drawer-nav">
+      <div class="em-drawer-nav">
         <!-- 2. อุปกรณ์ประจำเครื่องจักร Accordion -->
         <div class="em-drawer-group">
           <button type="button" class="em-drawer-group-btn" aria-expanded="true">
@@ -3383,9 +3650,9 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
           </button>
           <div class="em-drawer-sublist" style="display:none;">
             <a class="em-drawer-subitem" href="/announcements/"><span class="em-item-icon">⚙️</span> สื่อประชาสัมพันธ์</a>
-            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
+            <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
             <a class="em-drawer-subitem" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
-            <a class="em-drawer-subitem" href="/en/tv" target="_blank"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+            <a class="em-drawer-subitem" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
           </div>
         </div>
 
@@ -3394,7 +3661,7 @@ body:not(.has-mobile-selection) .mobile-selection-bar {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           จัดการผู้ใช้งาน
         </a>
-      </nav>
+      </div>
     </div>
 
     <!-- Drawer Footer -->
@@ -3420,10 +3687,10 @@ html, body {
   left: 0;
   right: 0;
   width: 100%;
-  z-index: 10000;
-  background: #0d1e38;
+  z-index: var(--z-nav, 1000);
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--em-font-body, 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
   border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 4px 20px rgba(10, 25, 47, 0.35);
 }
@@ -3433,7 +3700,7 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
-  height: 54px;
+  height: var(--em-nav-height, 54px);
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
@@ -3511,6 +3778,7 @@ html, body {
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
   cursor: pointer;
+  white-space: nowrap;
 }
 .em-nav-link:hover {
   color: #ffffff;
@@ -3547,15 +3815,17 @@ html, body {
   visibility: hidden;
   transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-  z-index: 10001;
+  z-index: var(--z-dropdown, 1100);
 }
 .em-dropdown:hover .em-dropdown-menu,
+.em-dropdown:focus-within .em-dropdown-menu,
 .em-dropdown.is-open .em-dropdown-menu {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 .em-dropdown:hover .em-caret,
+.em-dropdown:focus-within .em-caret,
 .em-dropdown.is-open .em-caret {
   transform: rotate(180deg);
 }
@@ -3628,7 +3898,7 @@ html, body {
   inset: 0;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 10002;
+  z-index: var(--z-drawer, 1200);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.28s ease, visibility 0.28s ease;
@@ -3643,17 +3913,20 @@ html, body {
   left: 0;
   bottom: 0;
   width: min(320px, 86vw);
-  background: #0a1728;
+  background: var(--em-nav-bg, #0B192C);
   color: #ffffff;
-  z-index: 10003;
+  z-index: var(--z-drawer, 1200);
   transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  visibility: hidden;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s ease;
   display: flex;
   flex-direction: column;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer.is-active {
   transform: translateX(0);
+  visibility: visible;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
 }
 .em-drawer-header {
   padding: 16px 18px;
@@ -3827,6 +4100,30 @@ html, body {
   }
 }
 </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

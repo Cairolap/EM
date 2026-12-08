@@ -81,15 +81,15 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, #0369a1, #0f4c75);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+  box-shadow: 0 4px 12px rgba(15, 76, 117, 0.24);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #0284c7, #0369a1);
+  background: linear-gradient(135deg, #075985, #0a3656);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+  box-shadow: 0 6px 18px rgba(15, 76, 117, 0.32);
 }
 
 .btn-primary:active {
@@ -341,7 +341,7 @@ body {
   position: absolute;
   top: 7px;
   left: 7px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, #0369a1, #0f4c75);
   color: #ffffff;
   padding: 3px 8px;
   border-radius: 12px;
@@ -409,7 +409,7 @@ body {
   gap: 6px;
   width: 100%;
   height: 32px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  background: linear-gradient(135deg, #0369a1 0%, #0f4c75 100%);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -419,13 +419,13 @@ body {
   font-family: inherit;
   cursor: pointer;
   transition: all 0.18s ease;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+  box-shadow: 0 2px 6px rgba(15, 76, 117, 0.2);
 }
 
 .btn-force-show:hover {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  background: linear-gradient(135deg, #075985 0%, #0a3656 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 10px rgba(15, 76, 117, 0.3);
 }
 
 .media-utility-row {
@@ -652,7 +652,7 @@ body {
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(12, 74, 110, 0.25);
   font-size: 14px;
-  z-index: 99999;
+  z-index: var(--z-toast, 1500);
 }
 
 .loading-state {

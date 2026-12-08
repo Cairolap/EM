@@ -471,17 +471,77 @@
 
     // Clear all expenses
     const btnClearAll = document.getElementById('btn-clear-all-expenses');
+    const clearAllDialog = document.getElementById('dialog-clear-all-expenses');
+    const clearAllForm = document.getElementById('form-clear-all-expenses');
+    const clearAllCountEl = document.getElementById('clear-all-record-count');
+    const clearAllInput = document.getElementById('clear-all-confirm-input');
+    const btnConfirmClearAll = document.getElementById('btn-confirm-clear-all');
+    const btnCancelClearAll = document.getElementById('btn-cancel-clear-all');
+    const btnCloseClearAll = document.getElementById('btn-close-clear-all-dialog');
+
+    const isValidClearAllConfirm = (val) => {
+      const trimmed = String(val || '').trim();
+      return trimmed === 'DELETE ALL' || trimmed === 'ลบทั้งหมด';
+    };
+
+    const closeClearAllDialog = () => {
+      if (clearAllDialog?.open) clearAllDialog.close();
+      if (clearAllInput) clearAllInput.value = '';
+      if (btnConfirmClearAll) btnConfirmClearAll.disabled = true;
+    };
+
+    clearAllInput?.addEventListener('input', () => {
+      if (btnConfirmClearAll) {
+        btnConfirmClearAll.disabled = !isValidClearAllConfirm(clearAllInput.value);
+      }
+    });
+
+    btnCancelClearAll?.addEventListener('click', closeClearAllDialog);
+    btnCloseClearAll?.addEventListener('click', closeClearAllDialog);
+    clearAllDialog?.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      closeClearAllDialog();
+    });
+
     btnClearAll?.addEventListener('click', async () => {
-      if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลค่าใช้จ่าย PM ทั้งหมดในระบบ? (เพื่อเตรียมนำเข้าไฟล์ใหม่)')) return;
+      if (!clearAllDialog) return;
+      if (clearAllInput) clearAllInput.value = '';
+      if (btnConfirmClearAll) btnConfirmClearAll.disabled = true;
+      if (clearAllCountEl) clearAllCountEl.textContent = '...';
+      clearAllDialog.showModal();
+      clearAllInput?.focus();
+
       try {
-        btnClearAll.disabled = true;
-        const res = await rpcExpenses('clearAllExpenses');
+        const countRes = await rpcExpenses('listExpenses', { limit: 1, offset: 0 });
+        if (clearAllCountEl) {
+          clearAllCountEl.textContent = Number(countRes?.totalCount || 0).toLocaleString('th-TH');
+        }
+      } catch (_) {
+        if (clearAllCountEl) {
+          clearAllCountEl.textContent = String(state.table.totalCount || 0);
+        }
+      }
+    });
+
+    clearAllForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const confirmText = String(clearAllInput?.value || '').trim();
+      if (!isValidClearAllConfirm(confirmText)) return;
+
+      try {
+        if (btnConfirmClearAll) btnConfirmClearAll.disabled = true;
+        if (btnClearAll) btnClearAll.disabled = true;
+        const res = await rpcExpenses('clearAllExpenses', { confirmText });
+        closeClearAllDialog();
         showToast(`ลบข้อมูลทั้งหมดเรียบร้อยแล้ว (${res?.deletedCount || 0} รายการ)`);
         await refreshCurrentView();
       } catch (err) {
         showToast('ลบข้อมูลไม่สำเร็จ: ' + err.message, true);
+        if (btnConfirmClearAll) {
+          btnConfirmClearAll.disabled = !isValidClearAllConfirm(clearAllInput?.value);
+        }
       } finally {
-        btnClearAll.disabled = false;
+        if (btnClearAll) btnClearAll.disabled = false;
       }
     });
   }
@@ -1072,6 +1132,86 @@
   }
 
   // =========================================================================
+  // CUSTOM MODAL ACCESSIBILITY (Escape Close, Focus Trap, Focus Restore)
+  // =========================================================================
+  const CUSTOM_MODAL_IDS = ['modal-delete-range', 'modal-expense-form', 'modal-budget', 'modal-import'];
+  const MODAL_FOCUSABLE_SELECTOR = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const customModalTriggers = new WeakMap();
+
+  function getModalFocusables(modal) {
+    return Array.from(modal.querySelectorAll(MODAL_FOCUSABLE_SELECTOR)).filter(el => {
+      return el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
+    });
+  }
+
+  function getActiveCustomModal() {
+    for (const id of CUSTOM_MODAL_IDS) {
+      const m = document.getElementById(id);
+      if (m && m.style.display !== 'none') return m;
+    }
+    return null;
+  }
+
+  function openCustomModal(modal, preferredFocusEl = null) {
+    if (!modal) return;
+    if (document.activeElement && document.activeElement instanceof HTMLElement) {
+      customModalTriggers.set(modal, document.activeElement);
+    }
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      if (preferredFocusEl && !preferredFocusEl.disabled && preferredFocusEl.offsetParent !== null) {
+        preferredFocusEl.focus();
+        return;
+      }
+      const focusables = getModalFocusables(modal);
+      if (focusables.length) focusables[0].focus();
+    }, 50);
+  }
+
+  function closeCustomModal(modal) {
+    if (!modal) return;
+    modal.style.display = 'none';
+    const trigger = customModalTriggers.get(modal);
+    customModalTriggers.delete(modal);
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+      trigger.focus();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('dialog-clear-all-expenses')?.open) return;
+    const activeModal = getActiveCustomModal();
+    if (!activeModal) return;
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeCustomModal(activeModal);
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusables = getModalFocusables(activeModal);
+      if (!focusables.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  });
+
+  // =========================================================================
   // MODAL 1: IMPORT SAP FILE (ZLPMRP71EXP.XLS)
   // =========================================================================
   function setupImportModal() {
@@ -1086,10 +1226,10 @@
 
     btnOpen?.addEventListener('click', () => {
       resetImportModal();
-      modal.style.display = 'flex';
+      openCustomModal(modal, btnBrowse);
     });
 
-    const closeModal = () => { modal.style.display = 'none'; };
+    const closeModal = () => { closeCustomModal(modal); };
     btnClose?.addEventListener('click', closeModal);
     btnCancel?.addEventListener('click', closeModal);
 
@@ -1442,7 +1582,7 @@
       }
 
       showToast(`นำเข้าสำเร็จ ${totalImported.toLocaleString()} รายการ (เชื่อมโยงเครื่องจักรอัตโนมัติ)`);
-      document.getElementById('modal-import').style.display = 'none';
+      closeCustomModal(document.getElementById('modal-import'));
       await refreshCurrentView();
     } catch (err) {
       console.error('Import failed:', err);
@@ -1467,11 +1607,11 @@
     const btnSave = document.getElementById('btn-save-budgets');
 
     btnOpen?.addEventListener('click', async () => {
-      modal.style.display = 'flex';
+      openCustomModal(modal, selectYear);
       await loadBudgetLines(selectYear?.value || '2026');
     });
 
-    const closeModal = () => { modal.style.display = 'none'; };
+    const closeModal = () => { closeCustomModal(modal); };
     btnClose?.addEventListener('click', closeModal);
     btnCancel?.addEventListener('click', closeModal);
 
@@ -1550,7 +1690,7 @@
     try {
       await rpcExpenses('saveBudgets', { year, budgets });
       showToast('บันทึกงบประมาณประจำปีเรียบร้อย');
-      document.getElementById('modal-budget').style.display = 'none';
+      closeCustomModal(document.getElementById('modal-budget'));
       if (state.activeTab === 'dashboard') {
         refreshDashboard();
       }
@@ -1592,7 +1732,7 @@
 
     btnOpenAdd?.addEventListener('click', () => openExpenseFormModal(null));
 
-    const closeModal = () => { modal.style.display = 'none'; };
+    const closeModal = () => { closeCustomModal(modal); };
     btnClose?.addEventListener('click', closeModal);
     btnCancel?.addEventListener('click', closeModal);
 
@@ -1644,7 +1784,7 @@
       if (amountInput) amountInput.value = '0';
     }
 
-    modal.style.display = 'flex';
+    openCustomModal(modal, dateInput);
   }
 
   let isSavingExpense = false;
@@ -1696,7 +1836,7 @@
     try {
       await rpcExpenses('saveExpense', payload);
       showToast(id ? 'บันทึกการแก้ไขเรียบร้อย' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อย');
-      document.getElementById('modal-expense-form').style.display = 'none';
+      closeCustomModal(document.getElementById('modal-expense-form'));
       await refreshCurrentView();
     } catch (err) {
       showToast('ไม่สามารถบันทึกได้: ' + err.message, true);
@@ -1724,7 +1864,7 @@
     let previewAmount = 0;
 
     const closeModal = () => {
-      if (modal) modal.style.display = 'none';
+      closeCustomModal(modal);
     };
 
     btnOpen?.addEventListener('click', () => {
@@ -1746,7 +1886,7 @@
         selectDept.value = state.table.deptId || '';
       }
 
-      modal.style.display = 'flex';
+      openCustomModal(modal, inputStart);
       checkPreview();
     });
 
