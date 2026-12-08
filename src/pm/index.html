@@ -99,8 +99,11 @@
       </div>
     </section>
 
+    <!-- Main Content Views -->
+    <main class="pm-main">
+
     <!-- Main Content View 1: Form View -->
-    <main id="view-form-container" class="pm-view-section" style="display:none;">
+    <section id="view-form-container" class="pm-view-section" style="display:none;">
       <div class="pm-card form-card">
         
         <!-- Compact Status & Meta Ribbon -->
@@ -198,9 +201,9 @@
             <tfoot>
               <tr class="table-summary-row">
                 <td colspan="4" class="summary-label"><strong>รวมทั้งสิ้นในไลน์:</strong></td>
-                <td class="col-budget"><strong id="summary-total-budget">฿0.00</strong></td>
-                <td class="col-used"><strong id="summary-total-used">฿0.00</strong></td>
-                <td class="col-status"><span id="summary-budget-diff" class="summary-diff-badge">-</span></td>
+                <td class="col-budget" data-label="งบประมาณรวม"><strong id="summary-total-budget">฿0.00</strong></td>
+                <td class="col-used" data-label="ยอดใช้รวม"><strong id="summary-total-used">฿0.00</strong></td>
+                <td class="col-status" data-label="สถานะงบ"><span id="summary-budget-diff" class="summary-diff-badge">-</span></td>
               </tr>
             </tfoot>
           </table>
@@ -224,10 +227,10 @@
         </div>
 
       </div>
-    </main>
+    </section>
 
     <!-- Main Content View 2: 5-Round Matrix Overview -->
-    <main id="view-matrix-container" class="pm-view-section">
+    <section id="view-matrix-container" class="pm-view-section">
       <div class="pm-card matrix-card">
         <div class="matrix-card-header">
           <div class="matrix-header-inline">
@@ -263,6 +266,8 @@
           </table>
         </div>
       </div>
+    </section>
+
     </main>
 
   </div>

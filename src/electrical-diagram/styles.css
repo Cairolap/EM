@@ -2345,6 +2345,28 @@ a.el-table-code-link:hover {
   font-size: 13px;
 }
 
+.el-load-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 13.5px;
+  box-shadow: var(--el-shadow-sm);
+}
+.el-load-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
 /* Circuit Builder Section */
 .el-circuit-builder-section {
   margin-top: 6px;
@@ -2536,7 +2558,7 @@ a.el-table-code-link:hover {
     grid-template-columns: 1fr;
   }
   .el-diagram-viewport {
-    height: 560px;
+    height: clamp(320px, calc(100dvh - 210px), 520px);
   }
   /* Prevent mobile browsers (iOS Safari / Chrome Mobile) from auto-zooming on input focus */
   input,

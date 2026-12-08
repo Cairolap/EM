@@ -1048,7 +1048,7 @@ body {
 /* Responsive */
 @media (max-width: 768px) {
   .pm-app-container {
-    padding: 16px 12px;
+    padding: 12px 10px 28px;
   }
 
   .header-main-row {
@@ -1073,6 +1073,38 @@ body {
   .filter-field,
   .filter-field-year {
     width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-field .select-wrapper,
+  .filter-field .form-select {
+    flex: 1;
+    width: 100%;
+  }
+
+  .pm-rounds-bar {
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px solid var(--pm-border-subtle);
+    padding-top: 8px;
+  }
+
+  .ribbon-meta-fields {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .meta-inline-item {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .meta-inline-notes input {
+    width: 100%;
+    flex: 1;
   }
 
   .form-toolbar {
@@ -1086,6 +1118,10 @@ body {
     justify-content: space-between;
   }
 
+  .search-box {
+    width: 100%;
+  }
+
   .search-box input {
     width: 100%;
   }
@@ -1094,9 +1130,164 @@ body {
     width: 100%;
   }
 
+  .bulk-fill-group {
+    width: 100%;
+  }
+
+  .bulk-order-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Remove rigid max-height on mobile and switch .pm-table to card-row layout */
+  .table-container {
+    max-height: none;
+    min-height: 0;
+    overflow-x: visible;
+  }
+
+  .pm-table,
+  .pm-table tbody,
+  .pm-table tfoot,
+  .pm-table tr,
+  .pm-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pm-table thead {
+    display: none;
+  }
+
+  .pm-table tbody {
+    padding: 8px 10px;
+  }
+
+  .pm-table tbody tr {
+    background: var(--pm-bg-surface);
+    border: 1px solid var(--pm-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pm-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .pm-table tbody tr:hover {
+    background: var(--pm-bg-surface);
+  }
+
+  .pm-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--pm-border-subtle);
+    text-align: right;
+  }
+
+  .pm-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .pm-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 20px 8px;
+    border-bottom: none;
+  }
+
+  .pm-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--pm-ink-secondary);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .pm-table tbody td.col-name {
+    align-items: flex-start;
+    word-break: break-word;
+  }
+
+  /* Stack inline inputs cleanly on 360px phones */
+  .pm-table tbody td.col-order,
+  .pm-table tbody td.col-budget {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 4px;
+    padding: 8px 0;
+  }
+
+  .pm-table tbody td.col-order .input-order-no,
+  .pm-table tbody td.col-budget .input-machine-budget {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .pm-table tbody td.col-budget .budget-input-wrapper {
+    width: 100%;
+  }
+
+  /* Matrix table mobile card tweaks */
+  .matrix-table tbody td.matrix-round-cell {
+    text-align: right;
+    padding: 6px 0;
+  }
+
+  .matrix-table .matrix-badge {
+    min-width: 110px;
+  }
+
+  /* Summary footer card on mobile */
+  .pm-table tfoot {
+    padding: 0 10px 10px;
+  }
+
+  .pm-table tfoot .table-summary-row {
+    border: 1px solid var(--pm-border);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+  }
+
+  .pm-table tfoot .table-summary-row td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100% !important;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--pm-border-subtle);
+  }
+
+  .pm-table tfoot .table-summary-row td:last-child {
+    border-bottom: none;
+  }
+
+  .pm-table tfoot .table-summary-row td.summary-label {
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .pm-table tfoot .table-summary-row td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--pm-ink-secondary);
+  }
+
   .form-card-footer {
     flex-direction: column;
     align-items: stretch;
+    padding: 14px 12px;
   }
 
   .footer-buttons {

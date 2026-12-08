@@ -195,6 +195,14 @@
         <p>กำลังเชื่อมต่อและโหลดข้อมูล Air Cooling...</p>
       </div>
 
+      <!-- Error State -->
+      <div id="ac-error-state" class="ac-error-state" style="display: none;" role="alert">
+        <div class="error-icon" aria-hidden="true">⚠️</div>
+        <h3>ไม่สามารถโหลดข้อมูล Air Cooling ได้</h3>
+        <p id="ac-error-message" class="error-desc">เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์</p>
+        <button type="button" id="btn-retry-load" class="btn btn-primary">ลองใหม่ (Retry)</button>
+      </div>
+
       <!-- Pagination / Summary Bar -->
       <footer class="ac-table-footer">
         <div class="footer-summary" id="ac-footer-summary">

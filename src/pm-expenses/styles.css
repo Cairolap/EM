@@ -1348,21 +1348,155 @@ html, body {
   .exp-app-container {
     padding: 14px 10px 40px 10px;
   }
+  .header-main-row {
+    align-items: stretch;
+  }
+  .view-toggle-group {
+    width: 100%;
+  }
+  .view-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
   .form-grid {
     grid-template-columns: 1fr;
   }
   .dash-filter-strip {
     flex-direction: column;
     align-items: stretch;
+    padding: 12px;
   }
   .date-range-filter-group {
     justify-content: space-between;
   }
-  .card-toolbar-header, .table-filter-bar {
+  .dash-date-input {
+    flex: 1;
+    min-width: 0;
+  }
+  .quick-period-pills {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .card-toolbar-header,
+  .table-filter-bar,
+  .breakdown-header {
     padding: 12px 14px;
+  }
+  .filter-bar-left {
+    min-width: 0;
+    width: 100%;
   }
   .search-input-box {
     max-width: 100%;
+  }
+  .breakdown-search-filters {
+    width: 100%;
+  }
+  .search-input-box-sm {
+    width: 100%;
+  }
+  .search-input-box-sm input {
+    width: 100%;
+  }
+  .breakdown-status-filter-pills {
+    flex-wrap: wrap;
+  }
+
+  /* Mobile card fallback for Main Expenses Table & Line Breakdown Table (zero right-edge clipping at 360px) */
+  #expenses-main-table,
+  #expenses-main-table tbody,
+  #expenses-main-table tr,
+  #expenses-main-table td,
+  .breakdown-table,
+  .breakdown-table tbody,
+  .breakdown-table tr,
+  .breakdown-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #expenses-main-table thead,
+  .breakdown-table thead {
+    display: none;
+  }
+
+  #expenses-main-table tbody,
+  .breakdown-table tbody {
+    padding: 8px 10px;
+  }
+
+  #expenses-main-table tbody tr,
+  .breakdown-table tbody tr {
+    background: var(--exp-bg-card);
+    border: 1px solid var(--exp-border);
+    border-radius: var(--exp-radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--exp-shadow-sm);
+  }
+
+  #expenses-main-table tbody tr:last-child,
+  .breakdown-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  #expenses-main-table tbody td,
+  .breakdown-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--exp-border-light);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  #expenses-main-table tbody td:last-child,
+  .breakdown-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  #expenses-main-table tbody td[colspan],
+  .breakdown-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 20px 8px;
+    border-bottom: none;
+  }
+
+  #expenses-main-table tbody td[data-label]::before,
+  .breakdown-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--exp-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  #expenses-main-table tbody td.td-check {
+    width: 100% !important;
+    text-align: right;
+  }
+
+  #expenses-main-table tbody td .row-actions {
+    justify-content: flex-end;
+  }
+
+  .breakdown-table .mini-progress-track {
+    width: 72px;
   }
 }
 

@@ -3,6 +3,7 @@
 
   let allUsers = [];
   let currentTargetUserId = null;
+  let isUserFormDirty = false;
 
   // Granular Permissions State for Modal
   let currentPerms = {
@@ -131,14 +132,32 @@
   }
 
   async function loadUsers() {
+    const tbody = document.getElementById('user-table-body');
+    if (tbody) {
+      tbody.innerHTML = `<tr class="table-state-row"><td colspan="6" class="loading-state">กำลังโหลดข้อมูลผู้ใช้และผังสิทธิ์...</td></tr>`;
+    }
     try {
       allUsers = await rpcUsers('listUsers');
       renderStats();
       renderTable();
     } catch (err) {
       showToast(err.message, true);
-      const tbody = document.getElementById('user-table-body');
-      if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#dc2626;padding:32px;font-weight:600">${escapeHtml(err.message)}</td></tr>`;
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr class="table-state-row">
+            <td colspan="6">
+              <div class="error-state-box" role="alert">
+                <div class="error-state-icon" aria-hidden="true">⚠️</div>
+                <div class="error-state-title">ไม่สามารถโหลดรายชื่อผู้ใช้งานได้</div>
+                <div class="error-state-desc">${escapeHtml(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อระบบ')}</div>
+                <button type="button" id="btn-retry-users" class="btn btn-primary btn-sm">ลองใหม่</button>
+              </div>
+            </td>
+          </tr>
+        `;
+        const btnRetry = document.getElementById('btn-retry-users');
+        if (btnRetry) btnRetry.onclick = loadUsers;
+      }
     }
   }
 
@@ -197,7 +216,7 @@
     document.getElementById('filter-count').textContent = filtered.length;
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:36px">ไม่พบข้อมูลผู้ใช้งานที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
+      tbody.innerHTML = `<tr class="table-state-row"><td colspan="6" style="text-align:center;color:#64748b;padding:36px">ไม่พบข้อมูลผู้ใช้งานที่ตรงกับเงื่อนไขการค้นหา</td></tr>`;
       return;
     }
 
@@ -259,7 +278,7 @@
 
       return `
         <tr>
-          <td>
+          <td class="td-user" data-label="ผู้ใช้งาน">
             <div class="user-identity-cell">
               <div class="user-avatar ${avatarClass}">${escapeHtml(initialChar)}</div>
               <div class="user-names">
@@ -271,8 +290,8 @@
               </div>
             </div>
           </td>
-          <td>${typeBadge}</td>
-          <td>
+          <td class="td-type" data-label="ประเภทบัญชี">${typeBadge}</td>
+          <td class="td-perms" data-label="สิทธิ์การใช้งาน">
             <div class="perm-matrix-cell">
               <div>${rolePill}</div>
               <div class="perm-chips-grid">
@@ -281,9 +300,9 @@
               </div>
             </div>
           </td>
-          <td style="text-align:center">${delBadge}</td>
-          <td style="text-align:center">${statusBadge}</td>
-          <td style="text-align:right">
+          <td class="td-delete" data-label="สิทธิ์ลบ" style="text-align:center">${delBadge}</td>
+          <td class="td-status" data-label="สถานะ" style="text-align:center">${statusBadge}</td>
+          <td class="td-actions" data-label="การจัดการ" style="text-align:right">
             <div class="action-cell">
               <button class="action-btn btn-edit-action btn-edit" data-id="${u.id}" title="แก้ไขข้อมูลและสิทธิ์">✏️ สิทธิ์</button>
               <button class="action-btn btn-reset-action btn-reset" data-id="${u.id}" data-user="${u.username}" title="รีเซ็ตรหัสผ่านเป็น 1234">🔑 1234</button>
@@ -345,6 +364,7 @@
     const template = ROLE_PRESETS[presetName];
     if (!template) return;
     currentPerms = { ...template };
+    isUserFormDirty = true;
     syncPermsUI();
     showToast(`ปรับใช้แม่แบบ: ${getPresetLabel(presetName)} แล้ว`);
   }
@@ -365,6 +385,7 @@
     MODULE_KEYS.forEach(k => {
       currentPerms[k] = value;
     });
+    isUserFormDirty = true;
     syncPermsUI();
     showToast(value === 'write' ? 'ให้สิทธิ์แก้ไขทุกโมดูลแล้ว' : value === 'read' ? 'ให้สิทธิ์ดูได้ทุกโมดูลแล้ว' : 'ปิดการเข้าถึงทุกโมดูลแล้ว');
   }
@@ -400,14 +421,24 @@
     }, 50);
   }
 
-  function closeModalEl(modal) {
-    if (!modal) return;
+  function closeModalEl(modal, { force = false } = {}) {
+    if (!modal) return false;
+    const userModal = document.getElementById('modal-user');
+    if (modal === userModal && !force && isUserFormDirty) {
+      if (!window.confirm('คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างหรือไม่?')) {
+        return false;
+      }
+    }
     modal.style.display = 'none';
+    if (modal === userModal) {
+      isUserFormDirty = false;
+    }
     const trigger = modalTriggerMap.get(modal);
     modalTriggerMap.delete(modal);
     if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
       trigger.focus();
     }
+    return true;
   }
 
   document.addEventListener('keydown', (e) => {
@@ -459,6 +490,7 @@
     // Default to tech permissions
     currentPerms = { ...ROLE_PRESETS.tech };
     syncPermsUI();
+    isUserFormDirty = false;
 
     openModalEl(document.getElementById('modal-user'), document.getElementById('u-username'));
   }
@@ -504,6 +536,7 @@
     };
 
     syncPermsUI();
+    isUserFormDirty = false;
     openModalEl(document.getElementById('modal-user'), document.getElementById('u-display-name'));
   }
 
@@ -547,7 +580,10 @@
       container.querySelectorAll('.seg-btn').forEach(btn => {
         btn.onclick = () => {
           const val = btn.getAttribute('data-val');
-          currentPerms[key] = val;
+          if (currentPerms[key] !== val) {
+            currentPerms[key] = val;
+            isUserFormDirty = true;
+          }
           syncPermsUI();
         };
       });
@@ -610,7 +646,8 @@
         await rpcUsers('createUser', { username, password, displayName, role, userType, expiresAt, permissions });
         showToast('สร้างผู้ใช้งานใหม่เรียบร้อยแล้ว');
       }
-      closeModalEl(document.getElementById('modal-user'));
+      isUserFormDirty = false;
+      closeModalEl(document.getElementById('modal-user'), { force: true });
       loadUsers();
     } catch (err) {
       showToast(err.message, true);
@@ -634,6 +671,27 @@
   document.getElementById('u-type').onchange = (e) => {
     document.getElementById('group-expiry').style.display = e.target.value === 'temporary' ? 'block' : 'none';
   };
+
+  // Dirty tracking on user modal form
+  const formUser = document.getElementById('form-user');
+  if (formUser) {
+    const markUserFormDirty = () => {
+      const userModal = document.getElementById('modal-user');
+      if (userModal && userModal.style.display !== 'none') {
+        isUserFormDirty = true;
+      }
+    };
+    formUser.addEventListener('input', markUserFormDirty);
+    formUser.addEventListener('change', markUserFormDirty);
+  }
+
+  window.addEventListener('beforeunload', (e) => {
+    const userModal = document.getElementById('modal-user');
+    if (userModal && userModal.style.display !== 'none' && isUserFormDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   // Close modals
   document.getElementById('btn-create-user').onclick = openCreateModal;

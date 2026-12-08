@@ -769,8 +769,8 @@ body {
 .badge-overdue { background: var(--danger); }
 .badge-reported { background: var(--purple); }
 
-/* Empty & Loading States */
-.ac-empty-state, .ac-loading-state {
+/* Empty, Loading & Error States */
+.ac-empty-state, .ac-loading-state, .ac-error-state {
   padding: 60px 20px;
   text-align: center;
   display: flex;
@@ -779,15 +779,19 @@ body {
   gap: 12px;
 }
 
-.empty-icon {
+.empty-icon, .error-icon {
   font-size: 3rem;
   line-height: 1;
 }
 
-.empty-desc {
+.empty-desc, .error-desc {
   color: var(--ink-secondary);
   font-size: 0.86rem;
-  max-width: 400px;
+  max-width: 420px;
+}
+
+.ac-error-state h3 {
+  color: var(--danger);
 }
 
 .spinner {

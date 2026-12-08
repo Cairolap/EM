@@ -1170,7 +1170,7 @@ body {
 /* Responsive */
 @media (max-width: 768px) {
   .pm-app-container {
-    padding: 16px 12px;
+    padding: 12px 10px 28px;
   }
 
   .header-main-row {
@@ -1195,6 +1195,38 @@ body {
   .filter-field,
   .filter-field-year {
     width: 100%;
+    justify-content: space-between;
+  }
+
+  .filter-field .select-wrapper,
+  .filter-field .form-select {
+    flex: 1;
+    width: 100%;
+  }
+
+  .pm-rounds-bar {
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px solid var(--pm-border-subtle);
+    padding-top: 8px;
+  }
+
+  .ribbon-meta-fields {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .meta-inline-item {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .meta-inline-notes input {
+    width: 100%;
+    flex: 1;
   }
 
   .form-toolbar {
@@ -1208,6 +1240,10 @@ body {
     justify-content: space-between;
   }
 
+  .search-box {
+    width: 100%;
+  }
+
   .search-box input {
     width: 100%;
   }
@@ -1216,9 +1252,164 @@ body {
     width: 100%;
   }
 
+  .bulk-fill-group {
+    width: 100%;
+  }
+
+  .bulk-order-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Remove rigid max-height on mobile and switch .pm-table to card-row layout */
+  .table-container {
+    max-height: none;
+    min-height: 0;
+    overflow-x: visible;
+  }
+
+  .pm-table,
+  .pm-table tbody,
+  .pm-table tfoot,
+  .pm-table tr,
+  .pm-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .pm-table thead {
+    display: none;
+  }
+
+  .pm-table tbody {
+    padding: 8px 10px;
+  }
+
+  .pm-table tbody tr {
+    background: var(--pm-bg-surface);
+    border: 1px solid var(--pm-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pm-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .pm-table tbody tr:hover {
+    background: var(--pm-bg-surface);
+  }
+
+  .pm-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--pm-border-subtle);
+    text-align: right;
+  }
+
+  .pm-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .pm-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 20px 8px;
+    border-bottom: none;
+  }
+
+  .pm-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--pm-ink-secondary);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .pm-table tbody td.col-name {
+    align-items: flex-start;
+    word-break: break-word;
+  }
+
+  /* Stack inline inputs cleanly on 360px phones */
+  .pm-table tbody td.col-order,
+  .pm-table tbody td.col-budget {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: 4px;
+    padding: 8px 0;
+  }
+
+  .pm-table tbody td.col-order .input-order-no,
+  .pm-table tbody td.col-budget .input-machine-budget {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .pm-table tbody td.col-budget .budget-input-wrapper {
+    width: 100%;
+  }
+
+  /* Matrix table mobile card tweaks */
+  .matrix-table tbody td.matrix-round-cell {
+    text-align: right;
+    padding: 6px 0;
+  }
+
+  .matrix-table .matrix-badge {
+    min-width: 110px;
+  }
+
+  /* Summary footer card on mobile */
+  .pm-table tfoot {
+    padding: 0 10px 10px;
+  }
+
+  .pm-table tfoot .table-summary-row {
+    border: 1px solid var(--pm-border);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+  }
+
+  .pm-table tfoot .table-summary-row td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100% !important;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--pm-border-subtle);
+  }
+
+  .pm-table tfoot .table-summary-row td:last-child {
+    border-bottom: none;
+  }
+
+  .pm-table tfoot .table-summary-row td.summary-label {
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .pm-table tfoot .table-summary-row td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--pm-ink-secondary);
+  }
+
   .form-card-footer {
     flex-direction: column;
     align-items: stretch;
+    padding: 14px 12px;
   }
 
   .footer-buttons {
@@ -1987,8 +2178,11 @@ html, body {
       </div>
     </section>
 
+    <!-- Main Content Views -->
+    <main class="pm-main">
+
     <!-- Main Content View 1: Form View -->
-    <main id="view-form-container" class="pm-view-section" style="display:none;">
+    <section id="view-form-container" class="pm-view-section" style="display:none;">
       <div class="pm-card form-card">
         
         <!-- Compact Status & Meta Ribbon -->
@@ -2086,9 +2280,9 @@ html, body {
             <tfoot>
               <tr class="table-summary-row">
                 <td colspan="4" class="summary-label"><strong>รวมทั้งสิ้นในไลน์:</strong></td>
-                <td class="col-budget"><strong id="summary-total-budget">฿0.00</strong></td>
-                <td class="col-used"><strong id="summary-total-used">฿0.00</strong></td>
-                <td class="col-status"><span id="summary-budget-diff" class="summary-diff-badge">-</span></td>
+                <td class="col-budget" data-label="งบประมาณรวม"><strong id="summary-total-budget">฿0.00</strong></td>
+                <td class="col-used" data-label="ยอดใช้รวม"><strong id="summary-total-used">฿0.00</strong></td>
+                <td class="col-status" data-label="สถานะงบ"><span id="summary-budget-diff" class="summary-diff-badge">-</span></td>
               </tr>
             </tfoot>
           </table>
@@ -2112,10 +2306,10 @@ html, body {
         </div>
 
       </div>
-    </main>
+    </section>
 
     <!-- Main Content View 2: 5-Round Matrix Overview -->
-    <main id="view-matrix-container" class="pm-view-section">
+    <section id="view-matrix-container" class="pm-view-section">
       <div class="pm-card matrix-card">
         <div class="matrix-card-header">
           <div class="matrix-header-inline">
@@ -2151,6 +2345,8 @@ html, body {
           </table>
         </div>
       </div>
+    </section>
+
     </main>
 
   </div>
@@ -3632,7 +3828,8 @@ html, body {
     cycleData: null,
     searchQuery: '',
     currentTab: 'matrix', // 'form' or 'matrix'
-    isSaving: false
+    isSaving: false,
+    isDirty: false
   };
 
   // Toast Helper
@@ -3749,21 +3946,42 @@ html, body {
       else loadCycleData();
     });
 
-    // Month change
+    // Month, Plan Date, Notes change -> mark dirty
     document.getElementById('input-target-month')?.addEventListener('input', (e) => {
       const label = document.getElementById('text-thai-month');
       if (label) label.textContent = formatThaiMonth(e.target.value);
+      state.isDirty = true;
+    });
+    document.getElementById('input-plan-date')?.addEventListener('change', () => {
+      state.isDirty = true;
+    });
+    document.getElementById('input-cycle-notes')?.addEventListener('input', () => {
+      state.isDirty = true;
     });
 
-    // Search filter
+    // Warn before leaving page with unsaved inline edits
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Search filter (debounced 200ms)
     const searchInput = document.getElementById('input-machine-search');
     const clearSearchBtn = document.getElementById('btn-clear-search');
+    let searchDebounceTimer = null;
     searchInput?.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value.trim().toLowerCase();
-      if (clearSearchBtn) clearSearchBtn.style.display = state.searchQuery ? 'block' : 'none';
-      renderMachinesTable();
+      const rawVal = e.target.value;
+      if (clearSearchBtn) clearSearchBtn.style.display = rawVal.trim() ? 'block' : 'none';
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.searchQuery = rawVal.trim().toLowerCase();
+        renderMachinesTable();
+      }, 200);
     });
     clearSearchBtn?.addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
       if (searchInput) searchInput.value = '';
       state.searchQuery = '';
       if (clearSearchBtn) clearSearchBtn.style.display = 'none';
@@ -3936,6 +4154,7 @@ html, body {
       if (reqSeq !== cycleLoadSeq) return;
 
       state.cycleData = data;
+      state.isDirty = false;
       if (saveBtn) saveBtn.disabled = false;
       renderRoundsNavigation();
       renderFormHeader();
@@ -4084,12 +4303,12 @@ html, body {
 
       return `
         <tr data-machine-id="${m.machineId}">
-          <td class="col-num">${idx + 1}</td>
-          <td class="col-code">
+          <td class="col-num" data-label="#">${idx + 1}</td>
+          <td class="col-code" data-label="รหัสเครื่องจักร">
             <strong>${escapeHtml(m.machineCode)}</strong>
           </td>
-          <td class="col-name">${escapeHtml(m.machineName)}</td>
-          <td class="col-order">
+          <td class="col-name" data-label="ชื่อเต็ม">${escapeHtml(m.machineName)}</td>
+          <td class="col-order" data-label="Order No.">
             <input 
               type="text" 
               class="input-order-no ${isFilled ? 'filled' : ''}" 
@@ -4099,7 +4318,7 @@ html, body {
               autocomplete="off"
             />
           </td>
-          <td class="col-budget">
+          <td class="col-budget" data-label="งบประมาณ">
             <div class="budget-input-wrapper">
               <span class="currency-prefix">฿</span>
               <input 
@@ -4114,10 +4333,10 @@ html, body {
               />
             </div>
           </td>
-          <td class="col-used">
+          <td class="col-used" data-label="ยอดที่ใช้ (คชจ. PM)">
             ${expenseDisplay}
           </td>
-          <td class="col-status">
+          <td class="col-status" data-label="สถานะ">
             ${statusBadge}
           </td>
         </tr>
@@ -4136,6 +4355,7 @@ html, body {
         }
         if (val) e.target.classList.add('filled');
         else e.target.classList.remove('filled');
+        state.isDirty = true;
         updateProgressCounter();
         refreshRowStatus(e.target.closest('tr'), machine);
       });
@@ -4149,6 +4369,7 @@ html, body {
         if (machine) {
           machine.budgetAmount = val;
         }
+        state.isDirty = true;
         updateSummaryRow();
         refreshRowStatus(e.target.closest('tr'), machine);
       });
@@ -4247,6 +4468,7 @@ html, body {
       m.orderNo = val;
       m.isFilled = true;
     });
+    state.isDirty = true;
 
     renderMachinesTable();
     showToast(`อัปเดต Order No. "${val}" ให้ทุกเครื่องเรียบร้อย`);
@@ -4312,6 +4534,7 @@ html, body {
       };
 
       const result = await rpcPM('saveOrders', payload);
+      state.isDirty = false;
       showToast(`บันทึก Order No. และงบประมาณสำเร็จ (${result.savedCount} เครื่อง)`);
       await loadCycleData();
     } catch (err) {
@@ -4351,15 +4574,15 @@ html, body {
         tbody.innerHTML = list.map(item => {
           return `
             <tr>
-              <td class="col-line"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
-              <td class="col-dept">${escapeHtml(item.deptName)}</td>
-              <td class="col-machines-count text-center">${item.totalMachines}</td>
+              <td class="col-line" data-label="สายการผลิต"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
+              <td class="col-dept" data-label="แผนก">${escapeHtml(item.deptName)}</td>
+              <td class="col-machines-count text-center" data-label="จำนวนเครื่อง">${item.totalMachines}</td>
               ${item.rounds.map(r => {
                 const isComplete = r.isComplete;
                 const isPartial = !isComplete && r.filledCount > 0;
                 const monthDisplay = r.targetMonth ? formatThaiMonth(r.targetMonth).split(' ')[0] : '-';
                 return `
-                  <td class="matrix-round-cell">
+                  <td class="matrix-round-cell" data-label="รอบที่ ${r.roundNo}">
                     <button 
                       type="button" 
                       class="matrix-badge ${isComplete ? 'complete' : isPartial ? 'partial' : ''}" 

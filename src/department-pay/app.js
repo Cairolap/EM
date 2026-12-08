@@ -28,10 +28,50 @@
     filterMode: 'ALL',
     searchQuery: '',
     draggingItemId: null,
-    detailItemId: null
+    detailItemId: null,
+    itemFormDirty: false,
+    budgetFormDirty: false
   };
 
   const $ = (id) => document.getElementById(id);
+
+  function debounce(fn, wait = 200) {
+    let timer = null;
+    const debounced = (...args) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        fn(...args);
+      }, wait);
+    };
+    debounced.cancel = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+    return debounced;
+  }
+
+  function showLoadError(message) {
+    const el = $('dp-load-error');
+    if (!el) return;
+    el.innerHTML = `
+      <div class="dp-load-error-msg">
+        <span>⚠️ ไม่สามารถโหลดข้อมูลค่าใช้จ่ายแผนกได้: ${escapeHtml(message || 'กรุณาลองใหม่อีกครั้ง')}</span>
+      </div>
+      <button type="button" id="btn-dp-retry" class="btn btn-primary btn-sm">ลองใหม่</button>
+    `;
+    el.style.display = 'flex';
+    $('btn-dp-retry')?.addEventListener('click', () => loadPlan());
+  }
+
+  function hideLoadError() {
+    const el = $('dp-load-error');
+    if (!el) return;
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
 
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -113,6 +153,7 @@
   let loadPlanSeq = 0;
   async function loadPlan() {
     const reqSeq = ++loadPlanSeq;
+    hideLoadError();
     try {
       const qs = new URLSearchParams();
       if (state.startMonth) qs.set('startMonth', state.startMonth);
@@ -143,7 +184,9 @@
       renderTable();
       populateMonthSelects();
     } catch (err) {
+      if (reqSeq !== loadPlanSeq) return;
       console.error('Failed to load Department Pay plan:', err);
+      showLoadError(err?.message || 'การเชื่อมต่อเซิร์ฟเวอร์ขัดข้อง');
     }
   }
 
@@ -615,9 +658,19 @@
       $('item-remark').value = '';
     }
 
+    state.itemFormDirty = false;
     updateItemBudgetPreview();
     modal.showModal();
     setTimeout(() => $('item-description')?.focus(), 30);
+  }
+
+  function requestCloseItemModal() {
+    if (state.itemFormDirty) {
+      if (!confirm('มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างนี้หรือไม่?')) return false;
+    }
+    state.itemFormDirty = false;
+    $('modal-dp-item')?.close();
+    return true;
   }
 
   function updateItemBudgetPreview() {
@@ -696,9 +749,11 @@
         $('item-file-url').value = '';
         $('item-remark').value = '';
         $('item-is-urgent').checked = false;
+        state.itemFormDirty = false;
         updateItemBudgetPreview();
         $('item-description')?.focus();
       } else {
+        state.itemFormDirty = false;
         $('modal-dp-item').close();
       }
     } catch (err) {
@@ -742,7 +797,17 @@
     syncBudgetModalMonthFields(selectedYm);
 
     $('budget-form-error').style.display = 'none';
+    state.budgetFormDirty = false;
     $('modal-dp-budget').showModal();
+  }
+
+  function requestCloseBudgetModal() {
+    if (state.budgetFormDirty) {
+      if (!confirm('มีการเปลี่ยนแปลงงบประมาณที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างนี้หรือไม่?')) return false;
+    }
+    state.budgetFormDirty = false;
+    $('modal-dp-budget')?.close();
+    return true;
   }
 
   function syncBudgetModalMonthFields(ym) {
@@ -780,6 +845,7 @@
         payload.note = note;
       }
       await rpcWrite('saveBudget', payload);
+      state.budgetFormDirty = false;
       $('modal-dp-budget').close();
       await loadPlan();
     } catch (err) {
@@ -921,19 +987,23 @@
       });
     });
 
-    // Search box
+    // Search box (debounced 200ms)
     const searchInput = $('dp-search-input');
     const searchClear = $('dp-search-clear');
+    const debouncedSearch = debounce(() => {
+      state.searchQuery = searchInput ? searchInput.value.trim() : '';
+      renderBoard();
+      renderTable();
+    }, 200);
     if (searchInput) {
       searchInput.addEventListener('input', () => {
-        state.searchQuery = searchInput.value.trim();
-        if (searchClear) searchClear.style.display = state.searchQuery ? 'inline-block' : 'none';
-        renderBoard();
-        renderTable();
+        if (searchClear) searchClear.style.display = searchInput.value.trim() ? 'inline-block' : 'none';
+        debouncedSearch();
       });
     }
     if (searchClear) {
       searchClear.addEventListener('click', () => {
+        debouncedSearch.cancel();
         searchInput.value = '';
         state.searchQuery = '';
         searchClear.style.display = 'none';
@@ -951,19 +1021,52 @@
       if (id) openItemModal(id);
     });
 
-    // Item Modal events
-    $('btn-close-item-modal')?.addEventListener('click', () => $('modal-dp-item').close());
-    $('btn-cancel-item-modal')?.addEventListener('click', () => $('modal-dp-item').close());
+    // Item Modal events (with isDirty guard)
+    $('btn-close-item-modal')?.addEventListener('click', requestCloseItemModal);
+    $('btn-cancel-item-modal')?.addEventListener('click', requestCloseItemModal);
+    $('modal-dp-item')?.addEventListener('cancel', (e) => {
+      if (state.itemFormDirty) {
+        e.preventDefault();
+        requestCloseItemModal();
+      }
+    });
+    const markItemDirty = (e) => {
+      if (e.target && e.target.id === 'item-continuous-add') return;
+      state.itemFormDirty = true;
+    };
+    $('form-dp-item')?.addEventListener('input', markItemDirty);
+    $('form-dp-item')?.addEventListener('change', markItemDirty);
     $('form-dp-item')?.addEventListener('submit', submitItemForm);
     $('item-year-month')?.addEventListener('change', updateItemBudgetPreview);
     $('item-price')?.addEventListener('input', updateItemBudgetPreview);
 
-    // Budget Modal events
-    $('btn-close-budget-modal')?.addEventListener('click', () => $('modal-dp-budget').close());
-    $('btn-cancel-budget-modal')?.addEventListener('click', () => $('modal-dp-budget').close());
+    // Budget Modal events (with isDirty guard)
+    $('btn-close-budget-modal')?.addEventListener('click', requestCloseBudgetModal);
+    $('btn-cancel-budget-modal')?.addEventListener('click', requestCloseBudgetModal);
+    $('modal-dp-budget')?.addEventListener('cancel', (e) => {
+      if (state.budgetFormDirty) {
+        e.preventDefault();
+        requestCloseBudgetModal();
+      }
+    });
+    const markBudgetDirty = (e) => {
+      if (e.target && e.target.id === 'budget-target-month') return;
+      state.budgetFormDirty = true;
+    };
+    $('form-dp-budget')?.addEventListener('input', markBudgetDirty);
+    $('form-dp-budget')?.addEventListener('change', markBudgetDirty);
     $('budget-target-month')?.addEventListener('change', (e) => syncBudgetModalMonthFields(e.target.value));
     $('btn-reset-month-budget')?.addEventListener('click', handleResetMonthBudget);
     $('form-dp-budget')?.addEventListener('submit', submitBudgetForm);
+
+    window.addEventListener('beforeunload', (e) => {
+      const hasUnsaved = ($('modal-dp-item')?.open && state.itemFormDirty)
+        || ($('modal-dp-budget')?.open && state.budgetFormDirty);
+      if (hasUnsaved) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     loadPlan();
   }

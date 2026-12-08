@@ -28,7 +28,8 @@
     cycleData: null,
     searchQuery: '',
     currentTab: 'matrix', // 'form' or 'matrix'
-    isSaving: false
+    isSaving: false,
+    isDirty: false
   };
 
   // Toast Helper
@@ -145,21 +146,42 @@
       else loadCycleData();
     });
 
-    // Month change
+    // Month, Plan Date, Notes change -> mark dirty
     document.getElementById('input-target-month')?.addEventListener('input', (e) => {
       const label = document.getElementById('text-thai-month');
       if (label) label.textContent = formatThaiMonth(e.target.value);
+      state.isDirty = true;
+    });
+    document.getElementById('input-plan-date')?.addEventListener('change', () => {
+      state.isDirty = true;
+    });
+    document.getElementById('input-cycle-notes')?.addEventListener('input', () => {
+      state.isDirty = true;
     });
 
-    // Search filter
+    // Warn before leaving page with unsaved inline edits
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // Search filter (debounced 200ms)
     const searchInput = document.getElementById('input-machine-search');
     const clearSearchBtn = document.getElementById('btn-clear-search');
+    let searchDebounceTimer = null;
     searchInput?.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value.trim().toLowerCase();
-      if (clearSearchBtn) clearSearchBtn.style.display = state.searchQuery ? 'block' : 'none';
-      renderMachinesTable();
+      const rawVal = e.target.value;
+      if (clearSearchBtn) clearSearchBtn.style.display = rawVal.trim() ? 'block' : 'none';
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.searchQuery = rawVal.trim().toLowerCase();
+        renderMachinesTable();
+      }, 200);
     });
     clearSearchBtn?.addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
       if (searchInput) searchInput.value = '';
       state.searchQuery = '';
       if (clearSearchBtn) clearSearchBtn.style.display = 'none';
@@ -332,6 +354,7 @@
       if (reqSeq !== cycleLoadSeq) return;
 
       state.cycleData = data;
+      state.isDirty = false;
       if (saveBtn) saveBtn.disabled = false;
       renderRoundsNavigation();
       renderFormHeader();
@@ -480,12 +503,12 @@
 
       return `
         <tr data-machine-id="${m.machineId}">
-          <td class="col-num">${idx + 1}</td>
-          <td class="col-code">
+          <td class="col-num" data-label="#">${idx + 1}</td>
+          <td class="col-code" data-label="รหัสเครื่องจักร">
             <strong>${escapeHtml(m.machineCode)}</strong>
           </td>
-          <td class="col-name">${escapeHtml(m.machineName)}</td>
-          <td class="col-order">
+          <td class="col-name" data-label="ชื่อเต็ม">${escapeHtml(m.machineName)}</td>
+          <td class="col-order" data-label="Order No.">
             <input 
               type="text" 
               class="input-order-no ${isFilled ? 'filled' : ''}" 
@@ -495,7 +518,7 @@
               autocomplete="off"
             />
           </td>
-          <td class="col-budget">
+          <td class="col-budget" data-label="งบประมาณ">
             <div class="budget-input-wrapper">
               <span class="currency-prefix">฿</span>
               <input 
@@ -510,10 +533,10 @@
               />
             </div>
           </td>
-          <td class="col-used">
+          <td class="col-used" data-label="ยอดที่ใช้ (คชจ. PM)">
             ${expenseDisplay}
           </td>
-          <td class="col-status">
+          <td class="col-status" data-label="สถานะ">
             ${statusBadge}
           </td>
         </tr>
@@ -532,6 +555,7 @@
         }
         if (val) e.target.classList.add('filled');
         else e.target.classList.remove('filled');
+        state.isDirty = true;
         updateProgressCounter();
         refreshRowStatus(e.target.closest('tr'), machine);
       });
@@ -545,6 +569,7 @@
         if (machine) {
           machine.budgetAmount = val;
         }
+        state.isDirty = true;
         updateSummaryRow();
         refreshRowStatus(e.target.closest('tr'), machine);
       });
@@ -643,6 +668,7 @@
       m.orderNo = val;
       m.isFilled = true;
     });
+    state.isDirty = true;
 
     renderMachinesTable();
     showToast(`อัปเดต Order No. "${val}" ให้ทุกเครื่องเรียบร้อย`);
@@ -708,6 +734,7 @@
       };
 
       const result = await rpcPM('saveOrders', payload);
+      state.isDirty = false;
       showToast(`บันทึก Order No. และงบประมาณสำเร็จ (${result.savedCount} เครื่อง)`);
       await loadCycleData();
     } catch (err) {
@@ -747,15 +774,15 @@
         tbody.innerHTML = list.map(item => {
           return `
             <tr>
-              <td class="col-line"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
-              <td class="col-dept">${escapeHtml(item.deptName)}</td>
-              <td class="col-machines-count text-center">${item.totalMachines}</td>
+              <td class="col-line" data-label="สายการผลิต"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
+              <td class="col-dept" data-label="แผนก">${escapeHtml(item.deptName)}</td>
+              <td class="col-machines-count text-center" data-label="จำนวนเครื่อง">${item.totalMachines}</td>
               ${item.rounds.map(r => {
                 const isComplete = r.isComplete;
                 const isPartial = !isComplete && r.filledCount > 0;
                 const monthDisplay = r.targetMonth ? formatThaiMonth(r.targetMonth).split(' ')[0] : '-';
                 return `
-                  <td class="matrix-round-cell">
+                  <td class="matrix-round-cell" data-label="รอบที่ ${r.roundNo}">
                     <button 
                       type="button" 
                       class="matrix-badge ${isComplete ? 'complete' : isPartial ? 'partial' : ''}" 

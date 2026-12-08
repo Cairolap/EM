@@ -23,6 +23,7 @@
     isInlineEditing: false,
     editedRows: new Map(),
     isFormOpen: false,
+    isFormDirty: false,
     formMode: 'create', // 'create' | 'edit'
     activeEditId: null,
     pendingDeleteIds: [],
@@ -297,8 +298,8 @@
     const reqSeq = ++loadItemsSeq;
     try {
       el.tbody.innerHTML = `
-        <tr>
-          <td colspan="14" class="text-center py-12 text-muted">
+        <tr class="pr-state-row">
+          <td colspan="13" class="text-center py-12 text-muted">
             <span class="inline-spinner"></span> กำลังดึงข้อมูล...
           </td>
         </tr>
@@ -338,12 +339,26 @@
       if (reqSeq !== loadItemsSeq) return;
       console.error('Failed to load items', err);
       el.tbody.innerHTML = `
-        <tr>
-          <td colspan="14" class="text-center py-12 text-muted text-danger">
-            เกิดข้อผิดพลาดในการโหลดข้อมูล: ${escapeHtml(err.message)}
+        <tr class="pr-state-row">
+          <td colspan="13">
+            <div class="error-state-box" role="alert">
+              <div class="error-state-icon" aria-hidden="true">⚠️</div>
+              <h3 class="error-state-title">ไม่สามารถโหลดข้อมูลได้</h3>
+              <p class="error-state-desc">${escapeHtml(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อระบบ')}</p>
+              <button type="button" id="btn-retry-load" class="btn btn-primary btn-sm">ลองใหม่</button>
+            </div>
           </td>
         </tr>
       `;
+      const btnRetry = document.getElementById('btn-retry-load');
+      if (btnRetry) {
+        btnRetry.onclick = async () => {
+          if (!state.references.departments || state.references.departments.length === 0) {
+            await loadReferences();
+          }
+          await loadItems();
+        };
+      }
       showToast('โหลดข้อมูลล้มเหลว: ' + err.message, 'error');
     }
   }
@@ -393,7 +408,7 @@
     if (!state.items || state.items.length === 0) {
       const isFiltered = Boolean(state.search || state.pipelineStep || state.docType || state.deptId || state.startDate);
       el.tbody.innerHTML = `
-        <tr>
+        <tr class="pr-state-row">
           <td colspan="13">
             <div class="empty-state-box">
               <div class="empty-icon">📦</div>
@@ -462,31 +477,31 @@
       if (isEditingThisRow) {
         return `
           <tr class="row-inline-editing ${isSelected ? 'row-selected' : ''}" data-id="${escapeHtml(item.id)}">
-            <td class="td-check">
+            <td class="td-check" data-label="เลือก">
               <label class="custom-checkbox-wrap">
                 <input type="checkbox" class="custom-checkbox row-select-checkbox" data-id="${escapeHtml(item.id)}" ${isSelected ? 'checked' : ''}>
                 <span class="checkbox-box"></span>
               </label>
             </td>
-            <td class="td-order">
+            <td class="td-order" data-label="เลข ORDER">
               <input type="text" class="table-input inline-edit-field font-mono" data-field="orderNo" value="${escapeHtml(item.orderNo)}" placeholder="Order PM">
             </td>
-            <td class="td-date">${escapeHtml(item.createdDate)}</td>
-            <td class="td-area">${areaHtml}</td>
-            <td class="td-desc">
+            <td class="td-date" data-label="วันที่สร้าง">${escapeHtml(item.createdDate)}</td>
+            <td class="td-area" data-label="พื้นที่ / เครื่องจักร">${areaHtml}</td>
+            <td class="td-desc" data-label="รายละเอียด">
               <input type="text" class="table-input inline-edit-field" data-field="description" value="${escapeHtml(item.description)}" required>
             </td>
-            <td class="td-qty text-right">
+            <td class="td-qty text-right" data-label="จำนวน">
               <div style="display:flex; gap:2px;">
                 <input type="number" step="any" class="table-input inline-edit-field font-mono text-right" data-field="qty" value="${item.qty}" style="width:48px;">
                 <input type="text" class="table-input inline-edit-field" data-field="unit" value="${escapeHtml(item.unit)}" style="width:36px;">
               </div>
             </td>
-            <td class="td-price text-right">
+            <td class="td-price text-right" data-label="ราคา/หน่วย">
               <input type="number" step="any" class="table-input inline-edit-field font-mono text-right" data-field="price" value="${item.price !== null ? item.price : ''}" placeholder="0">
             </td>
-            <td class="td-total text-right">${totalText}</td>
-            <td class="td-doc">
+            <td class="td-total text-right" data-label="ราคารวม (฿)">${totalText}</td>
+            <td class="td-doc" data-label="ประเภท &amp; เลขเอกสาร">
               <div style="display:flex; gap:3px;">
                 <select class="table-input inline-edit-field" data-field="docType" style="width:60px;">
                   <option value="PR" ${item.docType === 'PR' ? 'selected' : ''}>ซื้อ</option>
@@ -495,14 +510,14 @@
                 <input type="text" class="table-input inline-edit-field" data-field="docNo" value="${escapeHtml(item.docNo)}" placeholder="เลขที่เอกสาร">
               </div>
             </td>
-            <td class="td-po">
+            <td class="td-po" data-label="เลขที่ PO">
               <input type="text" class="table-input inline-edit-field font-mono" data-field="poNo" value="${escapeHtml(item.poNo)}" placeholder="PO No.">
             </td>
-            <td class="td-delivery">
+            <td class="td-delivery" data-label="กำหนดส่งมอบ">
               <input type="date" class="table-input inline-edit-field" data-field="deliveryDate" value="${escapeHtml(item.deliveryDate)}">
             </td>
-            ${state.folder === 'archive' ? `<td class="td-archived">${escapeHtml(item.archivedAt?.slice(0, 10) || '-')}</td>` : ''}
-            <td class="td-actions">
+            ${state.folder === 'archive' ? `<td class="td-archived" data-label="จัดเก็บเมื่อ">${escapeHtml(item.archivedAt?.slice(0, 10) || '-')}</td>` : ''}
+            <td class="td-actions" data-label="จัดการ">
               <button type="button" class="btn-row-action btn-row-save" data-id="${escapeHtml(item.id)}" title="บันทึก">💾</button>
             </td>
           </tr>
@@ -511,37 +526,37 @@
 
       return `
         <tr class="${isSelected ? 'row-selected' : ''}" data-id="${escapeHtml(item.id)}">
-          <td class="td-check">
+          <td class="td-check" data-label="เลือก">
             <label class="custom-checkbox-wrap">
               <input type="checkbox" class="custom-checkbox row-select-checkbox" data-id="${escapeHtml(item.id)}" ${isSelected ? 'checked' : ''}>
               <span class="checkbox-box"></span>
             </label>
           </td>
-          <td class="td-order">${orderHtml}</td>
-          <td class="td-date">${escapeHtml(item.createdDate)}</td>
-          <td class="td-area">${areaHtml}</td>
-          <td class="td-desc">
+          <td class="td-order" data-label="เลข ORDER">${orderHtml}</td>
+          <td class="td-date" data-label="วันที่สร้าง">${escapeHtml(item.createdDate)}</td>
+          <td class="td-area" data-label="พื้นที่ / เครื่องจักร">${areaHtml}</td>
+          <td class="td-desc" data-label="รายละเอียด">
             <div class="desc-text" data-action="detail" data-id="${escapeHtml(item.id)}" title="คลิกเพื่อดูรายละเอียด: ${escapeHtml(item.description)}">
               ${escapeHtml(item.description)}
             </div>
           </td>
-          <td class="td-qty text-right font-mono">
+          <td class="td-qty text-right font-mono" data-label="จำนวน">
             <strong>${fmtNumber(item.qty)}</strong> <small class="text-muted">${escapeHtml(item.unit)}</small>
           </td>
-          <td class="td-price text-right font-mono">${priceText}</td>
-          <td class="td-total text-right font-mono text-primary">${totalText}</td>
-          <td class="td-doc">
+          <td class="td-price text-right font-mono" data-label="ราคา/หน่วย">${priceText}</td>
+          <td class="td-total text-right font-mono text-primary" data-label="ราคารวม (฿)">${totalText}</td>
+          <td class="td-doc" data-label="ประเภท &amp; เลขเอกสาร">
             <div class="doc-badge-wrap" title="${item.docNo ? escapeHtml(item.docNo) : 'ยังไม่ออกเลข'}">
               <span class="badge-doc-type ${docBadgeClass}">${docLabel}</span>
               <span class="doc-no-text">${cleanDocNo ? escapeHtml(cleanDocNo) : '<span class="text-muted" style="font-weight:normal; font-size:11px;">ยังไม่ออกเลข</span>'}</span>
             </div>
           </td>
-          <td class="td-po">
+          <td class="td-po" data-label="เลขที่ PO">
             ${item.poNo ? `<span class="font-mono" style="font-weight:600; color:#1e293b;">${escapeHtml(item.poNo)}</span>` : '<span class="text-muted">-</span>'}
           </td>
-          <td class="td-delivery">${deliveryHtml}</td>
-          ${state.folder === 'archive' ? `<td class="td-archived">${escapeHtml(item.archivedAt?.slice(0, 10) || '-')}</td>` : ''}
-          <td class="td-actions">
+          <td class="td-delivery" data-label="กำหนดส่งมอบ">${deliveryHtml}</td>
+          ${state.folder === 'archive' ? `<td class="td-archived" data-label="จัดเก็บเมื่อ">${escapeHtml(item.archivedAt?.slice(0, 10) || '-')}</td>` : ''}
+          <td class="td-actions" data-label="จัดการ">
             <div class="row-actions">
               <button type="button" class="btn-row-action btn-row-edit" data-id="${escapeHtml(item.id)}" title="แก้ไขรายการ">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -684,7 +699,21 @@
   }
 
   // 7. Compose Dock Operations
+  function confirmDiscardFormChanges() {
+    if (!state.isFormOpen || !state.isFormDirty) return true;
+    return window.confirm('คุณมีข้อมูลที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างและละทิ้งการเปลี่ยนแปลงหรือไม่?');
+  }
+
+  function closeComposeForm(force = false) {
+    if (!force && !confirmDiscardFormChanges()) return false;
+    el.formPane.style.display = 'none';
+    state.isFormOpen = false;
+    state.isFormDirty = false;
+    return true;
+  }
+
   function openCreateForm() {
+    if (!confirmDiscardFormChanges()) return;
     state.formMode = 'create';
     state.activeEditId = null;
     el.form.reset();
@@ -707,11 +736,13 @@
     el.formPane.classList.remove('minimized');
     el.formPane.style.display = 'block';
     state.isFormOpen = true;
+    state.isFormDirty = false;
     updatePlanningFormUI();
     el.formDescription.focus();
   }
 
   async function openEditForm(id) {
+    if (!confirmDiscardFormChanges()) return;
     try {
       const item = state.items.find(i => i.id === id) || await callRpc('getItem', id);
       if (!item) return;
@@ -750,6 +781,7 @@
       el.formPane.classList.remove('minimized');
       el.formPane.style.display = 'block';
       state.isFormOpen = true;
+      state.isFormDirty = false;
       updatePlanningFormUI();
       el.formDescription.focus();
     } catch (err) {
@@ -838,10 +870,10 @@
         el.formPrice.value = '';
         el.formNotes.value = '';
         el.formCalcTotal.textContent = '฿ 0.00';
+        state.isFormDirty = false;
         el.formDescription.focus();
       } else {
-        el.formPane.style.display = 'none';
-        state.isFormOpen = false;
+        closeComposeForm(true);
       }
 
       await loadItems();
@@ -1387,12 +1419,26 @@
       el.formPane.classList.toggle('minimized');
     });
     el.btnCloseForm.addEventListener('click', () => {
-      el.formPane.style.display = 'none';
-      state.isFormOpen = false;
+      closeComposeForm(false);
     });
     el.btnCancelForm.addEventListener('click', () => {
-      el.formPane.style.display = 'none';
-      state.isFormOpen = false;
+      closeComposeForm(false);
+    });
+
+    // Dirty tracking on compose form
+    const markFormDirty = () => {
+      if (state.isFormOpen) state.isFormDirty = true;
+    };
+    el.form.addEventListener('input', markFormDirty);
+    el.form.addEventListener('change', markFormDirty);
+    el.form.addEventListener('reset', () => {
+      state.isFormDirty = false;
+    });
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isFormOpen && state.isFormDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     el.form.addEventListener('submit', handleFormSubmit);

@@ -39,11 +39,50 @@
     wiringDropdownOpen: false,
     wiringDropdownNodeId: null,
     wiringDropdownTrigger: null,
-    wiringHighlightIndex: -1
+    wiringHighlightIndex: -1,
+    nodeFormDirty: false
   };
 
   // DOM Elements cache
   const $ = id => document.getElementById(id);
+
+  function debounce(fn, wait = 200) {
+    let timer = null;
+    const debounced = (...args) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        fn(...args);
+      }, wait);
+    };
+    debounced.cancel = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+    return debounced;
+  }
+
+  function showLoadError(message) {
+    const el = $('el-load-error');
+    if (!el) return;
+    el.innerHTML = `
+      <div class="el-load-error-msg">
+        <span>⚠️ โหลดข้อมูลแผนผังระบบไฟฟ้าไม่สำเร็จ: ${escapeHtml(message || 'กรุณาลองใหม่อีกครั้ง')}</span>
+      </div>
+      <button type="button" id="btn-el-retry" class="btn btn-primary btn-sm">ลองใหม่</button>
+    `;
+    el.style.display = 'flex';
+    $('btn-el-retry')?.addEventListener('click', () => loadData());
+  }
+
+  function hideLoadError() {
+    const el = $('el-load-error');
+    if (!el) return;
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
 
   // Auth State & Guards
   function isLoggedIn() {
@@ -127,6 +166,7 @@
 
   // Load initial data
   async function loadData() {
+    hideLoadError();
     try {
       // 1. Try public read endpoint first (no login required to view diagram)
       const pubRes = await fetch('/api/v1/electrical/public', { credentials: 'same-origin' });
@@ -159,7 +199,7 @@
       if (state.activeTab === 'diagram') syncNodeFromUrl({ scrollToTop: false });
     } catch (err) {
       console.error('Failed to load electrical data:', err);
-      alert('โหลดข้อมูลแผนผังระบบไฟฟ้าไม่สำเร็จ: ' + err.message);
+      showLoadError(err?.message || 'การเชื่อมต่อเซิร์ฟเวอร์ขัดข้อง');
     }
   }
 
@@ -642,6 +682,67 @@
     });
   }
 
+  function renderDownstreamChildrenHtml(node, children) {
+    const filterVal = (state.downstreamFilterQuery || '').trim().toLowerCase();
+    const visibleChildren = filterVal
+      ? children.filter(c =>
+          (c.nodeCode || '').toLowerCase().includes(filterVal) ||
+          (c.name || '').toLowerCase().includes(filterVal) ||
+          (c.location || '').toLowerCase().includes(filterVal)
+        )
+      : children;
+
+    if (children.length === 0) {
+      return `
+        <div class="el-empty-sub" style="grid-column: 1 / -1; padding:16px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px;">
+          ไม่มีตู้หรืออุปกรณ์ย่อยที่ต่อออกจากรายการนี้ (ปลายทาง / End Load)
+        </div>
+      `;
+    }
+    if (visibleChildren.length === 0) {
+      return `
+        <div class="el-empty-sub" style="grid-column: 1 / -1; padding:14px; text-align:center; background:#f8fafc; border-radius:8px;">
+          ไม่พบลูกตู้ที่ตรงกับคำค้นหา "${escapeHtml(state.downstreamFilterQuery)}"
+        </div>
+      `;
+    }
+    let childrenHtml = '';
+    visibleChildren.forEach(c => {
+      const subCount = getChildrenOf(c.id).length;
+      const showLoc = c.location && c.location !== node.location;
+      childrenHtml += `
+        <a href="?node=${encodeURIComponent(c.nodeCode)}" class="el-downstream-item" data-child-id="${c.id}" title="${escapeHtml(c.nodeCode)} - ${escapeHtml(c.name)}">
+          <div class="el-downstream-item-left">
+            <span class="kpi-badge badge-${c.nodeType.toLowerCase()}">${escapeHtml(c.nodeType)}</span>
+            <div class="el-downstream-text-group">
+              <div class="el-downstream-main-line">
+                <strong class="el-downstream-code">${escapeHtml(c.nodeCode)}</strong>
+                <span class="el-downstream-name">${escapeHtml(c.name)}</span>
+              </div>
+              ${showLoc ? `<span class="el-downstream-loc">&middot; ${escapeHtml(c.location)}</span>` : ''}
+            </div>
+          </div>
+          <div class="el-downstream-item-right">
+            ${subCount > 0 ? `<span class="el-downstream-sub-pill">${subCount}</span>` : ''}
+            <span class="el-downstream-amp">${c.currentRating ? c.currentRating + 'A' : ''}</span>
+            <span class="el-downstream-arrow">&rsaquo;</span>
+          </div>
+        </a>
+      `;
+    });
+    return childrenHtml;
+  }
+
+  function bindDownstreamListEvents(listEl) {
+    if (!listEl) return;
+    listEl.querySelectorAll('.el-downstream-item').forEach(item => {
+      item.onclick = (e) => {
+        e.preventDefault();
+        openNodeInExplorer(item.dataset.childId);
+      };
+    });
+  }
+
   function renderExplorerDetail(node) {
     const detailContainer = $('explorer-detail-view');
     if (!detailContainer) return;
@@ -660,53 +761,7 @@
          </a>`
       : 'ตู้ประธาน (MDB) / ยังไม่เชื่อมโยง';
 
-    const filterVal = (state.downstreamFilterQuery || '').trim().toLowerCase();
-    const visibleChildren = filterVal
-      ? children.filter(c =>
-          (c.nodeCode || '').toLowerCase().includes(filterVal) ||
-          (c.name || '').toLowerCase().includes(filterVal) ||
-          (c.location || '').toLowerCase().includes(filterVal)
-        )
-      : children;
-
-    let childrenHtml = '';
-    if (children.length === 0) {
-      childrenHtml = `
-        <div class="el-empty-sub" style="grid-column: 1 / -1; padding:16px; text-align:center; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px;">
-          ไม่มีตู้หรืออุปกรณ์ย่อยที่ต่อออกจากรายการนี้ (ปลายทาง / End Load)
-        </div>
-      `;
-    } else if (visibleChildren.length === 0) {
-      childrenHtml = `
-        <div class="el-empty-sub" style="grid-column: 1 / -1; padding:14px; text-align:center; background:#f8fafc; border-radius:8px;">
-          ไม่พบลูกตู้ที่ตรงกับคำค้นหา "${escapeHtml(state.downstreamFilterQuery)}"
-        </div>
-      `;
-    } else {
-      visibleChildren.forEach(c => {
-        const subCount = getChildrenOf(c.id).length;
-        const showLoc = c.location && c.location !== node.location;
-        childrenHtml += `
-          <a href="?node=${encodeURIComponent(c.nodeCode)}" class="el-downstream-item" data-child-id="${c.id}" title="${escapeHtml(c.nodeCode)} - ${escapeHtml(c.name)}">
-            <div class="el-downstream-item-left">
-              <span class="kpi-badge badge-${c.nodeType.toLowerCase()}">${escapeHtml(c.nodeType)}</span>
-              <div class="el-downstream-text-group">
-                <div class="el-downstream-main-line">
-                  <strong class="el-downstream-code">${escapeHtml(c.nodeCode)}</strong>
-                  <span class="el-downstream-name">${escapeHtml(c.name)}</span>
-                </div>
-                ${showLoc ? `<span class="el-downstream-loc">&middot; ${escapeHtml(c.location)}</span>` : ''}
-              </div>
-            </div>
-            <div class="el-downstream-item-right">
-              ${subCount > 0 ? `<span class="el-downstream-sub-pill">${subCount}</span>` : ''}
-              <span class="el-downstream-amp">${c.currentRating ? c.currentRating + 'A' : ''}</span>
-              <span class="el-downstream-arrow">&rsaquo;</span>
-            </div>
-          </a>
-        `;
-      });
-    }
+    const childrenHtml = renderDownstreamChildrenHtml(node, children);
 
     detailContainer.innerHTML = `
       <div class="el-detail-card">
@@ -894,25 +949,21 @@
     });
 
     const dsSearch = $('detail-downstream-search');
+    const dsList = $('detail-downstream-list');
     if (dsSearch) {
-      dsSearch.addEventListener('input', (e) => {
-        state.downstreamFilterQuery = e.target.value;
-        const pos = dsSearch.selectionStart;
-        renderExplorerDetail(node);
-        const newInput = $('detail-downstream-search');
-        if (newInput) {
-          newInput.focus();
-          if (typeof pos === 'number') newInput.setSelectionRange(pos, pos);
-        }
+      const debouncedDownstreamFilter = debounce(() => {
+        state.downstreamFilterQuery = dsSearch.value;
+        const listEl = $('detail-downstream-list');
+        if (!listEl) return;
+        listEl.innerHTML = renderDownstreamChildrenHtml(node, children);
+        bindDownstreamListEvents(listEl);
+      }, 200);
+      dsSearch.addEventListener('input', () => {
+        debouncedDownstreamFilter();
       });
     }
 
-    detailContainer.querySelectorAll('.el-downstream-item').forEach(item => {
-      item.onclick = (e) => {
-        e.preventDefault();
-        openNodeInExplorer(item.dataset.childId);
-      };
-    });
+    bindDownstreamListEvents(dsList);
   }
 
   function initExplorerSearch() {
@@ -971,32 +1022,42 @@
       });
     }
 
-    searchInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      state.explorerSearchQuery = val.trim();
-      if (clearBtn) clearBtn.style.display = state.explorerSearchQuery ? 'inline-block' : 'none';
-
+    const debouncedExplorerSearch = debounce(() => {
+      state.explorerSearchQuery = searchInput.value.trim();
       if (state.selectedNodeId) {
         updateSearchDropdown(state.explorerSearchQuery);
       } else {
         if (dropdown) dropdown.style.display = 'none';
         renderExplorerHome();
       }
+    }, 200);
+
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (clearBtn) clearBtn.style.display = val ? 'inline-block' : 'none';
+      debouncedExplorerSearch();
     });
 
     searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && state.explorerSearchQuery) {
-        e.preventDefault();
-        if (dropdown) dropdown.style.display = 'none';
-        // Switch to Home grid showing all search results if currently inside a node
-        if (state.selectedNodeId) {
-          state.selectedNodeId = null;
-          renderDiagram();
+      if (e.key === 'Enter') {
+        debouncedExplorerSearch.cancel();
+        state.explorerSearchQuery = searchInput.value.trim();
+        if (state.explorerSearchQuery) {
+          e.preventDefault();
+          if (dropdown) dropdown.style.display = 'none';
+          // Switch to Home grid showing all search results if currently inside a node
+          if (state.selectedNodeId) {
+            state.selectedNodeId = null;
+            renderDiagram();
+          } else {
+            renderExplorerHome();
+          }
         }
       }
     });
 
     clearBtn?.addEventListener('click', () => {
+      debouncedExplorerSearch.cancel();
       searchInput.value = '';
       state.explorerSearchQuery = '';
       clearBtn.style.display = 'none';
@@ -1526,15 +1587,20 @@
     const listEl = $('wiring-select-options');
     if (!dropdown) return;
 
+    const debouncedWiringSelectSearch = debounce((val) => {
+      renderWiringDropdownOptions(val);
+    }, 200);
+
     searchInput?.addEventListener('input', (e) => {
       const val = e.target.value;
       if (clearBtn) clearBtn.style.display = val ? 'inline-block' : 'none';
-      renderWiringDropdownOptions(val);
+      debouncedWiringSelectSearch(val);
     });
 
     clearBtn?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      debouncedWiringSelectSearch.cancel();
       if (searchInput) {
         searchInput.value = '';
         searchInput.focus();
@@ -1714,6 +1780,7 @@
         state.formRemovedChildIds.push(tr.dataset.childId);
       }
       tr.remove();
+      state.nodeFormDirty = true;
       updateCircuitBadge();
     };
 
@@ -1798,8 +1865,19 @@
     addCircuitRow();
     addCircuitRow();
 
+    state.nodeFormDirty = false;
     $('modal-node-form').showModal();
     setTimeout(() => $('form-node-code')?.focus(), 50);
+  }
+
+  function requestCloseNodeModal() {
+    if (state.nodeFormDirty) {
+      if (!confirm('มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างนี้หรือไม่?')) return false;
+    }
+    state.nodeFormDirty = false;
+    closeParentDropdown();
+    $('modal-node-form')?.close();
+    return true;
   }
 
   let editModalSeq = 0;
@@ -1849,6 +1927,7 @@
       addCircuitRow();
     }
 
+    state.nodeFormDirty = false;
     const modal = $('modal-node-form');
     if (modal && !modal.open) modal.showModal();
   }
@@ -1952,7 +2031,11 @@
   function selectParentOption(value, label) {
     const hiddenInput = $('form-parent-id');
     const labelEl = $('parent-select-label');
-    if (hiddenInput) hiddenInput.value = value || '';
+    const nextVal = value || '';
+    if (hiddenInput && hiddenInput.value !== nextVal) {
+      state.nodeFormDirty = true;
+    }
+    if (hiddenInput) hiddenInput.value = nextVal;
     if (labelEl) labelEl.textContent = label || getParentOptionLabel(null);
     closeParentDropdown();
   }
@@ -2013,15 +2096,20 @@
       }
     });
 
+    const debouncedParentSearch = debounce((val) => {
+      renderParentDropdownOptions(val);
+    }, 200);
+
     searchInput?.addEventListener('input', (e) => {
       const val = e.target.value;
       if (clearBtn) clearBtn.style.display = val ? 'inline-block' : 'none';
-      renderParentDropdownOptions(val);
+      debouncedParentSearch(val);
     });
 
     clearBtn?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      debouncedParentSearch.cancel();
       if (searchInput) {
         searchInput.value = '';
         searchInput.focus();
@@ -2106,6 +2194,7 @@
         base64: base64Data
       };
       state.removeImageFlag = false;
+      state.nodeFormDirty = true;
       setPhotoPreview(e.target.result);
     };
     reader.readAsDataURL(file);
@@ -2197,6 +2286,7 @@
         addCircuitRow();
         addCircuitRow();
         addCircuitRow();
+        state.nodeFormDirty = false;
 
         errorEl.style.display = 'block';
         errorEl.style.background = '#ecfdf5';
@@ -2208,6 +2298,7 @@
           if (errorEl.textContent.startsWith('✓')) errorEl.style.display = 'none';
         }, 3500);
       } else {
+        state.nodeFormDirty = false;
         $('modal-node-form').close();
         if (savedNode?.id) {
           openInspector(savedNode.id);
@@ -2474,19 +2565,23 @@
       });
     });
 
-    // 4. Directory filters & Search
+    // 4. Directory filters & Search (debounced 200ms)
     const searchInput = $('dir-search-input');
     const clearBtn = $('dir-search-clear');
+    const debouncedDirSearch = debounce(() => {
+      state.searchQuery = searchInput ? searchInput.value.trim() : '';
+      state.dirPage = 1;
+      renderDirectory();
+    }, 200);
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value.trim();
-        state.dirPage = 1;
-        if (clearBtn) clearBtn.style.display = state.searchQuery ? 'inline-block' : 'none';
-        renderDirectory();
+        if (clearBtn) clearBtn.style.display = e.target.value.trim() ? 'inline-block' : 'none';
+        debouncedDirSearch();
       });
     }
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
+        debouncedDirSearch.cancel();
         searchInput.value = '';
         state.searchQuery = '';
         state.dirPage = 1;
@@ -2530,19 +2625,23 @@
       renderDirectory();
     });
 
-    // 5. Wiring Matrix Filters & Search
+    // 5. Wiring Matrix Filters & Search (debounced 200ms)
     const wiringSearchInput = $('wiring-search-input');
     const wiringClearBtn = $('wiring-search-clear');
+    const debouncedWiringSearch = debounce(() => {
+      state.wiringSearchQuery = wiringSearchInput ? wiringSearchInput.value.trim() : '';
+      state.wiringPage = 1;
+      renderWiringMatrix();
+    }, 200);
     if (wiringSearchInput) {
       wiringSearchInput.addEventListener('input', (e) => {
-        state.wiringSearchQuery = e.target.value.trim();
-        state.wiringPage = 1;
-        if (wiringClearBtn) wiringClearBtn.style.display = state.wiringSearchQuery ? 'inline-block' : 'none';
-        renderWiringMatrix();
+        if (wiringClearBtn) wiringClearBtn.style.display = e.target.value.trim() ? 'inline-block' : 'none';
+        debouncedWiringSearch();
       });
     }
     if (wiringClearBtn) {
       wiringClearBtn.addEventListener('click', () => {
+        debouncedWiringSearch.cancel();
         wiringSearchInput.value = '';
         state.wiringSearchQuery = '';
         state.wiringPage = 1;
@@ -2593,32 +2692,58 @@
     $('btn-close-inspector')?.addEventListener('click', closeInspector);
     $('inspector-overlay')?.addEventListener('click', closeInspector);
 
-    // 7. Modal form events
-    $('btn-modal-close')?.addEventListener('click', () => {
-      closeParentDropdown();
-      $('modal-node-form').close();
-    });
-    $('btn-modal-cancel')?.addEventListener('click', () => {
-      closeParentDropdown();
-      $('modal-node-form').close();
-    });
+    // 7. Modal form events (with isDirty guard)
+    $('btn-modal-close')?.addEventListener('click', requestCloseNodeModal);
+    $('btn-modal-cancel')?.addEventListener('click', requestCloseNodeModal);
     $('modal-node-form')?.addEventListener('cancel', (e) => {
       if (state.parentDropdownOpen) {
         e.preventDefault();
         closeParentDropdown();
+        return;
+      }
+      if (state.nodeFormDirty) {
+        e.preventDefault();
+        requestCloseNodeModal();
       }
     });
+    const ignoredDirtyIds = new Set([
+      'parent-select-search',
+      'auto-gen-prefix',
+      'auto-gen-start',
+      'auto-gen-count',
+      'auto-gen-type',
+      'auto-gen-amp',
+      'excel-paste-text',
+      'form-continuous-add'
+    ]);
+    const markNodeFormDirty = (e) => {
+      if (e.target && ignoredDirtyIds.has(e.target.id)) return;
+      state.nodeFormDirty = true;
+    };
+    $('form-node')?.addEventListener('input', markNodeFormDirty);
+    $('form-node')?.addEventListener('change', markNodeFormDirty);
     $('form-node')?.addEventListener('submit', submitNodeForm);
     initParentSelectDropdown();
     initWiringSelectDropdown();
 
+    window.addEventListener('beforeunload', (e) => {
+      const hasUnsavedNode = Boolean($('modal-node-form')?.open && state.nodeFormDirty);
+      const hasUnsavedWiring = state.pendingWiring.size > 0;
+      if (hasUnsavedNode || hasUnsavedWiring) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     // Circuit Builder toolbar events
     $('btn-add-circuit-row')?.addEventListener('click', () => {
       const tr = addCircuitRow();
+      state.nodeFormDirty = true;
       tr?.querySelector('.circuit-code')?.focus();
     });
     $('btn-add-circuit-5')?.addEventListener('click', () => {
       for (let i = 0; i < 5; i++) addCircuitRow();
+      state.nodeFormDirty = true;
     });
     $('btn-circuit-auto-gen')?.addEventListener('click', () => {
       const panel = $('panel-auto-gen');
@@ -2649,6 +2774,7 @@
           location: parentLoc
         });
       }
+      state.nodeFormDirty = true;
       $('panel-auto-gen').style.display = 'none';
     });
 
@@ -2693,6 +2819,7 @@
             currentRating: amp,
             location: loc
           });
+          state.nodeFormDirty = true;
         }
       });
 
@@ -2720,6 +2847,7 @@
     $('btn-remove-photo')?.addEventListener('click', () => {
       state.formImage = null;
       state.removeImageFlag = true;
+      state.nodeFormDirty = true;
       resetPhotoPreview();
     });
 

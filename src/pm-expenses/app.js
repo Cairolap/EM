@@ -373,7 +373,7 @@
         else u.searchParams.delete('search');
         history.pushState(null, '', u.toString());
         refreshTable();
-      }, 300);
+      }, 200);
     });
 
     btnClearSearch?.addEventListener('click', () => {
@@ -628,24 +628,24 @@
 
       return `
         <tr class="${isSelected ? 'row-selected' : ''}" data-id="${escapeHtml(item.id)}">
-          <td class="td-check">
+          <td class="td-check" data-label="เลือก">
             <input type="checkbox" class="check-row-item" data-id="${escapeHtml(item.id)}" ${isSelected ? 'checked' : ''}>
           </td>
-          <td class="font-mono">${fmtDate(docDate)}</td>
-          <td><span class="badge-dept">${escapeHtml(deptId)}</span></td>
-          <td><span class="badge-dept">${escapeHtml(lineName)}</span></td>
-          <td>
+          <td class="font-mono" data-label="วันที่">${fmtDate(docDate)}</td>
+          <td data-label="แผนก"><span class="badge-dept">${escapeHtml(deptId)}</span></td>
+          <td data-label="ไลน์"><span class="badge-dept">${escapeHtml(lineName)}</span></td>
+          <td data-label="เครื่องจักร">
             <span class="badge-machine ${isLinked ? '' : 'unlinked'}" title="${isLinked ? 'เชื่อมโยงกับเครื่องจักร: ' + escapeHtml(machineName) : 'ยังไม่พบในทะเบียนเครื่องจักร'}">
               ${escapeHtml(machineCode)}
             </span>
           </td>
-          <td><span class="badge-pmno">${escapeHtml(pmOrderNo)}</span></td>
-          <td style="max-width: 280px; word-break: break-word;">${escapeHtml(item.description || '-')}</td>
-          <td class="text-right font-mono">${fmtNumber(item.quantity)}</td>
-          <td class="text-right font-mono">${fmtNumber(unitPrice)}</td>
-          <td class="text-right font-mono" style="font-weight: 600; color: #1d4ed8;">${fmtNumber(item.amount)}</td>
-          <td style="max-width: 140px; font-size: 12px; color: var(--exp-text-muted);">${escapeHtml(item.notes || '-')}</td>
-          <td class="text-center">
+          <td data-label="PM No."><span class="badge-pmno">${escapeHtml(pmOrderNo)}</span></td>
+          <td data-label="รายการ" style="max-width: 280px; word-break: break-word;">${escapeHtml(item.description || '-')}</td>
+          <td class="text-right font-mono" data-label="จำนวน">${fmtNumber(item.quantity)}</td>
+          <td class="text-right font-mono" data-label="ราคา/หน่วย">${fmtNumber(unitPrice)}</td>
+          <td class="text-right font-mono" data-label="รวม (฿)" style="font-weight: 600; color: #1d4ed8;">${fmtNumber(item.amount)}</td>
+          <td data-label="หมายเหตุ" style="max-width: 140px; font-size: 12px; color: var(--exp-text-muted);">${escapeHtml(item.notes || '-')}</td>
+          <td class="text-center" data-label="จัดการ">
             <div class="row-actions">
               <button type="button" class="btn-action-icon btn-edit-item" data-id="${escapeHtml(item.id)}" title="แก้ไขรายการ">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -778,9 +778,14 @@
 
     btnRefresh?.addEventListener('click', () => refreshDashboard());
 
+    let breakdownSearchTimeout;
     breakdownSearch?.addEventListener('input', (e) => {
-      state.dashboard.searchFilter = e.target.value.toLowerCase().trim();
-      renderBreakdownTable();
+      const val = e.target.value.toLowerCase().trim();
+      clearTimeout(breakdownSearchTimeout);
+      breakdownSearchTimeout = setTimeout(() => {
+        state.dashboard.searchFilter = val;
+        renderBreakdownTable();
+      }, 200);
     });
 
     statusPills.forEach(btn => {
@@ -1094,28 +1099,28 @@
 
       return `
         <tr class="breakdown-row" data-line-id="${escapeHtml(item.lineId)}" data-line-name="${escapeHtml(item.lineName || item.lineId)}">
-          <td class="text-muted font-mono">${idx + 1}</td>
-          <td>
+          <td class="text-muted font-mono" data-label="#">${idx + 1}</td>
+          <td data-label="ไลน์การผลิต">
             <a href="javascript:void(0)" class="btn-link-line-drill font-semibold" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;" title="คลิกเพื่อดูรายการค่าใช้จ่ายของไลน์นี้">
               ${escapeHtml(item.lineName || item.lineId)}
             </a>
           </td>
-          <td class="text-right font-mono">${fmtNumber(item.budget)}</td>
-          <td class="text-right font-mono" style="color: #dc2626; font-weight: 600;">
+          <td class="text-right font-mono" data-label="งบประมาณ (฿)">${fmtNumber(item.budget)}</td>
+          <td class="text-right font-mono" data-label="ค่าใช้จ่ายจริง (฿)" style="color: #dc2626; font-weight: 600;">
             <a href="javascript:void(0)" class="btn-link-line-drill" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;" title="คลิกเพื่อดูรายการค่าใช้จ่ายของไลน์นี้">
               ${fmtNumber(item.actual)}
             </a>
           </td>
-          <td class="text-right font-mono" style="color: ${item.variance < 0 ? '#dc2626' : '#16a34a'};">
+          <td class="text-right font-mono" data-label="คงเหลือ / ผลต่าง (฿)" style="color: ${item.variance < 0 ? '#dc2626' : '#16a34a'};">
             ${fmtNumber(item.variance)}
           </td>
-          <td class="text-center">
+          <td class="text-center" data-label="% ใช้งบประมาณ">
             <span class="mini-progress-track">
               <span class="mini-progress-bar" style="width: ${cappedPct}%; background: ${progressColor}; display: block;"></span>
             </span>
             <span class="font-mono" style="font-size: 12px; font-weight: 600;">${item.usagePercent.toFixed(1)}%</span>
           </td>
-          <td class="text-center">${statusBadge}</td>
+          <td class="text-center" data-label="สถานะ">${statusBadge}</td>
         </tr>
       `;
     }).join('');
@@ -1185,7 +1190,11 @@
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeCustomModal(activeModal);
+      if (activeModal.id === 'modal-expense-form') {
+        requestCloseExpenseModal();
+      } else {
+        closeCustomModal(activeModal);
+      }
       return;
     }
 
@@ -1707,8 +1716,20 @@
   // =========================================================================
   // MODAL 3: ADD / EDIT EXPENSE ITEM
   // =========================================================================
-  function setupExpenseFormModal() {
+  let isExpenseFormDirty = false;
+
+  function requestCloseExpenseModal() {
     const modal = document.getElementById('modal-expense-form');
+    if (isExpenseFormDirty) {
+      if (!confirm('คุณมีการแก้ไขที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างและละทิ้งการเปลี่ยนแปลงหรือไม่?')) {
+        return;
+      }
+    }
+    isExpenseFormDirty = false;
+    closeCustomModal(modal);
+  }
+
+  function setupExpenseFormModal() {
     const btnOpenAdd = document.getElementById('btn-open-add-modal');
     const btnClose = document.getElementById('btn-close-expense-modal');
     const btnCancel = document.getElementById('btn-cancel-expense');
@@ -1730,11 +1751,21 @@
     inputQty?.addEventListener('input', updateAmount);
     inputPrice?.addEventListener('input', updateAmount);
 
+    // Track dirty state on expense form
+    form?.addEventListener('input', () => { isExpenseFormDirty = true; });
+    form?.addEventListener('change', () => { isExpenseFormDirty = true; });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isExpenseFormDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     btnOpenAdd?.addEventListener('click', () => openExpenseFormModal(null));
 
-    const closeModal = () => { closeCustomModal(modal); };
-    btnClose?.addEventListener('click', closeModal);
-    btnCancel?.addEventListener('click', closeModal);
+    btnClose?.addEventListener('click', requestCloseExpenseModal);
+    btnCancel?.addEventListener('click', requestCloseExpenseModal);
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1749,6 +1780,7 @@
     if (!modal || !form) return;
 
     form.reset();
+    isExpenseFormDirty = false;
 
     const idInput = document.getElementById('form-exp-id');
     const dateInput = document.getElementById('form-exp-date');
@@ -1835,6 +1867,7 @@
     if (submitBtn) submitBtn.disabled = true;
     try {
       await rpcExpenses('saveExpense', payload);
+      isExpenseFormDirty = false;
       showToast(id ? 'บันทึกการแก้ไขเรียบร้อย' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อย');
       closeCustomModal(document.getElementById('modal-expense-form'));
       await refreshCurrentView();

@@ -10,6 +10,8 @@
     currentStatus: 'all',
     searchQuery: '',
     currentView: 'table',
+    userChoseView: false,
+    isFormDirty: false,
     selectedUnit: null,
     isLoading: false,
     qrInstanceDetail: null,
@@ -53,6 +55,9 @@
   // DOM Elements
   const el = {
     loadingState: document.getElementById('ac-loading-state'),
+    errorState: document.getElementById('ac-error-state'),
+    errorMessage: document.getElementById('ac-error-message'),
+    btnRetryLoad: document.getElementById('btn-retry-load'),
     emptyState: document.getElementById('ac-empty-state'),
     tableViewContainer: document.getElementById('ac-table-view-container'),
     cardViewContainer: document.getElementById('ac-card-view-container'),
@@ -179,6 +184,7 @@
   async function loadData(silent = false) {
     if (!silent) {
       el.loadingState.style.display = 'flex';
+      if (el.errorState) el.errorState.style.display = 'none';
       el.tableViewContainer.style.display = 'none';
       el.cardViewContainer.style.display = 'none';
       el.emptyState.style.display = 'none';
@@ -189,11 +195,21 @@
 
       state.units = result.units || [];
       state.stats = result.stats || { total: 0, normal: 0, dueSoon: 0, overdue: 0, reported: 0 };
-      
+      if (el.errorState) el.errorState.style.display = 'none';
+
       renderStats();
       applyClientFilter();
     } catch (err) {
       showToast('โหลดข้อมูลล้มเหลว: ' + err.message, true);
+      if ((!silent || state.units.length === 0) && el.errorState) {
+        if (el.errorMessage) {
+          el.errorMessage.textContent = err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์';
+        }
+        el.tableViewContainer.style.display = 'none';
+        el.cardViewContainer.style.display = 'none';
+        el.emptyState.style.display = 'none';
+        el.errorState.style.display = 'flex';
+      }
     } finally {
       el.loadingState.style.display = 'none';
     }
@@ -453,6 +469,7 @@
   // Open Add Modal
   function openAddModal() {
     state.selectedUnit = null;
+    state.isFormDirty = false;
     el.formTitle.textContent = 'เพิ่มเครื่อง Air Cooling ใหม่';
     el.formUnit.reset();
     el.unitId.value = '';
@@ -467,6 +484,7 @@
   // Open Edit Modal
   function openEditModal(unit) {
     state.selectedUnit = unit;
+    state.isFormDirty = false;
     el.formTitle.textContent = `แก้ไขเครื่อง ${unit.idTag || unit.id}`;
     el.unitId.value = unit.id;
     el.formDept.value = unit.dept || '';
@@ -525,6 +543,7 @@
 
     try {
       await rpcAirCooling('saveUnit', payload);
+      state.isFormDirty = false;
       showToast('บันทึกข้อมูลและอัปเดตลงทะเบียนกลาง (Google Sheets) เรียบร้อย');
       el.modalUnitForm.close();
       await loadData(true);
@@ -739,6 +758,7 @@
         el.formImageUrl.value = base64;
         el.formDriveFileId.value = '';
         el.formImageUrlInput.value = '';
+        state.isFormDirty = true;
       };
       reader.readAsDataURL(file);
     };
@@ -752,9 +772,11 @@
       el.imgPreviewImg.style.display = 'none';
       el.imgPreviewPlaceholder.style.display = 'flex';
       el.btnClearImage.style.display = 'none';
+      state.isFormDirty = true;
     };
 
     el.formImageUrlInput.oninput = (e) => {
+      state.isFormDirty = true;
       const url = e.target.value.trim();
       if (url) {
         el.imgPreviewImg.src = url;
@@ -772,6 +794,26 @@
         el.btnClearImage.style.display = 'none';
       }
     };
+  }
+
+  function setView(view, isUserAction = false) {
+    state.currentView = view;
+    if (isUserAction) state.userChoseView = true;
+    el.btnViewTable?.classList.toggle('active', view === 'table');
+    el.btnViewCard?.classList.toggle('active', view === 'card');
+    el.btnViewTable?.setAttribute('aria-selected', view === 'table' ? 'true' : 'false');
+    el.btnViewCard?.setAttribute('aria-selected', view === 'card' ? 'true' : 'false');
+  }
+
+  function requestCloseUnitForm() {
+    if (state.isFormDirty) {
+      if (!confirm('คุณมีการแก้ไขที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างและละทิ้งการเปลี่ยนแปลงหรือไม่?')) {
+        return false;
+      }
+    }
+    state.isFormDirty = false;
+    el.modalUnitForm?.close();
+    return true;
   }
 
   // Event Listeners
@@ -812,14 +854,20 @@
       applyClientFilter();
     });
 
-    // Search Input
+    // Search Input (debounced 200ms)
+    let searchDebounceTimer = null;
     el.searchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      el.searchClear.style.display = state.searchQuery ? 'block' : 'none';
-      applyClientFilter();
+      const val = e.target.value;
+      el.searchClear.style.display = val ? 'block' : 'none';
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.searchQuery = val;
+        applyClientFilter();
+      }, 200);
     });
 
     el.searchClear.addEventListener('click', () => {
+      clearTimeout(searchDebounceTimer);
       el.searchInput.value = '';
       state.searchQuery = '';
       el.searchClear.style.display = 'none';
@@ -828,17 +876,28 @@
 
     // View Switcher
     el.btnViewTable.addEventListener('click', () => {
-      state.currentView = 'table';
-      el.btnViewTable.classList.add('active');
-      el.btnViewCard.classList.remove('active');
+      setView('table', true);
       applyClientFilter();
     });
 
     el.btnViewCard.addEventListener('click', () => {
-      state.currentView = 'card';
-      el.btnViewCard.classList.add('active');
-      el.btnViewTable.classList.remove('active');
+      setView('card', true);
       applyClientFilter();
+    });
+
+    // Auto-switch view on resize if user has not explicitly toggled
+    window.addEventListener('resize', () => {
+      if (state.userChoseView) return;
+      const desired = window.innerWidth <= 768 ? 'card' : 'table';
+      if (state.currentView !== desired) {
+        setView(desired, false);
+        if (state.units.length > 0) applyClientFilter();
+      }
+    });
+
+    // Retry button on inline error state
+    el.btnRetryLoad?.addEventListener('click', () => {
+      loadData(false);
     });
 
     // Action Buttons
@@ -881,8 +940,31 @@
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const dialog = e.target.closest('dialog');
-        if (dialog) dialog.close();
+        if (!dialog) return;
+        if (dialog === el.modalUnitForm) {
+          requestCloseUnitForm();
+        } else {
+          dialog.close();
+        }
       });
+    });
+
+    // Track dirty state on edit/add unit form
+    el.formUnit.addEventListener('input', () => { state.isFormDirty = true; });
+    el.formUnit.addEventListener('change', () => { state.isFormDirty = true; });
+
+    el.modalUnitForm.addEventListener('cancel', (e) => {
+      if (state.isFormDirty) {
+        e.preventDefault();
+        requestCloseUnitForm();
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isFormDirty && el.modalUnitForm?.open) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
     });
 
     // Form Last Clean Date -> Auto +1 Year on Next Clean Date
@@ -938,6 +1020,9 @@
   // Initialization
   document.addEventListener('DOMContentLoaded', async () => {
     initEventListeners();
+    if (window.innerWidth <= 768) {
+      setView('card', false);
+    }
     await loadData();
     const urlParams = new URLSearchParams(window.location.search);
     const deepId = urlParams.get('id');

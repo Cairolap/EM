@@ -1470,21 +1470,155 @@ html, body {
   .exp-app-container {
     padding: 14px 10px 40px 10px;
   }
+  .header-main-row {
+    align-items: stretch;
+  }
+  .view-toggle-group {
+    width: 100%;
+  }
+  .view-tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
   .form-grid {
     grid-template-columns: 1fr;
   }
   .dash-filter-strip {
     flex-direction: column;
     align-items: stretch;
+    padding: 12px;
   }
   .date-range-filter-group {
     justify-content: space-between;
   }
-  .card-toolbar-header, .table-filter-bar {
+  .dash-date-input {
+    flex: 1;
+    min-width: 0;
+  }
+  .quick-period-pills {
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .card-toolbar-header,
+  .table-filter-bar,
+  .breakdown-header {
     padding: 12px 14px;
+  }
+  .filter-bar-left {
+    min-width: 0;
+    width: 100%;
   }
   .search-input-box {
     max-width: 100%;
+  }
+  .breakdown-search-filters {
+    width: 100%;
+  }
+  .search-input-box-sm {
+    width: 100%;
+  }
+  .search-input-box-sm input {
+    width: 100%;
+  }
+  .breakdown-status-filter-pills {
+    flex-wrap: wrap;
+  }
+
+  /* Mobile card fallback for Main Expenses Table & Line Breakdown Table (zero right-edge clipping at 360px) */
+  #expenses-main-table,
+  #expenses-main-table tbody,
+  #expenses-main-table tr,
+  #expenses-main-table td,
+  .breakdown-table,
+  .breakdown-table tbody,
+  .breakdown-table tr,
+  .breakdown-table td {
+    display: block;
+    width: 100%;
+  }
+
+  #expenses-main-table thead,
+  .breakdown-table thead {
+    display: none;
+  }
+
+  #expenses-main-table tbody,
+  .breakdown-table tbody {
+    padding: 8px 10px;
+  }
+
+  #expenses-main-table tbody tr,
+  .breakdown-table tbody tr {
+    background: var(--exp-bg-card);
+    border: 1px solid var(--exp-border);
+    border-radius: var(--exp-radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--exp-shadow-sm);
+  }
+
+  #expenses-main-table tbody tr:last-child,
+  .breakdown-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  #expenses-main-table tbody td,
+  .breakdown-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--exp-border-light);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  #expenses-main-table tbody td:last-child,
+  .breakdown-table tbody td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  #expenses-main-table tbody td[colspan],
+  .breakdown-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 20px 8px;
+    border-bottom: none;
+  }
+
+  #expenses-main-table tbody td[data-label]::before,
+  .breakdown-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--exp-text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  #expenses-main-table tbody td.td-check {
+    width: 100% !important;
+    text-align: right;
+  }
+
+  #expenses-main-table tbody td .row-actions {
+    justify-content: flex-end;
+  }
+
+  .breakdown-table .mini-progress-track {
+    width: 72px;
   }
 }
 
@@ -2259,10 +2393,13 @@ html, body {
       </div>
     </header>
 
+    <!-- Main Content Views -->
+    <main class="exp-main">
+
     <!-- =========================================================================
          VIEW 1: ตารางรายการค่าใช้จ่าย PM (Expense Table View ตามภาพที่ 1)
          ========================================================================= -->
-    <main id="view-table-section" class="exp-view-section" style="display:none;">
+    <section id="view-table-section" class="exp-view-section" style="display:none;">
       <div class="exp-card">
         
         <!-- Top Toolbar of the Card -->
@@ -2402,12 +2539,12 @@ html, body {
         </div>
 
       </div>
-    </main>
+    </section>
 
     <!-- =========================================================================
          VIEW 2: Dashboard ค่าใช้จ่าย & งบประมาณ (Dashboard View ตามภาพที่ 2)
          ========================================================================= -->
-    <main id="view-dashboard-section" class="exp-view-section">
+    <section id="view-dashboard-section" class="exp-view-section">
       
       <!-- Dashboard Top Filter Strip -->
       <section class="dash-filter-strip">
@@ -2594,6 +2731,8 @@ html, body {
           </table>
         </div>
       </section>
+
+    </section>
 
     </main>
 
@@ -4721,7 +4860,7 @@ html, body {
         else u.searchParams.delete('search');
         history.pushState(null, '', u.toString());
         refreshTable();
-      }, 300);
+      }, 200);
     });
 
     btnClearSearch?.addEventListener('click', () => {
@@ -4976,24 +5115,24 @@ html, body {
 
       return `
         <tr class="${isSelected ? 'row-selected' : ''}" data-id="${escapeHtml(item.id)}">
-          <td class="td-check">
+          <td class="td-check" data-label="เลือก">
             <input type="checkbox" class="check-row-item" data-id="${escapeHtml(item.id)}" ${isSelected ? 'checked' : ''}>
           </td>
-          <td class="font-mono">${fmtDate(docDate)}</td>
-          <td><span class="badge-dept">${escapeHtml(deptId)}</span></td>
-          <td><span class="badge-dept">${escapeHtml(lineName)}</span></td>
-          <td>
+          <td class="font-mono" data-label="วันที่">${fmtDate(docDate)}</td>
+          <td data-label="แผนก"><span class="badge-dept">${escapeHtml(deptId)}</span></td>
+          <td data-label="ไลน์"><span class="badge-dept">${escapeHtml(lineName)}</span></td>
+          <td data-label="เครื่องจักร">
             <span class="badge-machine ${isLinked ? '' : 'unlinked'}" title="${isLinked ? 'เชื่อมโยงกับเครื่องจักร: ' + escapeHtml(machineName) : 'ยังไม่พบในทะเบียนเครื่องจักร'}">
               ${escapeHtml(machineCode)}
             </span>
           </td>
-          <td><span class="badge-pmno">${escapeHtml(pmOrderNo)}</span></td>
-          <td style="max-width: 280px; word-break: break-word;">${escapeHtml(item.description || '-')}</td>
-          <td class="text-right font-mono">${fmtNumber(item.quantity)}</td>
-          <td class="text-right font-mono">${fmtNumber(unitPrice)}</td>
-          <td class="text-right font-mono" style="font-weight: 600; color: #1d4ed8;">${fmtNumber(item.amount)}</td>
-          <td style="max-width: 140px; font-size: 12px; color: var(--exp-text-muted);">${escapeHtml(item.notes || '-')}</td>
-          <td class="text-center">
+          <td data-label="PM No."><span class="badge-pmno">${escapeHtml(pmOrderNo)}</span></td>
+          <td data-label="รายการ" style="max-width: 280px; word-break: break-word;">${escapeHtml(item.description || '-')}</td>
+          <td class="text-right font-mono" data-label="จำนวน">${fmtNumber(item.quantity)}</td>
+          <td class="text-right font-mono" data-label="ราคา/หน่วย">${fmtNumber(unitPrice)}</td>
+          <td class="text-right font-mono" data-label="รวม (฿)" style="font-weight: 600; color: #1d4ed8;">${fmtNumber(item.amount)}</td>
+          <td data-label="หมายเหตุ" style="max-width: 140px; font-size: 12px; color: var(--exp-text-muted);">${escapeHtml(item.notes || '-')}</td>
+          <td class="text-center" data-label="จัดการ">
             <div class="row-actions">
               <button type="button" class="btn-action-icon btn-edit-item" data-id="${escapeHtml(item.id)}" title="แก้ไขรายการ">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
@@ -5126,9 +5265,14 @@ html, body {
 
     btnRefresh?.addEventListener('click', () => refreshDashboard());
 
+    let breakdownSearchTimeout;
     breakdownSearch?.addEventListener('input', (e) => {
-      state.dashboard.searchFilter = e.target.value.toLowerCase().trim();
-      renderBreakdownTable();
+      const val = e.target.value.toLowerCase().trim();
+      clearTimeout(breakdownSearchTimeout);
+      breakdownSearchTimeout = setTimeout(() => {
+        state.dashboard.searchFilter = val;
+        renderBreakdownTable();
+      }, 200);
     });
 
     statusPills.forEach(btn => {
@@ -5442,28 +5586,28 @@ html, body {
 
       return `
         <tr class="breakdown-row" data-line-id="${escapeHtml(item.lineId)}" data-line-name="${escapeHtml(item.lineName || item.lineId)}">
-          <td class="text-muted font-mono">${idx + 1}</td>
-          <td>
+          <td class="text-muted font-mono" data-label="#">${idx + 1}</td>
+          <td data-label="ไลน์การผลิต">
             <a href="javascript:void(0)" class="btn-link-line-drill font-semibold" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;" title="คลิกเพื่อดูรายการค่าใช้จ่ายของไลน์นี้">
               ${escapeHtml(item.lineName || item.lineId)}
             </a>
           </td>
-          <td class="text-right font-mono">${fmtNumber(item.budget)}</td>
-          <td class="text-right font-mono" style="color: #dc2626; font-weight: 600;">
+          <td class="text-right font-mono" data-label="งบประมาณ (฿)">${fmtNumber(item.budget)}</td>
+          <td class="text-right font-mono" data-label="ค่าใช้จ่ายจริง (฿)" style="color: #dc2626; font-weight: 600;">
             <a href="javascript:void(0)" class="btn-link-line-drill" style="color: inherit; text-decoration: underline; text-underline-offset: 3px;" title="คลิกเพื่อดูรายการค่าใช้จ่ายของไลน์นี้">
               ${fmtNumber(item.actual)}
             </a>
           </td>
-          <td class="text-right font-mono" style="color: ${item.variance < 0 ? '#dc2626' : '#16a34a'};">
+          <td class="text-right font-mono" data-label="คงเหลือ / ผลต่าง (฿)" style="color: ${item.variance < 0 ? '#dc2626' : '#16a34a'};">
             ${fmtNumber(item.variance)}
           </td>
-          <td class="text-center">
+          <td class="text-center" data-label="% ใช้งบประมาณ">
             <span class="mini-progress-track">
               <span class="mini-progress-bar" style="width: ${cappedPct}%; background: ${progressColor}; display: block;"></span>
             </span>
             <span class="font-mono" style="font-size: 12px; font-weight: 600;">${item.usagePercent.toFixed(1)}%</span>
           </td>
-          <td class="text-center">${statusBadge}</td>
+          <td class="text-center" data-label="สถานะ">${statusBadge}</td>
         </tr>
       `;
     }).join('');
@@ -5533,7 +5677,11 @@ html, body {
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeCustomModal(activeModal);
+      if (activeModal.id === 'modal-expense-form') {
+        requestCloseExpenseModal();
+      } else {
+        closeCustomModal(activeModal);
+      }
       return;
     }
 
@@ -6055,8 +6203,20 @@ html, body {
   // =========================================================================
   // MODAL 3: ADD / EDIT EXPENSE ITEM
   // =========================================================================
-  function setupExpenseFormModal() {
+  let isExpenseFormDirty = false;
+
+  function requestCloseExpenseModal() {
     const modal = document.getElementById('modal-expense-form');
+    if (isExpenseFormDirty) {
+      if (!confirm('คุณมีการแก้ไขที่ยังไม่ได้บันทึก ต้องการปิดหน้าต่างและละทิ้งการเปลี่ยนแปลงหรือไม่?')) {
+        return;
+      }
+    }
+    isExpenseFormDirty = false;
+    closeCustomModal(modal);
+  }
+
+  function setupExpenseFormModal() {
     const btnOpenAdd = document.getElementById('btn-open-add-modal');
     const btnClose = document.getElementById('btn-close-expense-modal');
     const btnCancel = document.getElementById('btn-cancel-expense');
@@ -6078,11 +6238,21 @@ html, body {
     inputQty?.addEventListener('input', updateAmount);
     inputPrice?.addEventListener('input', updateAmount);
 
+    // Track dirty state on expense form
+    form?.addEventListener('input', () => { isExpenseFormDirty = true; });
+    form?.addEventListener('change', () => { isExpenseFormDirty = true; });
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isExpenseFormDirty) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
     btnOpenAdd?.addEventListener('click', () => openExpenseFormModal(null));
 
-    const closeModal = () => { closeCustomModal(modal); };
-    btnClose?.addEventListener('click', closeModal);
-    btnCancel?.addEventListener('click', closeModal);
+    btnClose?.addEventListener('click', requestCloseExpenseModal);
+    btnCancel?.addEventListener('click', requestCloseExpenseModal);
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -6097,6 +6267,7 @@ html, body {
     if (!modal || !form) return;
 
     form.reset();
+    isExpenseFormDirty = false;
 
     const idInput = document.getElementById('form-exp-id');
     const dateInput = document.getElementById('form-exp-date');
@@ -6183,6 +6354,7 @@ html, body {
     if (submitBtn) submitBtn.disabled = true;
     try {
       await rpcExpenses('saveExpense', payload);
+      isExpenseFormDirty = false;
       showToast(id ? 'บันทึกการแก้ไขเรียบร้อย' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อย');
       closeCustomModal(document.getElementById('modal-expense-form'));
       await refreshCurrentView();
