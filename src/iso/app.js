@@ -14,7 +14,7 @@
   ];
 
   const SEARCH_DEBOUNCE_MS = 200;
-  const docs = Array.isArray(window.ISO_DOCS) ? window.ISO_DOCS : [];
+  let docs = [];
 
   let activeCategory = 'All';
   let searchQuery = '';
@@ -307,8 +307,45 @@
     if (e.key === 'Escape' && !modalEl.hidden) closeModal();
   });
 
-  // Init
-  totalCountPill.textContent = `ทั้งหมด ${docs.length} เอกสาร`;
-  renderCategoryPills();
-  renderCards();
+  function loadIsoDocsScript() {
+    if (Array.isArray(window.ISO_DOCS)) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = '/iso/data/docs.js';
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('ไม่สามารถโหลดข้อมูลเอกสาร ISO ได้'));
+      document.body.appendChild(s);
+    });
+  }
+
+  async function ensureAuthenticated() {
+    const res = await fetch('/api/v1/auth/me', { credentials: 'same-origin' });
+    if (res.ok) return true;
+    if (typeof window.promptLogin === 'function') {
+      await window.promptLogin();
+      return true;
+    }
+    return false;
+  }
+
+  // Init (requires login before loading ISO documents)
+  async function init() {
+    totalCountPill.textContent = 'กำลังตรวจสอบสิทธิ์...';
+    resultsSummaryEl.textContent = 'กรุณาเข้าสู่ระบบเพื่อดูเอกสาร ISO';
+    try {
+      const ok = await ensureAuthenticated();
+      if (!ok) return;
+      totalCountPill.textContent = 'กำลังโหลดเอกสาร...';
+      await loadIsoDocsScript();
+      docs = Array.isArray(window.ISO_DOCS) ? window.ISO_DOCS : [];
+      totalCountPill.textContent = `ทั้งหมด ${docs.length} เอกสาร`;
+      renderCategoryPills();
+      renderCards();
+    } catch (err) {
+      totalCountPill.textContent = 'โหลดไม่สำเร็จ';
+      resultsSummaryEl.textContent = err?.message || 'ไม่สามารถโหลดข้อมูลเอกสาร ISO ได้';
+    }
+  }
+
+  init();
 })();
