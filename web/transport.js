@@ -11,6 +11,7 @@
   : location.pathname.startsWith('/pr-tracker') ? 'pr-tracker'
   : location.pathname.startsWith('/electrical-diagram') ? 'electrical'
   : location.pathname.startsWith('/department-pay') ? 'department-pay'
+  : (location.pathname === '/iso' || location.pathname.startsWith('/iso/')) ? 'iso'
   : 'machines';
  const inFlight = new Map();
 

@@ -117,6 +117,7 @@ export default {
    if(!url.pathname.startsWith('/api/')){
     if(!['GET','HEAD'].includes(request.method))fail('METHOD','ไม่รองรับคำขอนี้',405);
     if(url.pathname==='/')return Response.redirect(url.origin+'/machines/',302);
+    if(url.pathname==='/iso')return Response.redirect(url.origin+'/iso/',302);
     if(!env.ASSETS)fail('CONFIG','ยังไม่ได้ build หน้าเว็บ',503);
     const response=await env.ASSETS.fetch(request);
     const headers=new Headers(response.headers);

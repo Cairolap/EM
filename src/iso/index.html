@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>แนวทางปฏิบัติ ISO (Operational Guidelines) - Electrical Maintenance</title>
+  <link rel="icon" type="image/png" href="__APP_FAVICON__">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap">
+  <!-- APP_STYLE -->
+</head>
+<body>
+  <div class="iso-page">
+    <header class="iso-hero">
+      <div class="iso-container iso-hero-inner">
+        <div class="iso-brand">
+          <div class="iso-brand-badge" aria-hidden="true">ISO</div>
+          <div class="iso-brand-text">
+            <h1>CROWNSEAL ISO Guidelines</h1>
+            <p class="iso-subtitle">สรุปแนวทางการปฏิบัติ (Operational Guidelines) ระบบมาตรฐานสากล</p>
+          </div>
+        </div>
+        <div class="iso-header-stats">
+          <span class="iso-stat-pill" id="total-count-pill">ทั้งหมด 0 เอกสาร</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="iso-container iso-main">
+      <section class="iso-controls" aria-label="ค้นหาและกรองเอกสาร">
+        <div class="iso-search-box">
+          <svg class="iso-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            aria-label="ค้นหาเอกสาร ISO"
+            placeholder="ค้นหาด้วยรหัสเอกสาร (เช่น PM-ENV-00001), ชื่อเรื่อง, แนวทางการปฏิบัติ หรือแบบฟอร์ม..."
+            autocomplete="off"
+          >
+          <button type="button" id="clear-search" class="iso-clear-btn" aria-label="ล้างคำค้นหา" title="ล้างคำค้นหา" hidden>&times;</button>
+        </div>
+
+        <div class="iso-filter-pills" id="category-filters" role="tablist" aria-label="หมวดหมู่เอกสาร">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <div class="iso-results-meta">
+        <span id="results-summary" aria-live="polite">กำลังโหลดข้อมูล...</span>
+      </div>
+
+      <section class="iso-cards-grid" id="cards-grid" aria-live="polite">
+        <!-- Populated dynamically by app.js -->
+      </section>
+
+      <div class="iso-empty-state" id="empty-state" hidden>
+        <div class="iso-empty-icon" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h2>ไม่พบเอกสารที่ตรงกับเงื่อนไข</h2>
+        <p>ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่ "ทั้งหมด" เพื่อดูเอกสารทั้งหมด</p>
+        <button type="button" id="reset-filters-btn" class="iso-btn iso-btn-primary">แสดงเอกสารทั้งหมด</button>
+      </div>
+    </main>
+
+    <footer class="iso-footer">
+      <div class="iso-container">
+        <p>CROWNSEAL Public Company Limited — ISO Operational Guidelines Summary</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="iso-modal-backdrop" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="iso-modal-dialog">
+      <div class="iso-modal-header">
+        <div class="iso-modal-badges" id="modal-badges"></div>
+        <button type="button" class="iso-modal-close" id="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="iso-modal-body">
+        <h2 id="modal-title" class="iso-modal-title"></h2>
+        <div class="iso-modal-meta" id="modal-meta"></div>
+
+        <div class="iso-modal-section" id="modal-objective-wrap">
+          <h3>วัตถุประสงค์ (Objective)</h3>
+          <p id="modal-objective"></p>
+        </div>
+
+        <div class="iso-modal-section" id="modal-scope-wrap">
+          <h3>ขอบเขต (Scope)</h3>
+          <p id="modal-scope"></p>
+        </div>
+
+        <div class="iso-modal-section">
+          <h3>แนวทางการปฏิบัติ (Operational Guidelines)</h3>
+          <ol class="iso-guidelines-list" id="modal-guidelines"></ol>
+        </div>
+
+        <div class="iso-modal-section" id="modal-forms-wrap">
+          <h3>แบบฟอร์มที่เกี่ยวข้อง (Related Forms)</h3>
+          <div class="iso-forms-chips" id="modal-forms"></div>
+        </div>
+      </div>
+      <div class="iso-modal-footer">
+        <a id="modal-source-link" href="#" target="_blank" rel="noopener noreferrer" class="iso-btn iso-btn-primary">
+          เปิดเอกสารต้นฉบับ (Original) &nearr;
+        </a>
+        <button type="button" class="iso-btn iso-btn-secondary" id="modal-close-btn">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/iso/data/docs.js"></script>
+  <!-- APP_SCRIPT -->
+</body>
+</html>

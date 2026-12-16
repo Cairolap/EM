@@ -71,7 +71,8 @@ const srcScopes = new Set([
   'pr-tracker',
   'pm-aircooling',
   'electrical-diagram',
-  'department-pay'
+  'department-pay',
+  'iso'
 ]);
 
 for (const [sourceFile, scope] of [
@@ -86,7 +87,8 @@ for (const [sourceFile, scope] of [
   ['', 'pr-tracker'],
   ['', 'pm-aircooling'],
   ['', 'electrical-diagram'],
-  ['', 'department-pay']
+  ['', 'department-pay'],
+  ['', 'iso']
 ]) {
   let output = '';
   if (srcScopes.has(scope)) {
@@ -246,6 +248,17 @@ for (const [sourceFile, scope] of [
         </div>
       </div>
 
+      <!-- 9. Documents with Dropdown (ISO) -->
+      <div class="em-dropdown em-dropdown-documents">
+        <a href="/iso/" class="em-nav-link em-dropdown-trigger${scope === 'iso' ? ' active' : ''}" aria-haspopup="true" aria-expanded="false"${scope === 'iso' ? ' aria-current="page"' : ''}>
+          <span>Documents</span>
+          <svg class="em-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="em-dropdown-menu">
+          <a class="em-dropdown-item${scope === 'iso' ? ' active' : ''}" href="/iso/"><span class="em-item-icon">📄</span> ISO</a>
+        </div>
+      </div>
+
     </div>
 
     <!-- Right: User management and account -->
@@ -364,6 +377,20 @@ for (const [sourceFile, scope] of [
             <a class="em-drawer-subitem" href="/announcements/tv.html" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> เปิดหน้า TV</a>
             <a class="em-drawer-subitem${scope === 'en' ? ' active' : ''}" href="/en/"><span class="em-item-icon">⚡</span> สื่อประชาสัมพันธ์พลังงาน</a>
             <a class="em-drawer-subitem" href="/en/tv" target="_blank" rel="noopener noreferrer"><span class="em-item-icon">📺</span> ประชาสัมพันธ์พลังงาน</a>
+          </div>
+        </div>
+
+        <!-- 9. Documents Accordion (ISO) -->
+        <div class="em-drawer-group">
+          <button type="button" class="em-drawer-group-btn" aria-expanded="${scope === 'iso' ? 'true' : 'false'}">
+            <span class="em-drawer-group-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              Documents
+            </span>
+            <svg class="em-drawer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="em-drawer-sublist"${scope === 'iso' ? '' : ' style="display:none;"'}>
+            <a class="em-drawer-subitem${scope === 'iso' ? ' active' : ''}" href="/iso/"><span class="em-item-icon">📄</span> ISO</a>
           </div>
         </div>
 
@@ -832,6 +859,12 @@ html, body {
       await writeFile(new URL('public/en/tv/index.html', root), enTvContent);
       await writeFile(new URL('public/en/tv.html', root), enTvContent);
     } catch (_) {}
+  }
+
+  if (scope === 'iso') {
+    const isoDocsContent = await read(new URL('src/iso/data/docs.js', root));
+    await mkdir(new URL('public/iso/data/', root), { recursive: true });
+    await writeFile(new URL('public/iso/data/docs.js', root), isoDocsContent);
   }
 }
 
