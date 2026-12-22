@@ -641,7 +641,7 @@ body {
 }
 
 .col-order {
-  width: 170px;
+  width: 205px;
 }
 
 .col-budget {
@@ -660,6 +660,103 @@ body {
 .col-status {
   width: 130px;
   text-align: center;
+}
+
+/* Read-only meta controls */
+.input-month-control:disabled,
+.input-date-control:disabled,
+.input-text-control:disabled {
+  background: var(--pm-bg-surface-muted);
+  border-color: var(--pm-border-subtle);
+  color: var(--pm-ink-secondary);
+  cursor: default;
+  opacity: 1;
+}
+
+/* Order No. cell with copy icon button */
+.order-no-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.order-no-cell .input-order-no {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-no-readonly {
+  justify-content: flex-start;
+  min-height: 30px;
+}
+
+.order-no-text {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.order-no-empty {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding-left: 4px;
+}
+
+.btn-copy-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pm-border);
+  border-radius: var(--radius-sm);
+  background: var(--pm-bg-surface);
+  color: var(--pm-ink-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.btn-copy-order:hover:not(:disabled) {
+  background: var(--pm-primary-surface);
+  border-color: var(--pm-primary);
+  color: var(--pm-primary);
+}
+
+.btn-copy-order:focus-visible {
+  outline: 2px solid var(--pm-primary);
+  outline-offset: 2px;
+}
+
+.btn-copy-order:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-copy-order.is-copied {
+  background: var(--pm-success-surface);
+  border-color: rgba(27, 122, 74, 0.45);
+  color: var(--pm-success);
+}
+
+.budget-readonly-text {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pm-ink);
 }
 
 /* Inputs in table */
@@ -1232,6 +1329,15 @@ body {
   .pm-table tbody td.col-budget .input-machine-budget {
     height: 38px;
     font-size: 14px;
+  }
+
+  .pm-table tbody td.col-order .order-no-readonly {
+    justify-content: flex-end;
+  }
+
+  .pm-table tbody td.col-order .btn-copy-order {
+    width: 36px;
+    height: 36px;
   }
 
   .pm-table tbody td.col-budget .budget-input-wrapper {

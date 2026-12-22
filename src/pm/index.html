@@ -160,8 +160,8 @@
           </div>
 
           <div class="toolbar-right">
-            <!-- Quick Fill All -->
-            <div class="bulk-fill-group">
+            <!-- Quick Fill All (shown only in edit mode) -->
+            <div class="bulk-fill-group" id="bulk-fill-group" style="display:none;">
               <input type="text" id="input-bulk-order" placeholder="Order No. ร่วม..." class="bulk-order-input">
               <button type="button" id="btn-apply-bulk" class="btn btn-secondary btn-sm" title="ใส่ Order No. นี้ให้กับทุกเครื่องในไลน์">
                 ใส่ทุกเครื่อง
@@ -172,6 +172,12 @@
             <button type="button" id="btn-copy-summary" class="btn btn-secondary btn-sm" title="คัดลอกรายการ Order No. ทั้งหมด">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               คัดลอกรายการ Order No.
+            </button>
+
+            <!-- Toggle Edit Mode -->
+            <button type="button" id="btn-toggle-edit" class="btn btn-primary btn-sm" title="เปิดโหมดแก้ไขข้อมูล Order No. และงบประมาณ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>แก้ไข</span>
             </button>
           </div>
         </div>
@@ -209,8 +215,8 @@
           </table>
         </div>
 
-        <!-- Form Footer Actions (ตามภาพ) -->
-        <div class="form-card-footer">
+        <!-- Form Footer Actions (shown only in edit mode) -->
+        <div class="form-card-footer" id="form-card-footer" style="display:none;">
           <div class="footer-note">
             <span class="info-icon">ℹ</span>
             <span>ระบบจะผูก Order No. แต่ละเครื่องกับรอบ PM และเดือนที่กำหนดอัตโนมัติ</span>

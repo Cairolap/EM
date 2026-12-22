@@ -763,7 +763,7 @@ body {
 }
 
 .col-order {
-  width: 170px;
+  width: 205px;
 }
 
 .col-budget {
@@ -782,6 +782,103 @@ body {
 .col-status {
   width: 130px;
   text-align: center;
+}
+
+/* Read-only meta controls */
+.input-month-control:disabled,
+.input-date-control:disabled,
+.input-text-control:disabled {
+  background: var(--pm-bg-surface-muted);
+  border-color: var(--pm-border-subtle);
+  color: var(--pm-ink-secondary);
+  cursor: default;
+  opacity: 1;
+}
+
+/* Order No. cell with copy icon button */
+.order-no-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.order-no-cell .input-order-no {
+  flex: 1;
+  min-width: 0;
+}
+
+.order-no-readonly {
+  justify-content: flex-start;
+  min-height: 30px;
+}
+
+.order-no-text {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.order-no-empty {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding-left: 4px;
+}
+
+.btn-copy-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pm-border);
+  border-radius: var(--radius-sm);
+  background: var(--pm-bg-surface);
+  color: var(--pm-ink-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.btn-copy-order:hover:not(:disabled) {
+  background: var(--pm-primary-surface);
+  border-color: var(--pm-primary);
+  color: var(--pm-primary);
+}
+
+.btn-copy-order:focus-visible {
+  outline: 2px solid var(--pm-primary);
+  outline-offset: 2px;
+}
+
+.btn-copy-order:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-copy-order.is-copied {
+  background: var(--pm-success-surface);
+  border-color: rgba(27, 122, 74, 0.45);
+  color: var(--pm-success);
+}
+
+.budget-readonly-text {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pm-ink);
 }
 
 /* Inputs in table */
@@ -1354,6 +1451,15 @@ body {
   .pm-table tbody td.col-budget .input-machine-budget {
     height: 38px;
     font-size: 14px;
+  }
+
+  .pm-table tbody td.col-order .order-no-readonly {
+    justify-content: flex-end;
+  }
+
+  .pm-table tbody td.col-order .btn-copy-order {
+    width: 36px;
+    height: 36px;
   }
 
   .pm-table tbody td.col-budget .budget-input-wrapper {
@@ -2264,8 +2370,8 @@ html, body {
           </div>
 
           <div class="toolbar-right">
-            <!-- Quick Fill All -->
-            <div class="bulk-fill-group">
+            <!-- Quick Fill All (shown only in edit mode) -->
+            <div class="bulk-fill-group" id="bulk-fill-group" style="display:none;">
               <input type="text" id="input-bulk-order" placeholder="Order No. ร่วม..." class="bulk-order-input">
               <button type="button" id="btn-apply-bulk" class="btn btn-secondary btn-sm" title="ใส่ Order No. นี้ให้กับทุกเครื่องในไลน์">
                 ใส่ทุกเครื่อง
@@ -2276,6 +2382,12 @@ html, body {
             <button type="button" id="btn-copy-summary" class="btn btn-secondary btn-sm" title="คัดลอกรายการ Order No. ทั้งหมด">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
               คัดลอกรายการ Order No.
+            </button>
+
+            <!-- Toggle Edit Mode -->
+            <button type="button" id="btn-toggle-edit" class="btn btn-primary btn-sm" title="เปิดโหมดแก้ไขข้อมูล Order No. และงบประมาณ">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span>แก้ไข</span>
             </button>
           </div>
         </div>
@@ -2313,8 +2425,8 @@ html, body {
           </table>
         </div>
 
-        <!-- Form Footer Actions (ตามภาพ) -->
-        <div class="form-card-footer">
+        <!-- Form Footer Actions (shown only in edit mode) -->
+        <div class="form-card-footer" id="form-card-footer" style="display:none;">
           <div class="footer-note">
             <span class="info-icon">ℹ</span>
             <span>ระบบจะผูก Order No. แต่ละเครื่องกับรอบ PM และเดือนที่กำหนดอัตโนมัติ</span>
@@ -3855,8 +3967,78 @@ html, body {
     searchQuery: '',
     currentTab: 'matrix', // 'form' or 'matrix'
     isSaving: false,
-    isDirty: false
+    isDirty: false,
+    isEditMode: false
   };
+
+  const ICON_COPY_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  const ICON_CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve();
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function handleCopySingleOrderNo(orderNo, btn) {
+    const clean = String(orderNo || '').trim();
+    if (!clean) {
+      showToast('ยังไม่มีเลข Order No. ให้คัดลอก', true);
+      return;
+    }
+    copyTextToClipboard(clean).then(() => {
+      showToast(`คัดลอก Order No. "${clean}" แล้ว`);
+      if (btn) {
+        btn.classList.add('is-copied');
+        btn.innerHTML = ICON_CHECK_SVG;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.innerHTML = ICON_COPY_SVG;
+        }, 1500);
+      }
+    }).catch(() => {
+      showToast('ไม่สามารถคัดลอกข้อความได้ กรุณาลองใหม่', true);
+    });
+  }
+
+  function syncEditModeUI() {
+    const editing = Boolean(state.isEditMode && state.cycleData);
+    const viewForm = document.getElementById('view-form-container');
+    const btnEdit = document.getElementById('btn-toggle-edit');
+    const bulkGroup = document.getElementById('bulk-fill-group');
+    const footer = document.getElementById('form-card-footer');
+    const inputMonth = document.getElementById('input-target-month');
+    const inputPlanDate = document.getElementById('input-plan-date');
+    const inputNotes = document.getElementById('input-cycle-notes');
+
+    if (viewForm) viewForm.classList.toggle('is-edit-mode', editing);
+    if (btnEdit) {
+      btnEdit.style.display = editing ? 'none' : 'inline-flex';
+      btnEdit.disabled = !state.cycleData;
+    }
+    if (bulkGroup) bulkGroup.style.display = editing ? 'flex' : 'none';
+    if (footer) footer.style.display = editing ? 'flex' : 'none';
+
+    if (inputMonth) inputMonth.disabled = !editing;
+    if (inputPlanDate) inputPlanDate.disabled = !editing;
+    if (inputNotes) inputNotes.disabled = !editing;
+  }
 
   // Toast Helper
   let toastTimer = null;
@@ -4020,11 +4202,23 @@ html, body {
     // Copy Summary
     document.getElementById('btn-copy-summary')?.addEventListener('click', copySummaryToClipboard);
 
+    // Toggle Edit Mode
+    document.getElementById('btn-toggle-edit')?.addEventListener('click', () => {
+      if (!state.cycleData) return;
+      state.isEditMode = true;
+      syncEditModeUI();
+      renderMachinesTable();
+      const firstInput = document.querySelector('#machines-tbody .input-order-no');
+      if (firstInput) firstInput.focus();
+    });
+
     // Form Save & Cancel
     document.getElementById('btn-save-all')?.addEventListener('click', handleSaveAll);
     document.getElementById('btn-cancel')?.addEventListener('click', () => {
+      state.isEditMode = false;
+      state.isDirty = false;
       loadCycleData();
-      showToast('คืนค่าข้อมูลเดิมเรียบร้อย');
+      showToast('ยกเลิกการแก้ไขและคืนค่าข้อมูลเดิมเรียบร้อย');
     });
   }
 
@@ -4163,6 +4357,9 @@ html, body {
     if (!state.selectedLine) return;
     const reqSeq = ++cycleLoadSeq;
     state.cycleData = null;
+    state.isEditMode = false;
+    state.isDirty = false;
+    syncEditModeUI();
     const saveBtn = document.getElementById('btn-save-all');
     if (saveBtn) saveBtn.disabled = true;
 
@@ -4182,6 +4379,7 @@ html, body {
       state.cycleData = data;
       state.isDirty = false;
       if (saveBtn) saveBtn.disabled = false;
+      syncEditModeUI();
       renderRoundsNavigation();
       renderFormHeader();
       renderMachinesTable();
@@ -4327,6 +4525,55 @@ html, body {
         expenseDisplay = `<a href="/pm-expenses/?tab=table&search=${encodeURIComponent(expenseSearchTerm)}" target="_blank" class="expense-val-link ${linkClass}" title="${escapeHtml(linkTitle)}">฿${formatMoney(used)}</a>`;
       }
 
+      const orderCellHtml = state.isEditMode
+        ? `<div class="order-no-cell">
+             <input 
+               type="text" 
+               class="input-order-no ${isFilled ? 'filled' : ''}" 
+               placeholder="เช่น 13110000" 
+               value="${escapeHtml(m.orderNo || '')}" 
+               data-machine-id="${m.machineId}"
+               autocomplete="off"
+             />
+             <button
+               type="button"
+               class="btn-copy-order"
+               data-order-no="${escapeHtml(orderNoTrimmed)}"
+               title="${orderNoTrimmed ? `คัดลอก Order No. ${escapeHtml(orderNoTrimmed)}` : 'ยังไม่มี Order No.'}"
+               aria-label="${orderNoTrimmed ? `คัดลอก Order No. ${escapeHtml(orderNoTrimmed)}` : 'ยังไม่มี Order No.'}"
+               ${orderNoTrimmed ? '' : 'disabled'}
+             >${ICON_COPY_SVG}</button>
+           </div>`
+        : `<div class="order-no-cell order-no-readonly">
+             ${isFilled
+               ? `<span class="order-no-text">${escapeHtml(orderNoTrimmed)}</span>
+                  <button
+                    type="button"
+                    class="btn-copy-order"
+                    data-order-no="${escapeHtml(orderNoTrimmed)}"
+                    title="คัดลอก Order No. ${escapeHtml(orderNoTrimmed)}"
+                    aria-label="คัดลอก Order No. ${escapeHtml(orderNoTrimmed)}"
+                  >${ICON_COPY_SVG}</button>`
+               : `<span class="order-no-empty text-muted">-</span>`
+             }
+           </div>`;
+
+      const budgetCellHtml = state.isEditMode
+        ? `<div class="budget-input-wrapper">
+             <span class="currency-prefix">฿</span>
+             <input 
+               type="number" 
+               step="any" 
+               min="0"
+               class="input-machine-budget" 
+               placeholder="0.00" 
+               value="${budget > 0 ? budget : ''}" 
+               data-machine-id="${m.machineId}"
+               autocomplete="off"
+             />
+           </div>`
+        : `<span class="budget-readonly-text ${budget > 0 ? '' : 'text-muted'}">${budget > 0 ? `฿${formatMoney(budget)}` : '-'}</span>`;
+
       return `
         <tr data-machine-id="${m.machineId}">
           <td class="col-num" data-label="#">${idx + 1}</td>
@@ -4335,29 +4582,10 @@ html, body {
           </td>
           <td class="col-name" data-label="ชื่อเต็ม">${escapeHtml(m.machineName)}</td>
           <td class="col-order" data-label="Order No.">
-            <input 
-              type="text" 
-              class="input-order-no ${isFilled ? 'filled' : ''}" 
-              placeholder="เช่น 13110000" 
-              value="${escapeHtml(m.orderNo || '')}" 
-              data-machine-id="${m.machineId}"
-              autocomplete="off"
-            />
+            ${orderCellHtml}
           </td>
           <td class="col-budget" data-label="งบประมาณ">
-            <div class="budget-input-wrapper">
-              <span class="currency-prefix">฿</span>
-              <input 
-                type="number" 
-                step="any" 
-                min="0"
-                class="input-machine-budget" 
-                placeholder="0.00" 
-                value="${budget > 0 ? budget : ''}" 
-                data-machine-id="${m.machineId}"
-                autocomplete="off"
-              />
-            </div>
+            ${budgetCellHtml}
           </td>
           <td class="col-used" data-label="ยอดที่ใช้ (คชจ. PM)">
             ${expenseDisplay}
@@ -4368,6 +4596,15 @@ html, body {
         </tr>
       `;
     }).join('');
+
+    // Attach copy icon button listeners
+    tbody.querySelectorAll('.btn-copy-order').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const orderNo = e.currentTarget.getAttribute('data-order-no') || '';
+        handleCopySingleOrderNo(orderNo, e.currentTarget);
+      });
+    });
 
     // Attach listeners on inputs
     tbody.querySelectorAll('.input-order-no').forEach(input => {
@@ -4381,6 +4618,15 @@ html, body {
         }
         if (val) e.target.classList.add('filled');
         else e.target.classList.remove('filled');
+
+        const copyBtn = e.target.closest('.order-no-cell')?.querySelector('.btn-copy-order');
+        if (copyBtn) {
+          copyBtn.setAttribute('data-order-no', val);
+          copyBtn.disabled = !val;
+          copyBtn.title = val ? `คัดลอก Order No. ${val}` : 'ยังไม่มี Order No.';
+          copyBtn.setAttribute('aria-label', val ? `คัดลอก Order No. ${val}` : 'ยังไม่มี Order No.');
+        }
+
         state.isDirty = true;
         updateProgressCounter();
         refreshRowStatus(e.target.closest('tr'), machine);
@@ -4561,6 +4807,7 @@ html, body {
 
       const result = await rpcPM('saveOrders', payload);
       state.isDirty = false;
+      state.isEditMode = false;
       showToast(`บันทึก Order No. และงบประมาณสำเร็จ (${result.savedCount} เครื่อง)`);
       await loadCycleData();
     } catch (err) {
