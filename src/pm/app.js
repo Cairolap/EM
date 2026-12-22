@@ -18,6 +18,33 @@
   }
 
   const CURRENT_YEAR = new Date().getFullYear();
+  const REFS_CACHE_KEY = 'pm_refs_cache_v1';
+  const REFS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+  function readCachedRefs() {
+    try {
+      const raw = sessionStorage.getItem(REFS_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.departments) || !Array.isArray(parsed.lines)) return null;
+      if (typeof parsed.ts !== 'number' || (Date.now() - parsed.ts) > REFS_CACHE_TTL_MS) return null;
+      return { departments: parsed.departments, lines: parsed.lines };
+    } catch {
+      return null;
+    }
+  }
+
+  function writeCachedRefs(departments, lines) {
+    try {
+      sessionStorage.setItem(REFS_CACHE_KEY, JSON.stringify({
+        departments: departments || [],
+        lines: lines || [],
+        ts: Date.now()
+      }));
+    } catch {
+      // Ignore storage quota or restricted sessionStorage errors
+    }
+  }
 
   // Application State
   const state = {
@@ -172,17 +199,106 @@
 
   // Initialize Page
   async function init() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetTab = checkUrlTab();
+    state.currentTab = targetTab || 'matrix';
+
+    const yearParam = urlParams.get('year');
+    if (yearParam) {
+      state.selectedYear = Number(yearParam) || CURRENT_YEAR;
+    }
+    const roundParam = urlParams.get('round');
+    if (roundParam) {
+      state.selectedRound = Math.min(5, Math.max(1, Number(roundParam) || 1));
+    }
+    const deptParam = urlParams.get('dept') || '';
+    const lineParam = urlParams.get('line') || '';
+    if (deptParam) {
+      state.selectedDept = deptParam;
+    }
+
     populateYearDropdown(state.selectedYear);
     setupEventHandlers();
-    const targetTab = checkUrlTab();
-    if (targetTab) {
-      state.currentTab = targetTab;
+    applyTabUI(state.currentTab);
+
+    // Immediately hydrate department & line dropdowns from sessionStorage cache if valid
+    const cachedRefs = readCachedRefs();
+    if (cachedRefs) {
+      applyReferences(cachedRefs.departments, cachedRefs.lines, { deptParam, lineParam });
     }
+
     try {
-      await loadReferences();
-      switchTab(state.currentTab);
+      if (state.currentTab === 'matrix') {
+        const yearText = document.getElementById('matrix-year-text');
+        if (yearText) yearText.textContent = String(state.selectedYear);
+        const tbody = document.getElementById('matrix-tbody');
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">กำลังโหลดภาพรวมทั้งปี...</td></tr>';
+        }
+
+        const bootstrapRes = await rpcPM('bootstrap', {
+          year: state.selectedYear,
+          deptId: state.selectedDept
+        });
+        const freshDepts = bootstrapRes.departments || [];
+        const freshLines = bootstrapRes.lines || [];
+        writeCachedRefs(freshDepts, freshLines);
+        applyReferences(freshDepts, freshLines, { deptParam, lineParam });
+        renderMatrixOverview(bootstrapRes.overview || []);
+      } else if (lineParam) {
+        // Form tab with explicit line param: fetch refs & cycle data in parallel (1 round-trip)
+        state.selectedLine = lineParam;
+        const saveBtn = document.getElementById('btn-save-all');
+        if (saveBtn) saveBtn.disabled = true;
+        const tbody = document.getElementById('machines-tbody');
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
+        }
+        const reqSeq = ++cycleLoadSeq;
+
+        const [refsRes, cycleRes] = await Promise.all([
+          rpcPM('getReferences', { includeMachines: false }),
+          rpcPM('getCycleData', {
+            lineId: lineParam,
+            year: state.selectedYear,
+            roundNo: state.selectedRound
+          })
+        ]);
+
+        const freshDepts = refsRes.departments || [];
+        const freshLines = refsRes.lines || [];
+        writeCachedRefs(freshDepts, freshLines);
+        applyReferences(freshDepts, freshLines, { deptParam, lineParam });
+
+        if (reqSeq === cycleLoadSeq) {
+          if (state.selectedLine === lineParam) {
+            renderCycleData(cycleRes);
+          } else if (state.selectedLine) {
+            await loadCycleData();
+          }
+        }
+      } else {
+        // Form tab without line param: fetch refs without unused machines, then load cycle data
+        const refsRes = await rpcPM('getReferences', { includeMachines: false });
+        const freshDepts = refsRes.departments || [];
+        const freshLines = refsRes.lines || [];
+        writeCachedRefs(freshDepts, freshLines);
+        applyReferences(freshDepts, freshLines, { deptParam, lineParam });
+        await loadCycleData();
+      }
     } catch (err) {
       showToast(err.message, true);
+      if (state.currentTab === 'matrix') {
+        const tbody = document.getElementById('matrix-tbody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-danger">${escapeHtml(err.message)}</td></tr>`;
+        }
+      } else {
+        const tbody = document.getElementById('machines-tbody');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
+        }
+      }
     }
   }
 
@@ -331,7 +447,7 @@
     });
   }
 
-  function switchTab(tab) {
+  function applyTabUI(tab) {
     state.currentTab = tab;
     const btnForm = document.getElementById('tab-btn-form');
     const btnMatrix = document.getElementById('tab-btn-matrix');
@@ -349,8 +465,6 @@
       if (viewMatrix) viewMatrix.style.display = 'none';
       if (roundsBar) roundsBar.style.display = 'flex';
       if (lineField) lineField.style.display = 'flex';
-      updateMobileFilterSummary();
-      loadCycleData();
     } else {
       btnForm?.classList.remove('active');
       btnMatrix?.classList.add('active');
@@ -360,37 +474,30 @@
       if (viewMatrix) viewMatrix.style.display = 'block';
       if (roundsBar) roundsBar.style.display = 'none';
       if (lineField) lineField.style.display = 'none';
-      updateMobileFilterSummary();
+    }
+    updateMobileFilterSummary();
+  }
+
+  function switchTab(tab, options = {}) {
+    applyTabUI(tab);
+    if (options.skipLoad) return;
+    if (tab === 'form') {
+      loadCycleData();
+    } else {
       loadMatrixData();
     }
   }
 
-  // Load Department and Line References
-  async function loadReferences() {
-    const refs = await rpcPM('getReferences');
-    state.departments = refs.departments || [];
-    state.lines = refs.lines || [];
+  // Apply Department and Line References to state & dropdowns
+  function applyReferences(departments, lines, { deptParam = '', lineParam = '' } = {}) {
+    state.departments = departments || [];
+    state.lines = lines || [];
 
     // Populate department select
     const deptSelect = document.getElementById('select-dept');
     if (deptSelect) {
-      deptSelect.innerHTML = '<option value="">ทุกแผนก</option>' + 
+      deptSelect.innerHTML = '<option value="">ทุกแผนก</option>' +
         state.departments.map(d => `<option value="${d.deptId}">${d.deptName} (${d.deptId})</option>`).join('');
-    }
-
-    // Default select first line or L00 if available
-    const urlParams = new URLSearchParams(window.location.search);
-    const lineParam = urlParams.get('line');
-    const deptParam = urlParams.get('dept');
-    const yearParam = urlParams.get('year');
-    const roundParam = urlParams.get('round');
-
-    if (yearParam) {
-      state.selectedYear = Number(yearParam) || CURRENT_YEAR;
-    }
-    populateYearDropdown(state.selectedYear);
-    if (roundParam) {
-      state.selectedRound = Math.min(5, Math.max(1, Number(roundParam) || 1));
     }
 
     if (deptParam && state.departments.some(d => d.deptId === deptParam)) {
@@ -401,13 +508,14 @@
     if (deptSelect) deptSelect.value = state.selectedDept;
 
     if (lineParam && state.lines.some(l => l.lineId === lineParam)) {
-      updateLineDropdown(lineParam);
+      updateLineDropdown(lineParam, true);
     } else {
-      updateLineDropdown(state.lines.find(l => l.lineId === 'L00')?.lineId || state.lines[0]?.lineId || '');
+      updateLineDropdown(state.lines.find(l => l.lineId === 'L00')?.lineId || state.lines[0]?.lineId || '', true);
     }
+    updateMobileFilterSummary();
   }
 
-  function updateLineDropdown(preferredLineId = null) {
+  function updateLineDropdown(preferredLineId = null, skipLoad = false) {
     const lineSelect = document.getElementById('select-line');
     if (!lineSelect) return;
 
@@ -456,9 +564,20 @@
     }
     lineSelect.value = state.selectedLine;
 
-    if (state.currentTab === 'form') {
+    if (!skipLoad && state.currentTab === 'form') {
       loadCycleData();
     }
+  }
+
+  function renderCycleData(data) {
+    const saveBtn = document.getElementById('btn-save-all');
+    state.cycleData = data;
+    state.isDirty = false;
+    if (saveBtn) saveBtn.disabled = false;
+    syncEditModeUI();
+    renderRoundsNavigation();
+    renderFormHeader();
+    renderMachinesTable();
   }
 
   // Load PM Cycle data for current line, year, round
@@ -485,14 +604,7 @@
         roundNo: state.selectedRound
       });
       if (reqSeq !== cycleLoadSeq) return;
-
-      state.cycleData = data;
-      state.isDirty = false;
-      if (saveBtn) saveBtn.disabled = false;
-      syncEditModeUI();
-      renderRoundsNavigation();
-      renderFormHeader();
-      renderMachinesTable();
+      renderCycleData(data);
     } catch (err) {
       if (reqSeq !== cycleLoadSeq) return;
       showToast(err.message, true);
@@ -942,6 +1054,67 @@
     }
   }
 
+  // Render 5-Round Matrix Overview Table
+  function renderMatrixOverview(list) {
+    const tbody = document.getElementById('matrix-tbody');
+    if (!tbody) return;
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">ไม่พบข้อมูลสายการผลิต</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(item => {
+      return `
+        <tr>
+          <td class="col-line" data-label="สายการผลิต"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
+          <td class="col-dept" data-label="แผนก">${escapeHtml(item.deptName)}</td>
+          <td class="col-machines-count text-center" data-label="จำนวนเครื่อง">${item.totalMachines}</td>
+          ${item.rounds.map(r => {
+            const isComplete = r.isComplete;
+            const isPartial = !isComplete && r.filledCount > 0;
+            const monthDisplay = r.targetMonth ? formatThaiMonth(r.targetMonth).split(' ')[0] : '-';
+            return `
+              <td class="matrix-round-cell" data-label="รอบที่ ${r.roundNo}">
+                <button 
+                  type="button" 
+                  class="matrix-badge ${isComplete ? 'complete' : isPartial ? 'partial' : ''}" 
+                  data-line="${item.lineId}" 
+                  data-dept="${item.deptId}"
+                  data-round="${r.roundNo}"
+                  title="กดเพื่อเปิดจัดการ Order No."
+                >
+                  <span class="matrix-badge-month">${monthDisplay}</span>
+                  <span class="matrix-badge-count">${r.filledCount}/${r.totalMachines} เครื่อง</span>
+                </button>
+              </td>
+            `;
+          }).join('')}
+        </tr>
+      `;
+    }).join('');
+
+    // Attach click handlers on matrix badges
+    tbody.querySelectorAll('.matrix-badge').forEach(badge => {
+      badge.addEventListener('click', (e) => {
+        const lineId = e.currentTarget.getAttribute('data-line');
+        const deptId = e.currentTarget.getAttribute('data-dept');
+        const roundNo = Number(e.currentTarget.getAttribute('data-round'));
+
+        if (state.selectedDept && state.selectedDept !== deptId) {
+          state.selectedDept = deptId;
+          const deptSelect = document.getElementById('select-dept');
+          if (deptSelect) deptSelect.value = deptId;
+        }
+
+        updateLineDropdown(lineId, true);
+        state.selectedRound = roundNo;
+
+        switchTab('form');
+      });
+    });
+  }
+
   // Load and Render 5-Round Matrix Overview
   async function loadMatrixData() {
     const tbody = document.getElementById('matrix-tbody');
@@ -958,67 +1131,11 @@
         deptId: state.selectedDept
       });
 
-      const list = data.overview || [];
-      if (list.length === 0) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">ไม่พบข้อมูลสายการผลิต</td></tr>';
-        return;
-      }
-
-      if (tbody) {
-        tbody.innerHTML = list.map(item => {
-          return `
-            <tr>
-              <td class="col-line" data-label="สายการผลิต"><strong>${escapeHtml(item.lineName)}</strong> <span class="text-muted">(${escapeHtml(item.lineId)})</span></td>
-              <td class="col-dept" data-label="แผนก">${escapeHtml(item.deptName)}</td>
-              <td class="col-machines-count text-center" data-label="จำนวนเครื่อง">${item.totalMachines}</td>
-              ${item.rounds.map(r => {
-                const isComplete = r.isComplete;
-                const isPartial = !isComplete && r.filledCount > 0;
-                const monthDisplay = r.targetMonth ? formatThaiMonth(r.targetMonth).split(' ')[0] : '-';
-                return `
-                  <td class="matrix-round-cell" data-label="รอบที่ ${r.roundNo}">
-                    <button 
-                      type="button" 
-                      class="matrix-badge ${isComplete ? 'complete' : isPartial ? 'partial' : ''}" 
-                      data-line="${item.lineId}" 
-                      data-dept="${item.deptId}"
-                      data-round="${r.roundNo}"
-                      title="กดเพื่อเปิดจัดการ Order No."
-                    >
-                      <span class="matrix-badge-month">${monthDisplay}</span>
-                      <span class="matrix-badge-count">${r.filledCount}/${r.totalMachines} เครื่อง</span>
-                    </button>
-                  </td>
-                `;
-              }).join('')}
-            </tr>
-          `;
-        }).join('');
-
-        // Attach click handlers on matrix badges
-        tbody.querySelectorAll('.matrix-badge').forEach(badge => {
-          badge.addEventListener('click', (e) => {
-            const lineId = e.currentTarget.getAttribute('data-line');
-            const deptId = e.currentTarget.getAttribute('data-dept');
-            const roundNo = Number(e.currentTarget.getAttribute('data-round'));
-
-            if (state.selectedDept && state.selectedDept !== deptId) {
-              state.selectedDept = deptId;
-              const deptSelect = document.getElementById('select-dept');
-              if (deptSelect) deptSelect.value = deptId;
-            }
-
-            updateLineDropdown(lineId);
-            state.selectedRound = roundNo;
-
-            switchTab('form');
-          });
-        });
-      }
+      renderMatrixOverview(data.overview || []);
     } catch (err) {
       showToast(err.message, true);
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-danger">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-danger">${escapeHtml(err.message)}</td></tr>`;
       }
     }
   }

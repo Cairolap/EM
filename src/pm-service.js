@@ -1,37 +1,167 @@
 import {fail} from './errors.js';
 import {authorizeWrite} from './auth.js';
 
-export async function getPMReferences(env) {
-  const departmentsResult = await env.DB.prepare(
-    'SELECT id, name, is_active FROM departments WHERE is_active = 1 ORDER BY name ASC'
-  ).all();
-  const linesResult = await env.DB.prepare(
-    'SELECT l.id, l.name, l.department_id, d.name as department_name, l.remark FROM lines l JOIN departments d ON d.id = l.department_id WHERE l.is_active = 1 ORDER BY d.name ASC, l.name ASC'
-  ).all();
-  const machinesResult = await env.DB.prepare(
-    'SELECT id, code, normalized_code, name, department_id, line_id FROM machines WHERE is_active = 1 ORDER BY code ASC'
-  ).all();
+function mapDepartments(rows) {
+  return (rows || []).map(d => ({
+    deptId: d.id,
+    deptName: d.name
+  }));
+}
+
+function mapLines(rows) {
+  return (rows || []).map(l => ({
+    lineId: l.id,
+    lineName: l.name,
+    deptId: l.department_id,
+    deptName: l.department_name,
+    remark: l.remark
+  }));
+}
+
+function buildOverview(lines, machineCountRows, cycles, filledCountRows) {
+  const machineCountMap = new Map();
+  for (const row of machineCountRows || []) {
+    machineCountMap.set(row.line_id, Number(row.cnt) || 0);
+  }
+
+  const filledCountMap = new Map();
+  for (const row of filledCountRows || []) {
+    filledCountMap.set(row.cycle_id, Number(row.cnt) || 0);
+  }
+
+  const cyclesByLineMap = new Map();
+  for (const c of cycles || []) {
+    let byRound = cyclesByLineMap.get(c.line_id);
+    if (!byRound) {
+      byRound = new Map();
+      cyclesByLineMap.set(c.line_id, byRound);
+    }
+    byRound.set(c.round_no, c);
+  }
+
+  return (lines || []).map(line => {
+    const lineId = line.id;
+    const totalMachines = machineCountMap.get(lineId) || 0;
+    const byRound = cyclesByLineMap.get(lineId);
+    const rounds = [1, 2, 3, 4, 5].map(roundNum => {
+      const c = byRound ? byRound.get(roundNum) : null;
+      const filledCount = c ? (filledCountMap.get(c.id) || 0) : 0;
+      return {
+        roundNo: roundNum,
+        cycleId: c ? c.id : null,
+        targetMonth: c ? c.target_month : '',
+        status: c ? c.status : 'PENDING',
+        filledCount,
+        totalMachines,
+        isComplete: Boolean(c && totalMachines > 0 && filledCount >= totalMachines)
+      };
+    });
+
+    return {
+      lineId,
+      lineName: line.name,
+      deptId: line.department_id,
+      deptName: line.department_name,
+      totalMachines,
+      rounds
+    };
+  });
+}
+
+function getMonthDateRange(targetMonth) {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(String(targetMonth || '').trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const nextYear = month === 12 ? year + 1 : year;
+  const nextMonth = month === 12 ? 1 : month + 1;
+  return {
+    start: `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`,
+    endExclusive: `${String(nextYear).padStart(4, '0')}-${String(nextMonth).padStart(2, '0')}-01`
+  };
+}
+
+export async function getPMReferences(env, options = {}) {
+  const includeMachines = options?.includeMachines !== false;
+
+  const statements = [
+    env.DB.prepare(
+      'SELECT id, name, is_active FROM departments WHERE is_active = 1 ORDER BY name ASC'
+    ),
+    env.DB.prepare(
+      'SELECT l.id, l.name, l.department_id, d.name as department_name, l.remark FROM lines l JOIN departments d ON d.id = l.department_id WHERE l.is_active = 1 ORDER BY d.name ASC, l.name ASC'
+    )
+  ];
+
+  if (includeMachines) {
+    statements.push(
+      env.DB.prepare(
+        'SELECT id, code, normalized_code, name, department_id, line_id FROM machines WHERE is_active = 1 ORDER BY code ASC'
+      )
+    );
+  }
+
+  const results = await env.DB.batch(statements);
+  const departmentsResult = results[0];
+  const linesResult = results[1];
+  const machinesResult = includeMachines ? results[2] : null;
 
   return {
-    departments: (departmentsResult.results || []).map(d => ({
-      deptId: d.id,
-      deptName: d.name
-    })),
-    lines: (linesResult.results || []).map(l => ({
-      lineId: l.id,
-      lineName: l.name,
-      deptId: l.department_id,
-      deptName: l.department_name,
-      remark: l.remark
-    })),
-    machines: (machinesResult.results || []).map(m => ({
-      id: m.id,
-      code: m.code,
-      normalizedCode: m.normalized_code,
-      name: m.name,
-      deptId: m.department_id,
-      lineId: m.line_id
-    }))
+    departments: mapDepartments(departmentsResult?.results),
+    lines: mapLines(linesResult?.results),
+    machines: includeMachines
+      ? (machinesResult?.results || []).map(m => ({
+          id: m.id,
+          code: m.code,
+          normalizedCode: m.normalized_code,
+          name: m.name,
+          deptId: m.department_id,
+          lineId: m.line_id
+        }))
+      : []
+  };
+}
+
+export async function getPMInitialData(env, { year, deptId } = {}) {
+  const y = Number(year) || new Date().getFullYear();
+
+  const [departmentsRes, linesRes, machineCountsRes, cyclesRes, filledCountsRes] = await env.DB.batch([
+    env.DB.prepare(
+      'SELECT id, name, is_active FROM departments WHERE is_active = 1 ORDER BY name ASC'
+    ),
+    env.DB.prepare(
+      'SELECT l.id, l.name, l.department_id, d.name as department_name, l.remark FROM lines l JOIN departments d ON d.id = l.department_id WHERE l.is_active = 1 ORDER BY d.name ASC, l.name ASC'
+    ),
+    env.DB.prepare(
+      'SELECT line_id, COUNT(*) as cnt FROM machines WHERE is_active = 1 GROUP BY line_id'
+    ),
+    env.DB.prepare(
+      'SELECT id, line_id, round_no, target_month, status, updated_at FROM pm_cycles WHERE year = ?'
+    ).bind(y),
+    env.DB.prepare(`
+      SELECT mo.cycle_id, COUNT(*) as cnt
+      FROM pm_machine_orders mo
+      JOIN pm_cycles c ON c.id = mo.cycle_id
+      WHERE c.year = ? AND TRIM(mo.order_no) != ''
+      GROUP BY mo.cycle_id
+    `).bind(y)
+  ]);
+
+  const allLines = linesRes?.results || [];
+  const overviewLines = deptId
+    ? allLines.filter(l => l.department_id === deptId)
+    : allLines;
+
+  return {
+    departments: mapDepartments(departmentsRes?.results),
+    lines: mapLines(allLines),
+    year: y,
+    overview: buildOverview(
+      overviewLines,
+      machineCountsRes?.results,
+      cyclesRes?.results,
+      filledCountsRes?.results
+    )
   };
 }
 
@@ -41,25 +171,28 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
   const r = Number(roundNo) || 1;
   if (r < 1 || r > 5) fail('VALIDATION', 'รอบ PM ต้องอยู่ระหว่าง 1 ถึง 5 ครั้งต่อปี');
 
-  const line = await env.DB.prepare(
-    'SELECT l.id, l.name, l.department_id, d.name as department_name FROM lines l JOIN departments d ON d.id = l.department_id WHERE l.id = ?'
-  ).bind(lineId).first();
-
-  if (!line) fail('NOT_FOUND', 'ไม่พบสายการผลิตที่ระบุ', 404);
-
-  // Retrieve existing PM cycle for this line/year/round
-  const cycle = await env.DB.prepare(
-    'SELECT * FROM pm_cycles WHERE line_id = ? AND year = ? AND round_no = ?'
-  ).bind(lineId, y, r).first();
-
-  const cycleId = cycle ? cycle.id : null;
-
-  // Retrieve all active machines for this line
-  let machines = [];
-  const targetMonth = cycle ? cycle.target_month : '';
-  if (cycleId) {
-    const res = await env.DB.prepare(`
-      SELECT 
+  const [lineRes, cycleRes, roundsRes, roundCountsRes, machinesRes] = await env.DB.batch([
+    env.DB.prepare(
+      'SELECT l.id, l.name, l.department_id, d.name as department_name FROM lines l JOIN departments d ON d.id = l.department_id WHERE l.id = ?'
+    ).bind(lineId),
+    env.DB.prepare(
+      'SELECT * FROM pm_cycles WHERE line_id = ? AND year = ? AND round_no = ?'
+    ).bind(lineId, y, r),
+    env.DB.prepare(`
+      SELECT id, round_no, target_month, plan_date, status, updated_at
+      FROM pm_cycles
+      WHERE line_id = ? AND year = ?
+      ORDER BY round_no ASC
+    `).bind(lineId, y),
+    env.DB.prepare(`
+      SELECT mo.cycle_id, COUNT(*) as cnt
+      FROM pm_machine_orders mo
+      JOIN pm_cycles c ON c.id = mo.cycle_id
+      WHERE c.line_id = ? AND c.year = ? AND TRIM(mo.order_no) != ''
+      GROUP BY mo.cycle_id
+    `).bind(lineId, y),
+    env.DB.prepare(`
+      SELECT
         m.id as machine_id,
         m.code as machine_code,
         m.name as machine_name,
@@ -72,71 +205,129 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
         COALESCE(pmo.pr_no, '') as pr_no,
         COALESCE(pmo.pr_status, 'PENDING') as pr_status,
         COALESCE(pmo.notes, '') as notes,
-        pmo.updated_at,
-        COALESCE((
-          SELECT SUM(e.amount)
-          FROM pm_expenses e
-          WHERE (
-            (pmo.order_no IS NOT NULL AND TRIM(pmo.order_no) != '' AND (
-              TRIM(e.pm_order_no) = TRIM(pmo.order_no)
-              OR (e.machine_id = m.id AND TRIM(e.pm_order_no) = TRIM(pmo.order_no))
-            ))
-            OR (
-              (pmo.order_no IS NULL OR TRIM(pmo.order_no) = '')
-              AND (e.machine_id = m.id OR LOWER(e.machine_code) = LOWER(m.code))
-              AND (? != '' AND STRFTIME('%Y-%m', e.doc_date) = ?)
-            )
-          )
-        ), 0) as used_amount
+        pmo.updated_at
       FROM machines m
-      LEFT JOIN pm_machine_orders pmo 
-        ON pmo.machine_id = m.id AND pmo.cycle_id = ?
+      LEFT JOIN pm_cycles c
+        ON c.line_id = m.line_id AND c.year = ? AND c.round_no = ?
+      LEFT JOIN pm_machine_orders pmo
+        ON pmo.machine_id = m.id AND pmo.cycle_id = c.id
       WHERE m.line_id = ? AND m.is_active = 1
       ORDER BY CASE WHEN m.line_order IS NULL THEN 1 ELSE 0 END, m.line_order, m.code COLLATE NOCASE, m.id
-    `).bind(targetMonth, targetMonth, cycleId, lineId).all();
-    machines = res.results || [];
-  } else {
-    const res = await env.DB.prepare(`
-      SELECT 
-        m.id as machine_id,
-        m.code as machine_code,
-        m.name as machine_name,
-        m.line_order,
-        m.status,
-        m.criticality,
-        NULL as order_id,
-        '' as order_no,
-        0 as budget_amount,
-        '' as pr_no,
-        'PENDING' as pr_status,
-        '' as notes,
-        NULL as updated_at,
-        0 as used_amount
-      FROM machines m
-      WHERE m.line_id = ? AND m.is_active = 1
-      ORDER BY CASE WHEN m.line_order IS NULL THEN 1 ELSE 0 END, m.line_order, m.code COLLATE NOCASE, m.id
-    `).bind(lineId).all();
-    machines = res.results || [];
+    `).bind(y, r, lineId)
+  ]);
+
+  const line = (lineRes?.results || [])[0] || null;
+  if (!line) fail('NOT_FOUND', 'ไม่พบสายการผลิตที่ระบุ', 404);
+
+  const cycle = (cycleRes?.results || [])[0] || null;
+  const machines = machinesRes?.results || [];
+  const targetMonth = cycle ? cycle.target_month : '';
+
+  const usedAmountByMachine = new Map();
+  if (cycle && machines.length > 0) {
+    const orderNoSet = new Set();
+    const emptyMachines = [];
+
+    for (const m of machines) {
+      const trimmedOrder = String(m.order_no || '').trim();
+      if (trimmedOrder) {
+        orderNoSet.add(trimmedOrder);
+      } else {
+        emptyMachines.push(m);
+      }
+    }
+
+    const orderNos = Array.from(orderNoSet);
+    const expenseStmts = [];
+    const orderStmtCount = Math.ceil(orderNos.length / 90);
+
+    for (let i = 0; i < orderNos.length; i += 90) {
+      const chunk = orderNos.slice(i, i + 90);
+      const placeholders = chunk.map(() => '?').join(', ');
+      expenseStmts.push(
+        env.DB.prepare(
+          `SELECT pm_order_no, SUM(amount) as total FROM pm_expenses WHERE pm_order_no IN (${placeholders}) GROUP BY pm_order_no`
+        ).bind(...chunk)
+      );
+    }
+
+    const monthRange = emptyMachines.length > 0 ? getMonthDateRange(targetMonth) : null;
+    if (monthRange) {
+      expenseStmts.push(
+        env.DB.prepare(
+          'SELECT machine_id, machine_code, amount FROM pm_expenses WHERE doc_date >= ? AND doc_date < ?'
+        ).bind(monthRange.start, monthRange.endExclusive)
+      );
+    }
+
+    if (expenseStmts.length > 0) {
+      const expenseResults = await env.DB.batch(expenseStmts);
+
+      const orderTotals = new Map();
+      for (let i = 0; i < orderStmtCount; i++) {
+        for (const row of expenseResults[i]?.results || []) {
+          const key = String(row.pm_order_no || '').trim();
+          if (!key) continue;
+          orderTotals.set(key, (orderTotals.get(key) || 0) + (Number(row.total) || 0));
+        }
+      }
+
+      for (const m of machines) {
+        const trimmedOrder = String(m.order_no || '').trim();
+        if (trimmedOrder) {
+          usedAmountByMachine.set(m.machine_id, orderTotals.get(trimmedOrder) || 0);
+        }
+      }
+
+      if (monthRange) {
+        const emptyById = new Map();
+        const emptyByCode = new Map();
+        for (const m of emptyMachines) {
+          emptyById.set(m.machine_id, m.machine_id);
+          const lowerCode = String(m.machine_code || '').toLowerCase();
+          if (lowerCode) {
+            let ids = emptyByCode.get(lowerCode);
+            if (!ids) {
+              ids = [];
+              emptyByCode.set(lowerCode, ids);
+            }
+            ids.push(m.machine_id);
+          }
+        }
+
+        const monthRows = expenseResults[orderStmtCount]?.results || [];
+        for (const e of monthRows) {
+          const matchedIds = new Set();
+          if (e.machine_id && emptyById.has(e.machine_id)) {
+            matchedIds.add(e.machine_id);
+          }
+          const lowerCode = String(e.machine_code || '').toLowerCase();
+          if (lowerCode && emptyByCode.has(lowerCode)) {
+            for (const id of emptyByCode.get(lowerCode)) {
+              matchedIds.add(id);
+            }
+          }
+          const amount = Number(e.amount) || 0;
+          for (const id of matchedIds) {
+            usedAmountByMachine.set(id, (usedAmountByMachine.get(id) || 0) + amount);
+          }
+        }
+      }
+    }
   }
 
-  // Retrieve summary of all 5 possible rounds for this line in this year
-  const roundsRes = await env.DB.prepare(`
-    SELECT 
-      c.id,
-      c.round_no,
-      c.target_month,
-      c.plan_date,
-      c.status,
-      c.updated_at,
-      (SELECT COUNT(*) FROM pm_machine_orders mo WHERE mo.cycle_id = c.id AND TRIM(mo.order_no) != '') as filled_count
-    FROM pm_cycles c
-    WHERE c.line_id = ? AND c.year = ?
-    ORDER BY c.round_no ASC
-  `).bind(lineId, y).all();
+  const filledCountMap = new Map();
+  for (const row of roundCountsRes?.results || []) {
+    filledCountMap.set(row.cycle_id, Number(row.cnt) || 0);
+  }
 
-  const existingRounds = roundsRes.results || [];
+  const roundsByNo = new Map();
+  for (const item of roundsRes?.results || []) {
+    roundsByNo.set(item.round_no, item);
+  }
+
   const yearRounds = [1, 2, 3, 4, 5].map(roundNum => {
-    const match = existingRounds.find(item => item.round_no === roundNum);
+    const match = roundsByNo.get(roundNum);
     return {
       roundNo: roundNum,
       exists: Boolean(match),
@@ -144,7 +335,7 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
       targetMonth: match ? match.target_month : '',
       planDate: match ? match.plan_date : '',
       status: match ? match.status : 'PENDING',
-      filledCount: match ? match.filled_count : 0,
+      filledCount: match ? (filledCountMap.get(match.id) || 0) : 0,
       totalMachines: machines.length
     };
   });
@@ -165,7 +356,7 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
       updatedAt: cycle.updated_at,
       updatedBy: cycle.updated_by
     } : null,
-    targetMonth: cycle ? cycle.target_month : '',
+    targetMonth,
     planDate: cycle ? cycle.plan_date : '',
     notes: cycle ? cycle.notes : '',
     machines: machines.map(m => ({
@@ -174,7 +365,7 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
       machineName: m.machine_name,
       orderNo: m.order_no,
       budgetAmount: Number(m.budget_amount) || 0,
-      usedAmount: Number(m.used_amount) || 0,
+      usedAmount: Number(usedAmountByMachine.get(m.machine_id)) || 0,
       prNo: m.pr_no,
       prStatus: m.pr_status,
       notes: m.notes,
@@ -277,71 +468,50 @@ export async function savePMCycleOrders(env, actor, payload) {
   };
 }
 
-export async function listPMOverview(env, { year, deptId }) {
+export async function listPMOverview(env, { year, deptId } = {}) {
   const y = Number(year) || new Date().getFullYear();
 
-  let sql = `
-    SELECT 
-      l.id as line_id,
-      l.name as line_name,
+  let linesSql = `
+    SELECT
+      l.id,
+      l.name,
       l.department_id,
-      d.name as department_name,
-      (SELECT COUNT(*) FROM machines m WHERE m.line_id = l.id AND m.is_active = 1) as total_machines
+      d.name as department_name
     FROM lines l
     JOIN departments d ON d.id = l.department_id
     WHERE l.is_active = 1
   `;
-  const params = [];
+  const linesParams = [];
   if (deptId) {
-    sql += ' AND l.department_id = ?';
-    params.push(deptId);
+    linesSql += ' AND l.department_id = ?';
+    linesParams.push(deptId);
   }
-  sql += ' ORDER BY d.name ASC, l.name ASC';
+  linesSql += ' ORDER BY d.name ASC, l.name ASC';
 
-  const linesRes = await env.DB.prepare(sql).bind(...params).all();
-  const lines = linesRes.results || [];
-
-  const cyclesRes = await env.DB.prepare(`
-    SELECT 
-      c.id,
-      c.line_id,
-      c.round_no,
-      c.target_month,
-      c.status,
-      c.updated_at,
-      (SELECT COUNT(*) FROM pm_machine_orders mo WHERE mo.cycle_id = c.id AND TRIM(mo.order_no) != '') as filled_count
-    FROM pm_cycles c
-    WHERE c.year = ?
-  `).bind(y).all();
-  const cycles = cyclesRes.results || [];
-
-  const overview = lines.map(line => {
-    const lineCycles = cycles.filter(c => c.line_id === line.line_id);
-    const rounds = [1, 2, 3, 4, 5].map(roundNum => {
-      const c = lineCycles.find(item => item.round_no === roundNum);
-      return {
-        roundNo: roundNum,
-        cycleId: c ? c.id : null,
-        targetMonth: c ? c.target_month : '',
-        status: c ? c.status : 'PENDING',
-        filledCount: c ? c.filled_count : 0,
-        totalMachines: line.total_machines,
-        isComplete: Boolean(c && line.total_machines > 0 && c.filled_count >= line.total_machines)
-      };
-    });
-
-    return {
-      lineId: line.line_id,
-      lineName: line.line_name,
-      deptId: line.department_id,
-      deptName: line.department_name,
-      totalMachines: line.total_machines,
-      rounds
-    };
-  });
+  const [linesRes, machineCountsRes, cyclesRes, filledCountsRes] = await env.DB.batch([
+    env.DB.prepare(linesSql).bind(...linesParams),
+    env.DB.prepare(
+      'SELECT line_id, COUNT(*) as cnt FROM machines WHERE is_active = 1 GROUP BY line_id'
+    ),
+    env.DB.prepare(
+      'SELECT id, line_id, round_no, target_month, status, updated_at FROM pm_cycles WHERE year = ?'
+    ).bind(y),
+    env.DB.prepare(`
+      SELECT mo.cycle_id, COUNT(*) as cnt
+      FROM pm_machine_orders mo
+      JOIN pm_cycles c ON c.id = mo.cycle_id
+      WHERE c.year = ? AND TRIM(mo.order_no) != ''
+      GROUP BY mo.cycle_id
+    `).bind(y)
+  ]);
 
   return {
     year: y,
-    overview
+    overview: buildOverview(
+      linesRes?.results,
+      machineCountsRes?.results,
+      cyclesRes?.results,
+      filledCountsRes?.results
+    )
   };
 }

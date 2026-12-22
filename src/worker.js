@@ -3,7 +3,7 @@ import {dispatch} from './service.js';
 import {Repository} from './repository.js';
 import {listUsers, createUser, updateUser, resetPassword, deleteUser} from './user-service.js';
 import {listAnnouncements, createAnnouncement, deleteAnnouncement, updateAnnouncementSettings, getAnnouncementMedia, forceAnnouncementSlide, reportCurrentAnnouncement, getAnnouncementState, reorderAnnouncements} from './announcement-service.js';
-import {getPMReferences, getPMCycleData, savePMCycleOrders, listPMOverview} from './pm-service.js';
+import {getPMReferences, getPMInitialData, getPMCycleData, savePMCycleOrders, listPMOverview} from './pm-service.js';
 import {listExpenses, importExpenseRecords, deleteExpenseItem, clearAllExpenses, deleteExpensesByRange, saveExpenseItem, getDashboardData, saveLineBudgets} from './pm-expense-service.js';
 import {getPRReferences, listPRItems, getPRItem, savePRItem, bulkSavePRItems, archivePRItems, bulkUpdateArea, deletePRItems, pruneOldPRItems} from './pr-service.js';
 import {listAirCoolingUnits, getAirCoolingUnit, saveAirCoolingUnit, deleteAirCoolingUnit, reportAirCoolingIssue, resolveAirCoolingIssue, syncFromGoogleSheets, getAirCoolingReferences} from './pm-aircooling-service.js';
@@ -257,7 +257,8 @@ export default {
     const method = body?.method || '';
     const args = body?.args || [];
     let result;
-    if(method==='getReferences') result=await getPMReferences(env);
+    if(method==='getReferences') result=await getPMReferences(env, args[0]);
+    else if(method==='bootstrap') result=await getPMInitialData(env, args[0]);
     else if(method==='getCycleData') result=await getPMCycleData(env, args[0]);
     else if(method==='saveOrders') result=await savePMCycleOrders(env, actor, args[0]);
     else if(method==='listOverview') result=await listPMOverview(env, args[0]);
