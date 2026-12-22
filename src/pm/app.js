@@ -17,13 +17,15 @@
     return yearMonthStr;
   }
 
+  const CURRENT_YEAR = new Date().getFullYear();
+
   // Application State
   const state = {
     departments: [],
     lines: [],
     selectedDept: '',
     selectedLine: '',
-    selectedYear: 2026,
+    selectedYear: CURRENT_YEAR,
     selectedRound: 1, // 1 to 5
     cycleData: null,
     searchQuery: '',
@@ -154,8 +156,23 @@
     return null;
   }
 
+  function populateYearDropdown(selectedYear) {
+    const yearSelect = document.getElementById('select-year');
+    if (!yearSelect) return;
+    const target = Number(selectedYear) || CURRENT_YEAR;
+    const maxYear = Math.max(CURRENT_YEAR + 1, target);
+    const minYear = Math.min(2024, CURRENT_YEAR - 2, target);
+    const options = [];
+    for (let y = maxYear; y >= minYear; y--) {
+      options.push(`<option value="${y}">${y}</option>`);
+    }
+    yearSelect.innerHTML = options.join('');
+    yearSelect.value = String(target);
+  }
+
   // Initialize Page
   async function init() {
+    populateYearDropdown(state.selectedYear);
     setupEventHandlers();
     const targetTab = checkUrlTab();
     if (targetTab) {
@@ -232,7 +249,7 @@
     });
 
     document.getElementById('select-year')?.addEventListener('change', (e) => {
-      state.selectedYear = Number(e.target.value) || 2026;
+      state.selectedYear = Number(e.target.value) || CURRENT_YEAR;
       updateMobileFilterSummary();
       if (state.currentTab === 'matrix') {
         loadMatrixData();
@@ -369,10 +386,9 @@
     const roundParam = urlParams.get('round');
 
     if (yearParam) {
-      state.selectedYear = Number(yearParam) || state.selectedYear;
-      const yearSelect = document.getElementById('select-year');
-      if (yearSelect) yearSelect.value = String(state.selectedYear);
+      state.selectedYear = Number(yearParam) || CURRENT_YEAR;
     }
+    populateYearDropdown(state.selectedYear);
     if (roundParam) {
       state.selectedRound = Math.min(5, Math.max(1, Number(roundParam) || 1));
     }

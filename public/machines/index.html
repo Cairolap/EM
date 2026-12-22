@@ -1047,6 +1047,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .cell-sub { display: block; margin-top: 1px; color: #94a3b8; font-size: 0.74rem; }
 
 .status-badge,
+.machine-type-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--em-primary-surface, #eaf3f7); color: var(--em-primary, #0f4c75); border: 1px solid #cddfe8; white-space: nowrap; }
 .criticality-badge {
   display: inline-flex;
   align-items: center;
@@ -2802,6 +2803,12 @@ html, body {
 
 
 
+
+
+
+
+
+
   <a class="skip-link" href="#machine-list">ข้ามไปยังรายการเครื่องจักร</a>
 
   <main class="page-shell">
@@ -2904,6 +2911,7 @@ html, body {
                 <th scope="col" class="th-photo">รูป</th>
                 <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="machineCode" onclick="void 0">รหัสเครื่อง <span aria-hidden="true"></span></button></th>
                 <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="machineName" onclick="void 0">ชื่อเครื่อง / รายละเอียด <span aria-hidden="true"></span></button></th>
+                <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="machineType" onclick="void 0">ประเภท <span aria-hidden="true"></span></button></th>
                 <th scope="col">แผนก / ไลน์</th>
                 <th scope="col">รุ่น / ผู้ผลิต</th>
                 <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="criticality" onclick="void 0">ความสำคัญ <span aria-hidden="true"></span></button></th>
@@ -5333,9 +5341,9 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
 
       const nameCell = create('td');
       nameCell.appendChild(create('span', 'machine-name', machine.machineName));
-      nameCell.appendChild(create('span', 'cell-sub', machine.machineType || machine.serialNo || '—'));
+      nameCell.appendChild(create('span', 'cell-sub', machine.serialNo || '—'));
       row.appendChild(nameCell);
-      row.appendChild(twoLineCell(machine.departmentName, machine.lineName + (machine.lineOrder ? ' (ลำดับ ' + machine.lineOrder + ')' : '')));
+      const typeCell = create('td'); typeCell.appendChild(machine.machineType ? create('span', 'machine-type-badge', machine.machineType) : create('span', 'cell-sub', '—')); row.appendChild(typeCell); row.appendChild(twoLineCell(machine.departmentName, machine.lineName + (machine.lineOrder ? ' (ลำดับ ' + machine.lineOrder + ')' : '')));
       row.appendChild(twoLineCell(machine.model, machine.manufacturer));
       const criticalityCell = create('td');
       criticalityCell.appendChild(criticalityBadge(machine.criticality));
@@ -5363,7 +5371,7 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
       if (machine.isActive === false) head.appendChild(visibilityBadge(false));
       card.appendChild(head);
       const list = create('dl');
-      [['แผนก',machine.departmentName],['ไลน์',machine.lineName + (machine.lineOrder ? ' (ลำดับ ' + machine.lineOrder + ')' : '')],['รุ่น',machine.model || '—'],['ความสำคัญ',machine.criticality]].forEach(([label,value]) => {
+      [['ประเภท',machine.machineType || '—'],['แผนก',machine.departmentName],['ไลน์',machine.lineName + (machine.lineOrder ? ' (ลำดับ ' + machine.lineOrder + ')' : '')],['รุ่น',machine.model || '—'],['ความสำคัญ',machine.criticality]].forEach(([label,value]) => {
         list.appendChild(create('dt','',label));
         list.appendChild(create('dd','',value));
       });
