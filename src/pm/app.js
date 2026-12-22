@@ -79,6 +79,20 @@
     });
   }
 
+  function updateMobileFilterSummary() {
+    const el = document.getElementById('mobile-filter-summary-text');
+    if (!el) return;
+    if (state.currentTab === 'form') {
+      const lineObj = state.lines.find(l => l.lineId === state.selectedLine);
+      const lineLabel = lineObj ? lineObj.lineName : (state.selectedLine || 'เลือกไลน์');
+      el.textContent = `${lineLabel} · รอบ ${state.selectedRound}/5 · ${state.selectedYear}`;
+    } else {
+      const deptObj = state.departments.find(d => d.deptId === state.selectedDept);
+      const deptLabel = deptObj ? deptObj.deptName : 'ทุกแผนก';
+      el.textContent = `${deptLabel} · ปี ${state.selectedYear}`;
+    }
+  }
+
   function syncEditModeUI() {
     const editing = Boolean(state.isEditMode && state.cycleData);
     const viewForm = document.getElementById('view-form-container');
@@ -188,10 +202,24 @@
       });
     });
 
+    // Toggle Mobile Filter Panel
+    const filterPanel = document.getElementById('pm-filter-panel');
+    const btnMobileFilter = document.getElementById('btn-toggle-mobile-filter');
+    const mobileFilterSummary = document.getElementById('mobile-filter-summary');
+    const toggleMobileFilter = () => {
+      if (!filterPanel) return;
+      const open = filterPanel.classList.toggle('is-mobile-open');
+      btnMobileFilter?.setAttribute('aria-expanded', String(open));
+      mobileFilterSummary?.setAttribute('aria-expanded', String(open));
+    };
+    btnMobileFilter?.addEventListener('click', toggleMobileFilter);
+    mobileFilterSummary?.addEventListener('click', toggleMobileFilter);
+
     // Filter selectors
     document.getElementById('select-dept')?.addEventListener('change', (e) => {
       state.selectedDept = e.target.value;
       updateLineDropdown();
+      updateMobileFilterSummary();
       if (state.currentTab === 'matrix') {
         loadMatrixData();
       }
@@ -199,11 +227,13 @@
 
     document.getElementById('select-line')?.addEventListener('change', (e) => {
       state.selectedLine = e.target.value;
+      updateMobileFilterSummary();
       loadCycleData();
     });
 
     document.getElementById('select-year')?.addEventListener('change', (e) => {
       state.selectedYear = Number(e.target.value) || 2026;
+      updateMobileFilterSummary();
       if (state.currentTab === 'matrix') {
         loadMatrixData();
       } else {
@@ -302,6 +332,7 @@
       if (viewMatrix) viewMatrix.style.display = 'none';
       if (roundsBar) roundsBar.style.display = 'flex';
       if (lineField) lineField.style.display = 'flex';
+      updateMobileFilterSummary();
       loadCycleData();
     } else {
       btnForm?.classList.remove('active');
@@ -312,6 +343,7 @@
       if (viewMatrix) viewMatrix.style.display = 'block';
       if (roundsBar) roundsBar.style.display = 'none';
       if (lineField) lineField.style.display = 'none';
+      updateMobileFilterSummary();
       loadMatrixData();
     }
   }
@@ -513,6 +545,17 @@
 
     const inputNotes = document.getElementById('input-cycle-notes');
     if (inputNotes) inputNotes.value = data.notes || '';
+
+    // Compact mobile read-only summary line
+    const mobileMeta = document.getElementById('mobile-meta-summary');
+    if (mobileMeta) {
+      const parts = [];
+      if (defaultMonth) parts.push(formatThaiMonth(defaultMonth));
+      if (data.planDate) parts.push(`เริ่ม ${data.planDate}`);
+      if (data.notes && data.notes.trim()) parts.push(data.notes.trim());
+      mobileMeta.textContent = parts.join(' · ');
+    }
+    updateMobileFilterSummary();
   }
 
   function formatMoney(amount) {
@@ -776,7 +819,7 @@
     const chip = document.getElementById('chip-progress-status');
     const chipText = document.getElementById('chip-progress-text');
     if (chipText) {
-      chipText.textContent = `กรอกแล้ว ${filledCount}/${total} เครื่อง`;
+      chipText.innerHTML = `<span class="desktop-only-text">กรอกแล้ว </span>${filledCount}/${total}<span class="desktop-only-text"> เครื่อง</span>`;
     }
     if (chip) {
       if (total > 0 && filledCount === total) {

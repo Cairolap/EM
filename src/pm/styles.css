@@ -158,6 +158,12 @@ body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+/* Desktop defaults for mobile-only helpers */
+.mobile-filter-bar,
+.mobile-meta-summary {
+  display: none;
+}
+
 /* Compact Filter Panel */
 .pm-filter-panel {
   background: var(--pm-bg-surface);
@@ -1182,17 +1188,69 @@ body {
     white-space: nowrap;
   }
 
-  /* Compact Filter Panel: Dept / Line / Year + Refresh on same row */
+  /* Collapsible Filter Panel on Mobile */
   .pm-filter-panel {
-    padding: 10px;
-    margin-bottom: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .mobile-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mobile-filter-summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--pm-border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--pm-bg-surface-muted);
+    color: var(--pm-ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-filter-summary span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-filter-toggle {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .pm-filter-panel.is-mobile-open .btn-filter-toggle {
+    background: var(--pm-primary);
+    border-color: var(--pm-primary);
+    color: #ffffff;
   }
 
   .filter-controls-row {
-    display: grid;
+    display: none;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--pm-border-subtle);
+  }
+
+  .pm-filter-panel.is-mobile-open .filter-controls-row {
+    display: grid;
   }
 
   .filter-field {
@@ -1262,19 +1320,76 @@ body {
     font-size: 12px;
   }
 
-  /* Compact Form Ribbon */
+  /* Ultra-compact Form Ribbon */
   .form-compact-ribbon {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .ribbon-context {
+    padding: 8px 10px;
     gap: 6px;
   }
 
+  .ribbon-context {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .btn-label-desktop,
+  .desktop-only-text {
+    display: none;
+  }
+
   .btn-back-overview {
-    height: 30px;
-    padding: 0 9px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .line-badge {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 42vw;
+  }
+
+  .round-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .status-chip {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  /* Read-only mode: single-line summary instead of bulky disabled inputs */
+  .mobile-meta-summary {
+    display: block;
+    width: 100%;
+    font-size: 11.5px;
+    color: var(--pm-ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
+  }
+
+  .mobile-meta-summary:empty {
+    display: none;
+  }
+
+  #view-form-container:not(.is-edit-mode) .ribbon-meta-fields {
+    display: none;
+  }
+
+  #view-form-container.is-edit-mode .mobile-meta-summary {
+    display: none;
   }
 
   .ribbon-meta-fields {
@@ -1282,6 +1397,7 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
     gap: 8px;
+    padding-top: 4px;
   }
 
   .meta-inline-item {
@@ -1322,38 +1438,56 @@ body {
     width: 100%;
   }
 
-  /* Compact Form Toolbar */
+  /* Ultra-compact Form Toolbar: Search + Copy icon + Edit on ONE row */
   .form-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 10px 12px;
-    gap: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 6px;
   }
 
   .toolbar-left {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .machine-count-text {
+    display: none;
   }
 
   .toolbar-right {
-    width: 100%;
+    flex: 0 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .is-edit-mode .form-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .is-edit-mode .toolbar-left,
+  .is-edit-mode .toolbar-right {
+    width: 100%;
+    flex: none;
   }
 
   .toolbar-right #btn-copy-summary {
-    flex: 1 1 auto;
-    justify-content: center;
+    width: 36px;
     height: 36px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .toolbar-right #btn-toggle-edit {
-    flex: 1 1 auto;
-    justify-content: center;
     height: 36px;
+    padding: 0 12px;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .search-box,

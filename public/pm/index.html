@@ -280,6 +280,12 @@ body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+/* Desktop defaults for mobile-only helpers */
+.mobile-filter-bar,
+.mobile-meta-summary {
+  display: none;
+}
+
 /* Compact Filter Panel */
 .pm-filter-panel {
   background: var(--pm-bg-surface);
@@ -1304,17 +1310,69 @@ body {
     white-space: nowrap;
   }
 
-  /* Compact Filter Panel: Dept / Line / Year + Refresh on same row */
+  /* Collapsible Filter Panel on Mobile */
   .pm-filter-panel {
-    padding: 10px;
-    margin-bottom: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  .mobile-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mobile-filter-summary {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--pm-border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--pm-bg-surface-muted);
+    color: var(--pm-ink);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-filter-summary span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-filter-toggle {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+
+  .pm-filter-panel.is-mobile-open .btn-filter-toggle {
+    background: var(--pm-primary);
+    border-color: var(--pm-primary);
+    color: #ffffff;
   }
 
   .filter-controls-row {
-    display: grid;
+    display: none;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--pm-border-subtle);
+  }
+
+  .pm-filter-panel.is-mobile-open .filter-controls-row {
+    display: grid;
   }
 
   .filter-field {
@@ -1384,19 +1442,76 @@ body {
     font-size: 12px;
   }
 
-  /* Compact Form Ribbon */
+  /* Ultra-compact Form Ribbon */
   .form-compact-ribbon {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .ribbon-context {
+    padding: 8px 10px;
     gap: 6px;
   }
 
+  .ribbon-context {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .btn-label-desktop,
+  .desktop-only-text {
+    display: none;
+  }
+
   .btn-back-overview {
-    height: 30px;
-    padding: 0 9px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .line-badge {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 42vw;
+  }
+
+  .round-badge {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .status-chip {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  /* Read-only mode: single-line summary instead of bulky disabled inputs */
+  .mobile-meta-summary {
+    display: block;
+    width: 100%;
+    font-size: 11.5px;
+    color: var(--pm-ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 2px;
+  }
+
+  .mobile-meta-summary:empty {
+    display: none;
+  }
+
+  #view-form-container:not(.is-edit-mode) .ribbon-meta-fields {
+    display: none;
+  }
+
+  #view-form-container.is-edit-mode .mobile-meta-summary {
+    display: none;
   }
 
   .ribbon-meta-fields {
@@ -1404,6 +1519,7 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
     gap: 8px;
+    padding-top: 4px;
   }
 
   .meta-inline-item {
@@ -1444,38 +1560,56 @@ body {
     width: 100%;
   }
 
-  /* Compact Form Toolbar */
+  /* Ultra-compact Form Toolbar: Search + Copy icon + Edit on ONE row */
   .form-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 10px 12px;
-    gap: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 6px;
   }
 
   .toolbar-left {
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .machine-count-text {
+    display: none;
   }
 
   .toolbar-right {
-    width: 100%;
+    flex: 0 0 auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .is-edit-mode .form-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .is-edit-mode .toolbar-left,
+  .is-edit-mode .toolbar-right {
+    width: 100%;
+    flex: none;
   }
 
   .toolbar-right #btn-copy-summary {
-    flex: 1 1 auto;
-    justify-content: center;
+    width: 36px;
     height: 36px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .toolbar-right #btn-toggle-edit {
-    flex: 1 1 auto;
-    justify-content: center;
     height: 36px;
+    padding: 0 12px;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .search-box,
@@ -2574,8 +2708,19 @@ html, body {
     </header>
 
     <!-- Compact Filter & Rounds Control Bar -->
-    <section class="pm-filter-panel">
-      <div class="filter-controls-row">
+    <section class="pm-filter-panel" id="pm-filter-panel">
+      <!-- Mobile Collapsed Summary Bar -->
+      <div class="mobile-filter-bar">
+        <button type="button" class="mobile-filter-summary" id="mobile-filter-summary" aria-expanded="false" aria-controls="filter-controls-row" title="แตะเพื่อเปิดหรือปิดตัวกรอง">
+          <span id="mobile-filter-summary-text">กำลังโหลด...</span>
+        </button>
+        <button type="button" id="btn-toggle-mobile-filter" class="btn btn-secondary btn-sm btn-filter-toggle" aria-expanded="false" aria-controls="filter-controls-row" title="ตัวกรอง">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+          <span class="filter-toggle-label">กรอง</span>
+        </button>
+      </div>
+
+      <div class="filter-controls-row" id="filter-controls-row">
         <!-- Dept selector -->
         <div class="filter-field">
           <label for="select-dept" class="field-label">แผนก:</label>
@@ -2637,12 +2782,12 @@ html, body {
         <div class="form-compact-ribbon">
           <!-- Line Context & Status Badges -->
           <div class="ribbon-context">
-            <button type="button" id="btn-back-overview" class="btn-back-overview" title="ย้อนกลับไปหน้าภาพรวม 5 รอบ (หน้ารวม)">
+            <button type="button" id="btn-back-overview" class="btn-back-overview" title="ย้อนกลับไปหน้าภาพรวม 5 รอบ (หน้ารวม)" aria-label="กลับหน้ารวม">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>กลับหน้ารวม</span>
+              <span class="btn-label-desktop">กลับหน้ารวม</span>
             </button>
             <span class="line-badge" id="badge-line-name">ไลน์: -</span>
             <span class="round-badge" id="badge-round-info">รอบที่ 1/5</span>
@@ -2652,6 +2797,9 @@ html, body {
             </span>
             <h2 id="form-heading-title" style="display:none;"></h2>
           </div>
+
+          <!-- Mobile read-only compact meta line -->
+          <div class="mobile-meta-summary" id="mobile-meta-summary"></div>
 
           <!-- Meta Controls Inline: Month, Plan Date, Notes -->
           <div class="ribbon-meta-fields">
@@ -2696,9 +2844,9 @@ html, body {
             </div>
 
             <!-- Copy Table to Clipboard -->
-            <button type="button" id="btn-copy-summary" class="btn btn-secondary btn-sm" title="คัดลอกรายการ Order No. ทั้งหมด">
+            <button type="button" id="btn-copy-summary" class="btn btn-secondary btn-sm" title="คัดลอกรายการ Order No. ทั้งหมด" aria-label="คัดลอกรายการ Order No.">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-              คัดลอกรายการ Order No.
+              <span class="btn-label-desktop">คัดลอกรายการ Order No.</span>
             </button>
 
             <!-- Toggle Edit Mode -->
@@ -4334,6 +4482,20 @@ html, body {
     });
   }
 
+  function updateMobileFilterSummary() {
+    const el = document.getElementById('mobile-filter-summary-text');
+    if (!el) return;
+    if (state.currentTab === 'form') {
+      const lineObj = state.lines.find(l => l.lineId === state.selectedLine);
+      const lineLabel = lineObj ? lineObj.lineName : (state.selectedLine || 'เลือกไลน์');
+      el.textContent = `${lineLabel} · รอบ ${state.selectedRound}/5 · ${state.selectedYear}`;
+    } else {
+      const deptObj = state.departments.find(d => d.deptId === state.selectedDept);
+      const deptLabel = deptObj ? deptObj.deptName : 'ทุกแผนก';
+      el.textContent = `${deptLabel} · ปี ${state.selectedYear}`;
+    }
+  }
+
   function syncEditModeUI() {
     const editing = Boolean(state.isEditMode && state.cycleData);
     const viewForm = document.getElementById('view-form-container');
@@ -4443,10 +4605,24 @@ html, body {
       });
     });
 
+    // Toggle Mobile Filter Panel
+    const filterPanel = document.getElementById('pm-filter-panel');
+    const btnMobileFilter = document.getElementById('btn-toggle-mobile-filter');
+    const mobileFilterSummary = document.getElementById('mobile-filter-summary');
+    const toggleMobileFilter = () => {
+      if (!filterPanel) return;
+      const open = filterPanel.classList.toggle('is-mobile-open');
+      btnMobileFilter?.setAttribute('aria-expanded', String(open));
+      mobileFilterSummary?.setAttribute('aria-expanded', String(open));
+    };
+    btnMobileFilter?.addEventListener('click', toggleMobileFilter);
+    mobileFilterSummary?.addEventListener('click', toggleMobileFilter);
+
     // Filter selectors
     document.getElementById('select-dept')?.addEventListener('change', (e) => {
       state.selectedDept = e.target.value;
       updateLineDropdown();
+      updateMobileFilterSummary();
       if (state.currentTab === 'matrix') {
         loadMatrixData();
       }
@@ -4454,11 +4630,13 @@ html, body {
 
     document.getElementById('select-line')?.addEventListener('change', (e) => {
       state.selectedLine = e.target.value;
+      updateMobileFilterSummary();
       loadCycleData();
     });
 
     document.getElementById('select-year')?.addEventListener('change', (e) => {
       state.selectedYear = Number(e.target.value) || 2026;
+      updateMobileFilterSummary();
       if (state.currentTab === 'matrix') {
         loadMatrixData();
       } else {
@@ -4557,6 +4735,7 @@ html, body {
       if (viewMatrix) viewMatrix.style.display = 'none';
       if (roundsBar) roundsBar.style.display = 'flex';
       if (lineField) lineField.style.display = 'flex';
+      updateMobileFilterSummary();
       loadCycleData();
     } else {
       btnForm?.classList.remove('active');
@@ -4567,6 +4746,7 @@ html, body {
       if (viewMatrix) viewMatrix.style.display = 'block';
       if (roundsBar) roundsBar.style.display = 'none';
       if (lineField) lineField.style.display = 'none';
+      updateMobileFilterSummary();
       loadMatrixData();
     }
   }
@@ -4768,6 +4948,17 @@ html, body {
 
     const inputNotes = document.getElementById('input-cycle-notes');
     if (inputNotes) inputNotes.value = data.notes || '';
+
+    // Compact mobile read-only summary line
+    const mobileMeta = document.getElementById('mobile-meta-summary');
+    if (mobileMeta) {
+      const parts = [];
+      if (defaultMonth) parts.push(formatThaiMonth(defaultMonth));
+      if (data.planDate) parts.push(`เริ่ม ${data.planDate}`);
+      if (data.notes && data.notes.trim()) parts.push(data.notes.trim());
+      mobileMeta.textContent = parts.join(' · ');
+    }
+    updateMobileFilterSummary();
   }
 
   function formatMoney(amount) {
@@ -5031,7 +5222,7 @@ html, body {
     const chip = document.getElementById('chip-progress-status');
     const chipText = document.getElementById('chip-progress-text');
     if (chipText) {
-      chipText.textContent = `กรอกแล้ว ${filledCount}/${total} เครื่อง`;
+      chipText.innerHTML = `<span class="desktop-only-text">กรอกแล้ว </span>${filledCount}/${total}<span class="desktop-only-text"> เครื่อง</span>`;
     }
     if (chip) {
       if (total > 0 && filledCount === total) {
