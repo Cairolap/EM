@@ -6,6 +6,7 @@ import {
   getPMReferences,
   getPMInitialData,
   getPMCycleData,
+  getPMCycleExportData,
   savePMCycleOrders,
   listPMOverview
 } from '../src/pm-service.js';
@@ -207,4 +208,45 @@ test('PM Orders service: lifecycle, validation, and machine orders', async () =>
   const initialFiltered = await getPMInitialData(env, { year: 2026, deptId: 'D01' });
   assert.equal(initialFiltered.lines.length, refs.lines.length);
   assert.deepEqual(initialFiltered.overview, d01Overview.overview);
+
+  // 8. Test export data (getPMCycleExportData)
+  const exportData = await getPMCycleExportData(env, { lineId: 'L01', year: 2026, roundNo: 1 });
+  assert.equal(exportData.lineId, 'L01');
+  assert.equal(exportData.year, 2026);
+  assert.equal(exportData.roundNo, 1);
+  assert.equal(exportData.targetMonth, '2026-10');
+  assert.equal(exportData.summary.length, 4);
+
+  const s1 = exportData.summary.find(s => s.machineCode === 'RB2');
+  assert.equal(s1.orderNo, '13110001');
+  assert.equal(s1.budgetAmount, 50000);
+  assert.equal(s1.usedAmount, 2500);
+  assert.ok(s1.roundLabel.includes('1/5'));
+
+  const s4 = exportData.summary.find(s => s.machineCode === 'MX1000');
+  assert.equal(s4.orderNo, '');
+  assert.equal(s4.usedAmount, 1000);
+
+  // Expense items: 1 from order_no (EXP-TEST-1) + 2 from targetMonth fallback (EXP-TEST-2, EXP-TEST-3)
+  // No duplicate for EXP-TEST-2 and excludes EXP-TEST-4 (2026-11)
+  assert.equal(exportData.expenseItems.length, 3);
+  const expDocs = exportData.expenseItems.map(i => i.docNo);
+  assert.deepEqual(expDocs, ['DOC02', 'DOC03', 'DOC01']); // sorted by machine order (MX1000 before RB2 alphabetically), then doc_date ASC
+
+  const exp1 = exportData.expenseItems.find(i => i.docNo === 'DOC01');
+  assert.equal(exp1.machineId, 'M01');
+  assert.equal(exp1.machineCode, 'RB2');
+  assert.equal(exp1.orderNo, '13110001');
+  assert.equal(exp1.amount, 2500);
+
+  const exp2 = exportData.expenseItems.find(i => i.docNo === 'DOC02');
+  assert.equal(exp2.machineId, 'M04');
+  assert.equal(exp2.machineCode, 'MX1000');
+  assert.equal(exp2.orderNo, '');
+  assert.equal(exp2.amount, 800);
+
+  const exp3 = exportData.expenseItems.find(i => i.docNo === 'DOC03');
+  assert.equal(exp3.machineId, 'M04');
+  assert.equal(exp3.machineCode, 'MX1000');
+  assert.equal(exp3.amount, 200);
 });

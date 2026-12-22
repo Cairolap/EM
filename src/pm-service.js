@@ -375,6 +375,165 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
   };
 }
 
+export async function getPMCycleExportData(env, { lineId, year, roundNo } = {}) {
+  const cycleData = await getPMCycleData(env, { lineId, year, roundNo });
+  const machines = cycleData.machines || [];
+  const targetMonth = cycleData.targetMonth || '';
+  const roundLabel = targetMonth
+    ? `รอบที่ ${cycleData.roundNo}/5 (${cycleData.year} • ${targetMonth})`
+    : `รอบที่ ${cycleData.roundNo}/5 (${cycleData.year})`;
+
+  const summary = machines.map(m => ({
+    roundNo: cycleData.roundNo,
+    roundLabel,
+    machineId: m.machineId,
+    machineCode: m.machineCode,
+    machineName: m.machineName,
+    orderNo: String(m.orderNo || ''),
+    budgetAmount: Number(m.budgetAmount) || 0,
+    usedAmount: Number(m.usedAmount) || 0
+  }));
+
+  const matchedItems = [];
+
+  if (cycleData.cycle && machines.length > 0) {
+    const orderNoToMachine = new Map();
+    const emptyMachines = [];
+    const machineIndexMap = new Map();
+
+    machines.forEach((m, idx) => {
+      machineIndexMap.set(m.machineId, idx);
+      const trimmedOrder = String(m.orderNo || '').trim();
+      if (trimmedOrder) {
+        if (!orderNoToMachine.has(trimmedOrder)) {
+          orderNoToMachine.set(trimmedOrder, m);
+        }
+      } else {
+        emptyMachines.push(m);
+      }
+    });
+
+    const orderNos = Array.from(orderNoToMachine.keys());
+    const expenseStmts = [];
+    const orderStmtCount = Math.ceil(orderNos.length / 90);
+    const selectCols = 'id, machine_id, machine_code, pm_order_no, doc_date, doc_no, material_no, description, quantity, uom, unit_price, amount, po_no, notes';
+
+    for (let i = 0; i < orderNos.length; i += 90) {
+      const chunk = orderNos.slice(i, i + 90);
+      const placeholders = chunk.map(() => '?').join(', ');
+      expenseStmts.push(
+        env.DB.prepare(
+          `SELECT ${selectCols} FROM pm_expenses WHERE pm_order_no IN (${placeholders})`
+        ).bind(...chunk)
+      );
+    }
+
+    const monthRange = emptyMachines.length > 0 ? getMonthDateRange(targetMonth) : null;
+    if (monthRange) {
+      expenseStmts.push(
+        env.DB.prepare(
+          `SELECT ${selectCols} FROM pm_expenses WHERE doc_date >= ? AND doc_date < ?`
+        ).bind(monthRange.start, monthRange.endExclusive)
+      );
+    }
+
+    if (expenseStmts.length > 0) {
+      const expenseResults = await env.DB.batch(expenseStmts);
+      const seenExpenseIds = new Set();
+
+      const pushExpense = (machine, e) => {
+        if (!machine || !e) return;
+        const expenseId = e.id !== undefined && e.id !== null ? String(e.id) : '';
+        if (expenseId) {
+          if (seenExpenseIds.has(expenseId)) return;
+          seenExpenseIds.add(expenseId);
+        }
+        matchedItems.push({
+          _id: expenseId,
+          _machineIndex: machineIndexMap.get(machine.machineId) ?? Number.MAX_SAFE_INTEGER,
+          roundNo: cycleData.roundNo,
+          roundLabel,
+          machineId: machine.machineId,
+          machineCode: machine.machineCode,
+          machineName: machine.machineName,
+          orderNo: String(machine.orderNo || '').trim() || String(e.pm_order_no || '').trim() || '',
+          docDate: e.doc_date || '',
+          docNo: e.doc_no || '',
+          materialNo: e.material_no || '',
+          description: e.description || '',
+          quantity: Number(e.quantity) || 0,
+          uom: e.uom || '',
+          unitPrice: Number(e.unit_price) || 0,
+          amount: Number(e.amount) || 0,
+          poNo: e.po_no || '',
+          notes: e.notes || ''
+        });
+      };
+
+      for (let i = 0; i < orderStmtCount; i++) {
+        for (const e of expenseResults[i]?.results || []) {
+          const key = String(e.pm_order_no || '').trim();
+          const machine = key ? orderNoToMachine.get(key) : null;
+          if (machine) {
+            pushExpense(machine, e);
+          }
+        }
+      }
+
+      if (monthRange) {
+        const emptyById = new Map();
+        const emptyByCode = new Map();
+        for (const m of emptyMachines) {
+          emptyById.set(m.machineId, m);
+          const lowerCode = String(m.machineCode || '').toLowerCase();
+          if (lowerCode && !emptyByCode.has(lowerCode)) {
+            emptyByCode.set(lowerCode, m);
+          }
+        }
+
+        const monthRows = expenseResults[orderStmtCount]?.results || [];
+        for (const e of monthRows) {
+          let matchedMachine = null;
+          if (e.machine_id && emptyById.has(e.machine_id)) {
+            matchedMachine = emptyById.get(e.machine_id);
+          } else {
+            const lowerCode = String(e.machine_code || '').toLowerCase();
+            if (lowerCode && emptyByCode.has(lowerCode)) {
+              matchedMachine = emptyByCode.get(lowerCode);
+            }
+          }
+          if (matchedMachine) {
+            pushExpense(matchedMachine, e);
+          }
+        }
+      }
+    }
+  }
+
+  matchedItems.sort((a, b) => {
+    if (a._machineIndex !== b._machineIndex) return a._machineIndex - b._machineIndex;
+    const dateCmp = String(a.docDate || '').localeCompare(String(b.docDate || ''));
+    if (dateCmp !== 0) return dateCmp;
+    const docCmp = String(a.docNo || '').localeCompare(String(b.docNo || ''));
+    if (docCmp !== 0) return docCmp;
+    return String(a._id || '').localeCompare(String(b._id || ''));
+  });
+
+  const expenseItems = matchedItems.map(({ _id, _machineIndex, ...item }) => item);
+
+  return {
+    lineId: cycleData.lineId,
+    lineName: cycleData.lineName,
+    departmentId: cycleData.departmentId,
+    departmentName: cycleData.departmentName,
+    year: cycleData.year,
+    roundNo: cycleData.roundNo,
+    targetMonth,
+    summary,
+    expenseItems
+  };
+}
+
 export async function savePMCycleOrders(env, actor, payload) {
   // Authorize write permission (pm or machines fallback)
   try {

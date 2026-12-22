@@ -58,6 +58,7 @@
     searchQuery: '',
     currentTab: 'matrix', // 'form' or 'matrix'
     isSaving: false,
+    isExporting: false,
     isDirty: false,
     isEditMode: false
   };
@@ -136,6 +137,10 @@
     if (btnEdit) {
       btnEdit.style.display = editing ? 'none' : 'inline-flex';
       btnEdit.disabled = !state.cycleData;
+    }
+    const btnExport = document.getElementById('btn-export-excel');
+    if (btnExport && !state.isExporting) {
+      btnExport.disabled = !state.cycleData;
     }
     if (bulkGroup) bulkGroup.style.display = editing ? 'flex' : 'none';
     if (footer) footer.style.display = editing ? 'flex' : 'none';
@@ -426,6 +431,9 @@
 
     // Copy Summary
     document.getElementById('btn-copy-summary')?.addEventListener('click', copySummaryToClipboard);
+
+    // Export Excel
+    document.getElementById('btn-export-excel')?.addEventListener('click', exportCycleToExcel);
 
     // Toggle Edit Mode
     document.getElementById('btn-toggle-edit')?.addEventListener('click', () => {
@@ -999,6 +1007,194 @@
     }).catch(() => {
       showToast('ไม่สามารถคัดลอกข้อความได้ กรุณาลองใหม่', true);
     });
+  }
+
+  function applyNumberFormat(ws, colIndices, startRow, endRow, format = '#,##0.00') {
+    if (!ws || !XLSX?.utils?.encode_cell) return;
+    for (let r = startRow; r <= endRow; r++) {
+      for (const c of colIndices) {
+        const addr = XLSX.utils.encode_cell({ r, c });
+        const cell = ws[addr];
+        if (cell && typeof cell.v === 'number') {
+          cell.t = 'n';
+          cell.z = format;
+        }
+      }
+    }
+  }
+
+  function sanitizeFilenamePart(value) {
+    return String(value || '')
+      .trim()
+      .replace(/[\\/:*?"<>|\s]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'PM';
+  }
+
+  // Export PM Cycle to 2-sheet Excel (.xlsx)
+  async function exportCycleToExcel() {
+    if (state.isExporting) return;
+    if (typeof XLSX === 'undefined') {
+      showToast('ไม่สามารถโหลดไลบรารีส่งออก Excel (SheetJS) ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', true);
+      return;
+    }
+    if (!state.selectedLine) {
+      showToast('กรุณาเลือกสายการผลิตก่อนส่งออก Excel', true);
+      return;
+    }
+
+    const btn = document.getElementById('btn-export-excel');
+    state.isExporting = true;
+    if (btn) btn.disabled = true;
+
+    try {
+      const exportData = await rpcPM('getCycleExportData', {
+        lineId: state.selectedLine,
+        year: state.selectedYear,
+        roundNo: state.selectedRound
+      });
+
+      const roundNo = Number(exportData?.roundNo || state.selectedRound) || 1;
+      const year = Number(exportData?.year || state.selectedYear) || CURRENT_YEAR;
+      const targetMonth = exportData?.targetMonth || document.getElementById('input-target-month')?.value || '';
+      const thaiMonth = formatThaiMonth(targetMonth);
+      const defaultRoundLabel = `รอบที่ ${roundNo}/5 (${thaiMonth || year})`;
+
+      const summaryRows = Array.isArray(exportData?.summary) ? exportData.summary : [];
+      const expenseItems = Array.isArray(exportData?.expenseItems) ? exportData.expenseItems : [];
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: สรุปรอบ PM
+      const sheet1Headers = ['รอบที่ PM', 'รหัสเครื่อง', 'ชื่อเครื่อง', 'ออเดอร์', 'งบประมาณ', 'ยอดที่ใช้'];
+      const sheet1Data = [sheet1Headers];
+      let totalBudget = 0;
+      let totalUsed = 0;
+
+      summaryRows.forEach(item => {
+        const budget = Number(item.budgetAmount) || 0;
+        const used = Number(item.usedAmount) || 0;
+        totalBudget += budget;
+        totalUsed += used;
+        sheet1Data.push([
+          item.roundLabel || defaultRoundLabel,
+          item.machineCode || '',
+          item.machineName || '',
+          item.orderNo || '',
+          budget,
+          used
+        ]);
+      });
+
+      sheet1Data.push(['รวมทั้งสิ้น', '', '', '', totalBudget, totalUsed]);
+
+      const wsSummary = XLSX.utils.aoa_to_sheet(sheet1Data);
+      wsSummary['!cols'] = [
+        { wch: 24 }, // รอบที่ PM
+        { wch: 15 }, // รหัสเครื่อง
+        { wch: 32 }, // ชื่อเครื่อง
+        { wch: 16 }, // ออเดอร์
+        { wch: 15 }, // งบประมาณ
+        { wch: 15 }  // ยอดที่ใช้
+      ];
+      applyNumberFormat(wsSummary, [4, 5], 1, sheet1Data.length - 1, '#,##0.00');
+      XLSX.utils.book_append_sheet(wb, wsSummary, 'สรุปรอบ PM');
+
+      // Sheet 2: รายการแยกตามเครื่อง
+      const sheet2Headers = [
+        'รอบที่ PM',
+        'รหัสเครื่อง',
+        'ชื่อเครื่อง',
+        'ออเดอร์',
+        'วันที่เอกสาร',
+        'เลขที่เอกสาร',
+        'รหัสพัสดุ',
+        'รายการ',
+        'จำนวน',
+        'หน่วย',
+        'ราคาต่อหน่วย',
+        'ยอดที่ใช้',
+        'เลข PO'
+      ];
+      const sheet2Data = [sheet2Headers];
+
+      if (expenseItems.length === 0) {
+        sheet2Data.push(['ยังไม่มีรายการค่าใช้จ่ายในรอบนี้']);
+      } else {
+        let totalExpenseAmount = 0;
+        expenseItems.forEach(item => {
+          const qtyRaw = item.quantity;
+          const qty = (qtyRaw !== undefined && qtyRaw !== null && qtyRaw !== '' && !isNaN(Number(qtyRaw)))
+            ? Number(qtyRaw)
+            : '';
+          const unitPrice = Number(item.unitPrice) || 0;
+          const amount = Number(item.amount) || 0;
+          totalExpenseAmount += amount;
+
+          sheet2Data.push([
+            item.roundLabel || defaultRoundLabel,
+            item.machineCode || '',
+            item.machineName || '',
+            item.orderNo || '',
+            item.docDate || '',
+            item.docNo || '',
+            item.materialNo || '',
+            item.description || '',
+            qty,
+            item.uom || '',
+            unitPrice,
+            amount,
+            item.poNo || ''
+          ]);
+        });
+
+        sheet2Data.push([
+          'รวมทั้งสิ้น',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          totalExpenseAmount,
+          ''
+        ]);
+      }
+
+      const wsItems = XLSX.utils.aoa_to_sheet(sheet2Data);
+      wsItems['!cols'] = [
+        { wch: 24 }, // รอบที่ PM
+        { wch: 15 }, // รหัสเครื่อง
+        { wch: 30 }, // ชื่อเครื่อง
+        { wch: 15 }, // ออเดอร์
+        { wch: 13 }, // วันที่เอกสาร
+        { wch: 15 }, // เลขที่เอกสาร
+        { wch: 15 }, // รหัสพัสดุ
+        { wch: 36 }, // รายการ
+        { wch: 10 }, // จำนวน
+        { wch: 10 }, // หน่วย
+        { wch: 14 }, // ราคาต่อหน่วย
+        { wch: 15 }, // ยอดที่ใช้
+        { wch: 16 }  // เลข PO
+      ];
+      if (expenseItems.length > 0) {
+        applyNumberFormat(wsItems, [10, 11], 1, sheet2Data.length - 1, '#,##0.00');
+      }
+      XLSX.utils.book_append_sheet(wb, wsItems, 'รายการแยกตามเครื่อง');
+
+      const safeLineName = sanitizeFilenamePart(exportData?.lineName || state.selectedLine);
+      const filename = `PM_${safeLineName}_R${roundNo}_${year}.xlsx`;
+      XLSX.writeFile(wb, filename);
+      showToast(`ส่งออกไฟล์ ${filename} สำเร็จ`);
+    } catch (err) {
+      showToast(err.message || 'ส่งออกไฟล์ Excel ไม่สำเร็จ', true);
+    } finally {
+      state.isExporting = false;
+      if (btn) btn.disabled = !state.cycleData;
+    }
   }
 
   // Handle Save All
