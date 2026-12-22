@@ -1264,15 +1264,32 @@ body {
 .text-muted { color: var(--pm-ink-muted); }
 .py-8 { padding-top: 32px; padding-bottom: 32px; }
 
-/* Responsive */
+/* Responsive (Mobile-first card & compact control layout) */
 @media (max-width: 768px) {
   .pm-app-container {
-    padding: 12px 10px 28px;
+    padding: 8px 10px 32px;
+  }
+
+  .pm-page-header {
+    margin-bottom: 6px;
   }
 
   .header-main-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 6px;
+  }
+
+  .title-with-pill {
+    gap: 6px;
+  }
+
+  .title-group .page-title {
+    font-size: 15.5px;
+  }
+
+  .header-meta-pill {
+    display: none;
   }
 
   .view-toggle-group {
@@ -1282,71 +1299,194 @@ body {
   .view-tab-btn {
     flex: 1;
     justify-content: center;
+    padding: 7px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Compact Filter Panel: Dept / Line / Year + Refresh on same row */
+  .pm-filter-panel {
+    padding: 10px;
+    margin-bottom: 8px;
   }
 
   .filter-controls-row {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
   }
 
-  .filter-field,
-  .filter-field-year {
+  .filter-field {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
     width: 100%;
-    justify-content: space-between;
+  }
+
+  .filter-field.filter-field-year {
+    grid-column: 1 / 2;
+    width: auto;
+  }
+
+  .filter-field-actions {
+    grid-column: 2 / 3;
+    justify-content: flex-end;
+  }
+
+  .filter-field-actions .btn-icon-only {
+    width: 36px;
+    height: 36px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    color: var(--pm-ink-muted);
   }
 
   .filter-field .select-wrapper,
   .filter-field .form-select {
-    flex: 1;
     width: 100%;
+    height: 36px;
+    font-size: 13px;
   }
 
+  /* Single-row horizontally scrollable PM Round pills */
   .pm-rounds-bar {
+    grid-column: 1 / -1;
     padding-left: 0;
     border-left: none;
     border-top: 1px solid var(--pm-border-subtle);
     padding-top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .rounds-pills-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    gap: 6px;
+  }
+
+  .rounds-pills-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .round-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  /* Compact Form Ribbon */
+  .form-compact-ribbon {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .ribbon-context {
+    gap: 6px;
+  }
+
+  .btn-back-overview {
+    height: 30px;
+    padding: 0 9px;
   }
 
   .ribbon-meta-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
-    flex-direction: column;
-    align-items: stretch;
     gap: 8px;
   }
 
   .meta-inline-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
     width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .meta-inline-item.meta-inline-notes {
+    grid-column: 1 / -1;
+  }
+
+  .meta-inline-label {
+    font-size: 11px;
+    color: var(--pm-ink-muted);
+  }
+
+  .month-input-container {
+    width: 100%;
+  }
+
+  .month-display-thai {
+    display: none; /* native mobile month input already shows Thai month & year */
+  }
+
+  .input-month-control,
+  .input-date-control,
+  .input-text-control {
+    width: 100%;
+    height: 36px;
+    font-size: 13px;
+    min-width: 0;
   }
 
   .meta-inline-notes input {
     width: 100%;
-    flex: 1;
   }
 
+  /* Compact Form Toolbar */
   .form-toolbar {
     flex-direction: column;
     align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
   }
 
-  .toolbar-left,
+  .toolbar-left {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
   .toolbar-right {
     width: 100%;
-    justify-content: space-between;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .search-box {
+  .toolbar-right #btn-copy-summary {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 36px;
+  }
+
+  .toolbar-right #btn-toggle-edit {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: 36px;
+  }
+
+  .search-box,
+  .search-box input,
+  .search-box input:focus {
     width: 100%;
   }
 
   .search-box input {
-    width: 100%;
-  }
-
-  .search-box input:focus {
-    width: 100%;
+    height: 36px;
+    font-size: 13px;
   }
 
   .bulk-fill-group {
@@ -1356,9 +1496,14 @@ body {
   .bulk-order-input {
     flex: 1;
     min-width: 0;
+    height: 36px;
   }
 
-  /* Remove rigid max-height on mobile and switch .pm-table to card-row layout */
+  .bulk-fill-group .btn {
+    height: 36px;
+  }
+
+  /* Remove rigid max-height on mobile */
   .table-container {
     max-height: none;
     min-height: 0;
@@ -1367,9 +1512,7 @@ body {
 
   .pm-table,
   .pm-table tbody,
-  .pm-table tfoot,
-  .pm-table tr,
-  .pm-table td {
+  .pm-table tfoot {
     display: block;
     width: 100%;
   }
@@ -1379,10 +1522,24 @@ body {
   }
 
   .pm-table tbody {
-    padding: 8px 10px;
+    padding: 10px;
+    background: var(--pm-bg-page);
   }
 
-  .pm-table tbody tr {
+  /* ==============================================================
+     Machines Order Table -> Compact 2D Dashboard Cards
+     ============================================================== */
+  #machines-order-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "num code status"
+      "name name name"
+      "order order order"
+      "budget budget used";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 6px;
     background: var(--pm-bg-surface);
     border: 1px solid var(--pm-border);
     border-radius: var(--radius-md);
@@ -1391,39 +1548,207 @@ body {
     box-shadow: var(--shadow-sm);
   }
 
-  .pm-table tbody tr:last-child {
+  #machines-order-table tbody tr:has(td[colspan]) {
+    display: block;
+  }
+
+  #machines-order-table tbody tr:last-child {
     margin-bottom: 0;
   }
 
-  .pm-table tbody tr:hover {
-    background: var(--pm-bg-surface);
+  #machines-order-table tbody td {
+    display: block;
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 0;
+    border-bottom: none;
+    text-align: left;
   }
 
-  .pm-table tbody td {
+  #machines-order-table tbody td[data-label]::before {
+    content: none;
+  }
+
+  #machines-order-table tbody td[colspan] {
+    display: block;
+    text-align: center;
+    padding: 24px 8px;
+  }
+
+  #machines-order-table tbody td.col-num {
+    grid-area: num;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pm-ink-secondary);
+    background: var(--pm-bg-surface-muted);
+    border: 1px solid var(--pm-border-subtle);
+    border-radius: 5px;
+    padding: 1px 6px;
+    line-height: 1.5;
+  }
+
+  #machines-order-table tbody td.col-code {
+    grid-area: code;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pm-primary-hover);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #machines-order-table tbody td.col-status {
+    grid-area: status;
+    text-align: right;
+  }
+
+  #machines-order-table tbody td.col-name {
+    grid-area: name;
+    font-size: 12.5px;
+    color: var(--pm-ink-secondary);
+    line-height: 1.35;
+    margin-top: -2px;
+    word-break: break-word;
+  }
+
+  /* Recessed Order No. strip */
+  #machines-order-table tbody td.col-order {
+    grid-area: order;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--pm-bg-surface-muted);
+    border: 1px solid var(--pm-border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px 8px;
+    margin-top: 2px;
+  }
+
+  #machines-order-table tbody td.col-order::before {
+    content: "Order No.";
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pm-ink-muted);
+    flex-shrink: 0;
+  }
+
+  #machines-order-table tbody td.col-order .order-no-cell {
+    width: auto;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  #machines-order-table tbody td.col-order .order-no-readonly {
+    min-height: 0;
+    justify-content: flex-end;
+  }
+
+  #machines-order-table tbody td.col-order .input-order-no {
+    height: 36px;
+    font-size: 14px;
+  }
+
+  #machines-order-table tbody td.col-order .btn-copy-order {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Edit mode: put label above input inside Order No. strip */
+  .is-edit-mode #machines-order-table tbody td.col-order {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .is-edit-mode #machines-order-table tbody td.col-order .order-no-cell {
+    width: 100%;
+  }
+
+  /* 2-column Financial Summary: Budget | Used */
+  #machines-order-table tbody td.col-budget {
+    grid-area: budget;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--pm-border-subtle);
+  }
+
+  #machines-order-table tbody td.col-used {
+    grid-area: used;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 2px;
+    padding-top: 4px;
+    border-top: 1px dashed var(--pm-border-subtle);
+  }
+
+  #machines-order-table tbody td.col-budget::before {
+    content: "งบประมาณ";
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--pm-ink-muted);
+  }
+
+  #machines-order-table tbody td.col-used::before {
+    content: "ยอดที่ใช้ (PM)";
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--pm-ink-muted);
+  }
+
+  #machines-order-table tbody td.col-budget .budget-readonly-text,
+  #machines-order-table tbody td.col-used {
+    font-size: 13px;
+  }
+
+  #machines-order-table tbody td.col-budget .budget-input-wrapper {
+    width: 100%;
+  }
+
+  #machines-order-table tbody td.col-budget .input-machine-budget {
+    height: 36px;
+    font-size: 14px;
+  }
+
+  /* ==============================================================
+     Matrix Table -> Clean Mobile Cards
+     ============================================================== */
+  .matrix-table tbody tr {
+    display: block;
+    background: var(--pm-bg-surface);
+    border: 1px solid var(--pm-border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .matrix-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .matrix-table tbody td {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     width: 100% !important;
     min-width: 0 !important;
-    padding: 6px 0;
+    padding: 5px 0;
     border-bottom: 1px solid var(--pm-border-subtle);
     text-align: right;
   }
 
-  .pm-table tbody td:last-child {
+  .matrix-table tbody td:last-child {
     border-bottom: none;
     padding-bottom: 2px;
   }
 
-  .pm-table tbody td[colspan] {
-    display: block;
-    text-align: center;
-    padding: 20px 8px;
-    border-bottom: none;
-  }
-
-  .pm-table tbody td[data-label]::before {
+  .matrix-table tbody td[data-label]::before {
     content: attr(data-label);
     font-size: 11.5px;
     font-weight: 600;
@@ -1432,44 +1757,9 @@ body {
     flex-shrink: 0;
   }
 
-  .pm-table tbody td.col-name {
-    align-items: flex-start;
-    word-break: break-word;
-  }
-
-  /* Stack inline inputs cleanly on 360px phones */
-  .pm-table tbody td.col-order,
-  .pm-table tbody td.col-budget {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: left;
-    gap: 4px;
-    padding: 8px 0;
-  }
-
-  .pm-table tbody td.col-order .input-order-no,
-  .pm-table tbody td.col-budget .input-machine-budget {
-    height: 38px;
-    font-size: 14px;
-  }
-
-  .pm-table tbody td.col-order .order-no-readonly {
-    justify-content: flex-end;
-  }
-
-  .pm-table tbody td.col-order .btn-copy-order {
-    width: 36px;
-    height: 36px;
-  }
-
-  .pm-table tbody td.col-budget .budget-input-wrapper {
-    width: 100%;
-  }
-
-  /* Matrix table mobile card tweaks */
   .matrix-table tbody td.matrix-round-cell {
     text-align: right;
-    padding: 6px 0;
+    padding: 5px 0;
   }
 
   .matrix-table .matrix-badge {
@@ -1479,43 +1769,69 @@ body {
   /* Summary footer card on mobile */
   .pm-table tfoot {
     padding: 0 10px 10px;
+    background: var(--pm-bg-page);
   }
 
   .pm-table tfoot .table-summary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    background: #eef5f8;
     border: 1px solid var(--pm-border);
     border-radius: var(--radius-md);
-    padding: 8px 12px;
+    padding: 10px 12px;
   }
 
   .pm-table tfoot .table-summary-row td {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 2px;
     width: 100% !important;
-    padding: 5px 0;
-    border-bottom: 1px solid var(--pm-border-subtle);
-  }
-
-  .pm-table tfoot .table-summary-row td:last-child {
+    padding: 0;
     border-bottom: none;
+    text-align: left;
   }
 
   .pm-table tfoot .table-summary-row td.summary-label {
-    text-align: left;
-    justify-content: flex-start;
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--pm-border-subtle);
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .pm-table tfoot .table-summary-row td.col-used {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .pm-table tfoot .table-summary-row td.col-status {
+    grid-column: 1 / -1;
+    align-items: stretch;
+    padding-top: 4px;
+    border-top: 1px solid var(--pm-border-subtle);
+  }
+
+  .pm-table tfoot .table-summary-row td.col-status .summary-diff-badge {
+    text-align: center;
+    padding: 4px 8px;
   }
 
   .pm-table tfoot .table-summary-row td[data-label]::before {
     content: attr(data-label);
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
-    color: var(--pm-ink-secondary);
+    color: var(--pm-ink-muted);
   }
 
   .form-card-footer {
     flex-direction: column;
     align-items: stretch;
-    padding: 14px 12px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .footer-note {
+    font-size: 11.5px;
   }
 
   .footer-buttons {
@@ -1525,6 +1841,7 @@ body {
 
   .footer-buttons .btn {
     flex: 1;
+    height: 40px;
   }
 }
 
