@@ -1048,6 +1048,16 @@ tbody tr:last-child td { border-bottom: 0; }
 
 .status-badge,
 .machine-type-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--em-primary-surface, #eaf3f7); color: var(--em-primary, #0f4c75); border: 1px solid #cddfe8; white-space: nowrap; }
+.th-select, .cell-select { width: 38px; text-align: center; padding-left: 10px !important; padding-right: 4px !important; }
+.machine-select-checkbox, #select-all-machines { width: 17px; height: 17px; cursor: pointer; accent-color: var(--em-primary, #0f4c75); vertical-align: middle; }
+tr.is-selected { background: #eaf3f7 !important; }
+.machine-card.is-selected { border-color: var(--em-primary, #0f4c75); background: #f4f9fc; }
+.bulk-action-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; background: var(--em-primary-surface, #eaf3f7); border: 1px solid #b8d6e6; border-radius: 8px; }
+.bulk-action-bar[hidden] { display: none; }
+.bulk-action-count { font-size: 13px; font-weight: 600; color: var(--em-primary, #0f4c75); margin-right: auto; }
+.bulk-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bulk-edit-note { font-size: 12.5px; color: var(--em-ink-muted, #526478); background: #f6f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; margin: 0 0 12px; }
+@media (max-width: 640px) { .bulk-edit-grid { grid-template-columns: 1fr; } .machine-card-check { display: inline-flex; align-items: center; margin-right: 6px; } }
 .criticality-badge {
   display: inline-flex;
   align-items: center;
@@ -2809,6 +2819,8 @@ html, body {
 
 
 
+
+
   <a class="skip-link" href="#machine-list">ข้ามไปยังรายการเครื่องจักร</a>
 
   <main class="page-shell">
@@ -2885,6 +2897,12 @@ html, body {
       <div class="list-meta">
         <p id="result-summary" role="status" aria-live="polite">กำลังโหลดรายการ…</p>
       </div>
+      <div class="bulk-action-bar" id="bulk-action-bar" hidden>
+        <span class="bulk-action-count" id="bulk-action-count">เลือกแล้ว 0 รายการ</span>
+        <button class="button button-primary" id="btn-open-bulk-edit" type="button">แก้ไขหลายรายการ</button>
+        <button class="button button-secondary" id="btn-clear-selection" type="button">ล้างการเลือก</button>
+      </div>
+      </div>
 
       <div class="list-frame">
         <div class="loading-overlay" id="list-loading" role="status">
@@ -2908,6 +2926,7 @@ html, body {
             <caption class="sr-only">รายการเครื่องจักรตามตัวกรองปัจจุบัน</caption>
             <thead>
               <tr>
+                <th scope="col" class="th-select"><input type="checkbox" id="select-all-machines" aria-label="เลือกทั้งหมดในหน้านี้"></th>
                 <th scope="col" class="th-photo">รูป</th>
                 <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="machineCode" onclick="void 0">รหัสเครื่อง <span aria-hidden="true"></span></button></th>
                 <th scope="col"><button class="sort-button" type="button" data-action="sort" data-sort="machineName" onclick="void 0">ชื่อเครื่อง / รายละเอียด <span aria-hidden="true"></span></button></th>
@@ -3097,6 +3116,52 @@ html, body {
     </footer>
   </dialog>
 
+  <dialog class="app-dialog" id="bulk-edit-dialog" aria-labelledby="bulk-edit-title">
+    <form id="bulk-edit-form" novalidate>
+      <header class="dialog-header">
+        <div><p class="eyebrow">BULK_EDIT</p><h2 id="bulk-edit-title">แก้ไขหลายรายการพร้อมกัน</h2></div>
+        <button class="icon-button" id="close-bulk-edit" type="button" aria-label="ปิด">×</button>
+      </header>
+      <div class="dialog-body">
+        <p class="bulk-edit-note" id="bulk-edit-note">เลือกเฉพาะฟิลด์ที่ต้องการเปลี่ยน — ฟิลด์ที่ไม่เลือกหรือเว้นว่างจะคงค่าเดิมไว้</p>
+        <div class="bulk-edit-grid">
+          <div class="field">
+            <label for="bulk-machine-type">ประเภทเครื่อง</label>
+            <select id="bulk-machine-type"><option value="">— ไม่เปลี่ยนแปลง —</option></select>
+          </div>
+          <div class="field">
+            <label for="bulk-criticality">ความสำคัญ</label>
+            <select id="bulk-criticality"><option value="">— ไม่เปลี่ยนแปลง —</option></select>
+          </div>
+          <div class="field">
+            <label for="bulk-department">แผนก</label>
+            <select id="bulk-department"><option value="">— ไม่เปลี่ยนแปลง —</option></select>
+          </div>
+          <div class="field">
+            <label for="bulk-line">ไลน์ผลิต</label>
+            <select id="bulk-line"><option value="">— ไม่เปลี่ยนแปลง —</option></select>
+          </div>
+          <div class="field">
+            <label for="bulk-status">สถานะ</label>
+            <select id="bulk-status"><option value="">— ไม่เปลี่ยนแปลง —</option></select>
+          </div>
+          <div class="field">
+            <label for="bulk-manufacturer">ผู้ผลิต (เว้นว่าง = ไม่เปลี่ยน)</label>
+            <input id="bulk-manufacturer" type="text" maxlength="120" placeholder="เช่น MUB, SACMI">
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="bulk-model">รุ่น (เว้นว่าง = ไม่เปลี่ยน)</label>
+            <input id="bulk-model" type="text" maxlength="160" placeholder="ระบุรุ่นที่ต้องการอัปเดต">
+          </div>
+        </div>
+        <p class="field-error" id="bulk-edit-error" role="alert"></p>
+      </div>
+      <footer class="dialog-footer">
+        <button class="button button-secondary" id="cancel-bulk-edit" type="button">ยกเลิก</button>
+        <button class="button button-primary" id="save-bulk-edit" type="submit">บันทึกทั้งหมด</button>
+      </footer>
+    </form>
+  </dialog>
   <dialog class="app-dialog confirmation-dialog" id="machine-types-dialog" aria-labelledby="machine-types-title">
     <header class="dialog-header">
       <div><p class="eyebrow">MACHINE_TYPES</p><h2 id="machine-types-title">จัดการประเภทเครื่องจักร</h2></div>
@@ -5313,13 +5378,162 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
     return cell;
   }
 
+  const selectedMachineIds = new Set();
+  let lastRenderedMachines = [];
+
+  function syncSelectionUI() {
+    const count = selectedMachineIds.size;
+    const bar = byId('bulk-action-bar');
+    if (bar) bar.hidden = count === 0;
+    const countEl = byId('bulk-action-count');
+    if (countEl) countEl.textContent = 'เลือกแล้ว ' + count + ' รายการ';
+    const selectAll = byId('select-all-machines');
+    if (selectAll) {
+      const pageIds = lastRenderedMachines.map(m => m.machineId);
+      const selectedOnPage = pageIds.filter(id => selectedMachineIds.has(id)).length;
+      selectAll.checked = pageIds.length > 0 && selectedOnPage === pageIds.length;
+      selectAll.indeterminate = selectedOnPage > 0 && selectedOnPage < pageIds.length;
+    }
+    $$('.machine-select-checkbox').forEach(cb => {
+      const id = cb.dataset.machineId;
+      const checked = selectedMachineIds.has(id);
+      cb.checked = checked;
+      const tr = cb.closest('tr');
+      if (tr) tr.classList.toggle('is-selected', checked);
+      const card = cb.closest('.machine-card');
+      if (card) card.classList.toggle('is-selected', checked);
+    });
+  }
+
+  function populateBulkEditControls() {
+    fillSelect(byId('bulk-machine-type'), state.reference.machineTypes.map(value => ({value, label:value})), 'value', 'label', '— ไม่เปลี่ยนแปลง —');
+    const clearOpt = create('option', '', '— ล้างค่าประเภทเครื่อง —');
+    clearOpt.value = '__CLEAR__';
+    byId('bulk-machine-type').appendChild(clearOpt);
+    fillSelect(byId('bulk-criticality'), state.reference.criticalities.map(value => ({value, label:value})), 'value', 'label', '— ไม่เปลี่ยนแปลง —');
+    fillSelect(byId('bulk-status'), state.reference.statuses.map(value => ({value, label:value})), 'value', 'label', '— ไม่เปลี่ยนแปลง —');
+    fillSelect(byId('bulk-department'), state.reference.departments, 'deptId', 'deptName', '— ไม่เปลี่ยนแปลง —');
+    updateLineOptions(byId('bulk-line'), byId('bulk-department').value, '— ไม่เปลี่ยนแปลง —', '');
+  }
+
+  function openBulkEditDialog() {
+    if (!selectedMachineIds.size) return;
+    populateBulkEditControls();
+    byId('bulk-machine-type').value = '';
+    byId('bulk-criticality').value = '';
+    byId('bulk-department').value = '';
+    updateLineOptions(byId('bulk-line'), '', '— ไม่เปลี่ยนแปลง —', '');
+    byId('bulk-status').value = '';
+    byId('bulk-manufacturer').value = '';
+    byId('bulk-model').value = '';
+    byId('bulk-edit-error').textContent = '';
+    byId('bulk-edit-note').textContent = 'กำลังแก้ไข ' + selectedMachineIds.size + ' รายการที่เลือก — ฟิลด์ที่ไม่เลือกหรือเว้นว่างจะคงค่าเดิมไว้';
+    byId('bulk-edit-dialog').showModal();
+  }
+
+  async function submitBulkEdit(event) {
+    event.preventDefault();
+    const errorEl = byId('bulk-edit-error');
+    errorEl.textContent = '';
+    const typeVal = byId('bulk-machine-type').value;
+    const critVal = byId('bulk-criticality').value;
+    const deptVal = byId('bulk-department').value;
+    const lineVal = byId('bulk-line').value;
+    const statusVal = byId('bulk-status').value;
+    const mfrVal = byId('bulk-manufacturer').value.trim();
+    const modelVal = byId('bulk-model').value.trim();
+
+    const patch = {};
+    if (typeVal === '__CLEAR__') patch.machineType = '';
+    else if (typeVal) patch.machineType = typeVal;
+    if (critVal) patch.criticality = critVal;
+    if (deptVal) patch.deptId = deptVal;
+    if (lineVal) patch.lineId = lineVal;
+    if (statusVal) patch.status = statusVal;
+    if (mfrVal) patch.manufacturer = mfrVal;
+    if (modelVal) patch.model = modelVal;
+
+    if (!Object.keys(patch).length) {
+      errorEl.textContent = 'กรุณาเลือกหรือกรอกข้อมูลอย่างน้อย 1 ฟิลด์ที่ต้องการแก้ไข';
+      return;
+    }
+    if (patch.deptId && !patch.lineId) {
+      errorEl.textContent = 'หากเปลี่ยนแผนก กรุณาเลือกไลน์ผลิตด้วย';
+      return;
+    }
+
+    const ids = Array.from(selectedMachineIds);
+    const saveBtn = byId('save-bulk-edit');
+    const cancelBtn = byId('cancel-bulk-edit');
+    saveBtn.disabled = true;
+    cancelBtn.disabled = true;
+    let okCount = 0;
+    const failMessages = [];
+
+    for (let i = 0; i < ids.length; i++) {
+      saveBtn.textContent = 'กำลังบันทึก ' + (i + 1) + '/' + ids.length + '...';
+      try {
+        const current = await rpc('getMachine', ids[i]);
+        const payload = {
+          machineCode: current.machineCode || '',
+          machineName: current.machineName || '',
+          deptId: current.deptId || '',
+          lineId: current.lineId || '',
+          lineOrder: current.lineOrder || '',
+          manufacturer: current.manufacturer || '',
+          model: current.model || '',
+          serialNo: current.serialNo || '',
+          machineType: current.machineType || '',
+          installDate: current.installDate || '',
+          locationDetail: current.locationDetail || '',
+          criticality: current.criticality || 'กลาง',
+          status: current.status || 'ใช้งาน',
+          manualUrl: current.manualUrl || '',
+          remark: current.remark || '',
+          ...patch,
+          version: Number(current.version || 0),
+          requestId: newRequestId()
+        };
+        await rpc('updateMachine', ids[i], payload);
+        okCount++;
+      } catch (err) {
+        failMessages.push(err?.message || ids[i]);
+      }
+    }
+
+    saveBtn.disabled = false;
+    cancelBtn.disabled = false;
+    saveBtn.textContent = 'บันทึกทั้งหมด';
+    if (failMessages.length === 0) {
+      byId('bulk-edit-dialog').close();
+      selectedMachineIds.clear();
+      syncSelectionUI();
+      toast('แก้ไขข้อมูลสำเร็จ ' + okCount + ' รายการ', 'success');
+      await loadMachines();
+    } else {
+      errorEl.textContent = 'สำเร็จ ' + okCount + ' / ' + ids.length + ' รายการ — ผิดพลาด: ' + failMessages[0];
+      toast('แก้ไขสำเร็จ ' + okCount + ' รายการ, ผิดพลาด ' + failMessages.length + ' รายการ', 'error');
+      await loadMachines();
+    }
+  }
+
   function renderTable(items) {
+    lastRenderedMachines = items;
     const body = byId('machine-table-body');
     const cards = byId('machine-cards');
     body.textContent = '';
     cards.textContent = '';
     items.forEach(machine => {
       const row = create('tr');
+      const selectCell = create('td', 'cell-select');
+      const rowCb = create('input', 'machine-select-checkbox');
+      rowCb.type = 'checkbox';
+      rowCb.dataset.machineId = machine.machineId;
+      rowCb.checked = selectedMachineIds.has(machine.machineId);
+      rowCb.setAttribute('aria-label', 'เลือกเครื่องจักร ' + (machine.machineCode || machine.machineName));
+      selectCell.appendChild(rowCb);
+      row.appendChild(selectCell);
+      if (rowCb.checked) row.classList.add('is-selected');
 
       const photoCell = create('td', 'cell-photo');
       const thumb = create('span', 'table-thumb' + (machine.hasPhoto ? ' has-photo' : ''));
@@ -5364,7 +5578,16 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
       const card = create('article', 'machine-card');
       const head = create('div', 'machine-card-head');
       const identity = create('div');
-      identity.appendChild(create('span', 'machine-code', machine.machineCode));
+      const cardCb = create('input', 'machine-select-checkbox');
+      cardCb.type = 'checkbox';
+      cardCb.dataset.machineId = machine.machineId;
+      cardCb.checked = selectedMachineIds.has(machine.machineId);
+      cardCb.setAttribute('aria-label', 'เลือกเครื่องจักร ' + (machine.machineCode || machine.machineName));
+      const cardCheckWrap = create('label', 'machine-card-check');
+      cardCheckWrap.appendChild(cardCb);
+      cardCheckWrap.appendChild(create('span', 'machine-code', machine.machineCode));
+      identity.appendChild(cardCheckWrap);
+      if (cardCb.checked) card.classList.add('is-selected');
       identity.appendChild(create('h3', '', machine.machineName));
       head.appendChild(identity);
       head.appendChild(statusBadge(machine.status));
@@ -5383,6 +5606,7 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
       card.appendChild(cardActions);
       cards.appendChild(card);
     });
+    syncSelectionUI();
   }
 
   function renderSort() {
@@ -6214,6 +6438,39 @@ if (typeof module !== 'undefined') module.exports = MachineImage;
     });
 
     byId('machine-table-body').addEventListener('click', onListAction);
+    byId('machine-table-body').addEventListener('change', event => {
+      const cb = event.target.closest('.machine-select-checkbox');
+      if (!cb) return;
+      if (cb.checked) selectedMachineIds.add(cb.dataset.machineId);
+      else selectedMachineIds.delete(cb.dataset.machineId);
+      syncSelectionUI();
+    });
+    byId('machine-cards').addEventListener('change', event => {
+      const cb = event.target.closest('.machine-select-checkbox');
+      if (!cb) return;
+      if (cb.checked) selectedMachineIds.add(cb.dataset.machineId);
+      else selectedMachineIds.delete(cb.dataset.machineId);
+      syncSelectionUI();
+    });
+    byId('select-all-machines')?.addEventListener('change', event => {
+      const checked = event.target.checked;
+      lastRenderedMachines.forEach(m => {
+        if (checked) selectedMachineIds.add(m.machineId);
+        else selectedMachineIds.delete(m.machineId);
+      });
+      syncSelectionUI();
+    });
+    byId('btn-clear-selection')?.addEventListener('click', () => {
+      selectedMachineIds.clear();
+      syncSelectionUI();
+    });
+    byId('btn-open-bulk-edit')?.addEventListener('click', openBulkEditDialog);
+    byId('close-bulk-edit')?.addEventListener('click', () => byId('bulk-edit-dialog').close());
+    byId('cancel-bulk-edit')?.addEventListener('click', () => byId('bulk-edit-dialog').close());
+    byId('bulk-department')?.addEventListener('change', event => {
+      updateLineOptions(byId('bulk-line'), event.target.value, '— ไม่เปลี่ยนแปลง —', '');
+    });
+    byId('bulk-edit-form')?.addEventListener('submit', submitBulkEdit);
     byId('machine-cards').addEventListener('click', onListAction);
     byId('machine-form').addEventListener('submit', submitMachine);
     byId('machine-form').addEventListener('input', event => {
