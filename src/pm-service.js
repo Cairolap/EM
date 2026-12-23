@@ -316,6 +316,106 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
     }
   }
 
+  const plannedByMachine = new Map();
+  if (machines.length > 0) {
+    const plannedOrderNoSet = new Set();
+    const emptyOrderMachineIdSet = new Set();
+
+    for (const m of machines) {
+      const trimmedOrder = String(m.order_no || '').trim();
+      if (trimmedOrder) {
+        plannedOrderNoSet.add(trimmedOrder);
+      } else if (m.machine_id) {
+        emptyOrderMachineIdSet.add(m.machine_id);
+      }
+    }
+
+    const plannedOrderNos = Array.from(plannedOrderNoSet);
+    const emptyOrderMachineIds = Array.from(emptyOrderMachineIdSet);
+    const plannedStmts = [];
+    const plannedOrderStmtCount = Math.ceil(plannedOrderNos.length / 90);
+
+    for (let i = 0; i < plannedOrderNos.length; i += 90) {
+      const chunk = plannedOrderNos.slice(i, i + 90);
+      const placeholders = chunk.map(() => '?').join(', ');
+      plannedStmts.push(
+        env.DB.prepare(`
+          SELECT
+            TRIM(order_no) as order_key,
+            COUNT(*) as cnt,
+            SUM(COALESCE(qty, 0) * COALESCE(price, 0)) as total_amount
+          FROM pr_tracker_items
+          WHERE is_archived = 2 AND TRIM(order_no) IN (${placeholders})
+          GROUP BY TRIM(order_no)
+        `).bind(...chunk)
+      );
+    }
+
+    for (let i = 0; i < emptyOrderMachineIds.length; i += 90) {
+      const chunk = emptyOrderMachineIds.slice(i, i + 90);
+      const placeholders = chunk.map(() => '?').join(', ');
+      plannedStmts.push(
+        env.DB.prepare(`
+          SELECT
+            machine_id,
+            COUNT(*) as cnt,
+            SUM(COALESCE(qty, 0) * COALESCE(price, 0)) as total_amount
+          FROM pr_tracker_items
+          WHERE is_archived = 2
+            AND (order_no IS NULL OR TRIM(order_no) = '')
+            AND machine_id IN (${placeholders})
+          GROUP BY machine_id
+        `).bind(...chunk)
+      );
+    }
+
+    if (plannedStmts.length > 0) {
+      try {
+        const plannedResults = await env.DB.batch(plannedStmts);
+        const plannedByOrderNo = new Map();
+        const plannedByEmptyMachineId = new Map();
+
+        for (let i = 0; i < plannedOrderStmtCount; i++) {
+          for (const row of plannedResults[i]?.results || []) {
+            const key = String(row.order_key || '').trim();
+            if (!key) continue;
+            const prev = plannedByOrderNo.get(key) || { count: 0, amount: 0 };
+            plannedByOrderNo.set(key, {
+              count: prev.count + (Number(row.cnt) || 0),
+              amount: prev.amount + (Number(row.total_amount) || 0)
+            });
+          }
+        }
+
+        for (let i = plannedOrderStmtCount; i < plannedResults.length; i++) {
+          for (const row of plannedResults[i]?.results || []) {
+            const id = String(row.machine_id || '').trim();
+            if (!id) continue;
+            const prev = plannedByEmptyMachineId.get(id) || { count: 0, amount: 0 };
+            plannedByEmptyMachineId.set(id, {
+              count: prev.count + (Number(row.cnt) || 0),
+              amount: prev.amount + (Number(row.total_amount) || 0)
+            });
+          }
+        }
+
+        for (const m of machines) {
+          const trimmedOrder = String(m.order_no || '').trim();
+          const stats = trimmedOrder
+            ? plannedByOrderNo.get(trimmedOrder)
+            : plannedByEmptyMachineId.get(m.machine_id);
+          if (stats) {
+            plannedByMachine.set(m.machine_id, stats);
+          }
+        }
+      } catch (err) {
+        if (!/no such table/i.test(String(err?.message || ''))) {
+          throw err;
+        }
+      }
+    }
+  }
+
   const filledCountMap = new Map();
   for (const row of roundCountsRes?.results || []) {
     filledCountMap.set(row.cycle_id, Number(row.cnt) || 0);
@@ -359,18 +459,23 @@ export async function getPMCycleData(env, { lineId, year, roundNo }) {
     targetMonth,
     planDate: cycle ? cycle.plan_date : '',
     notes: cycle ? cycle.notes : '',
-    machines: machines.map(m => ({
-      machineId: m.machine_id,
-      machineCode: m.machine_code,
-      machineName: m.machine_name,
-      orderNo: m.order_no,
-      budgetAmount: Number(m.budget_amount) || 0,
-      usedAmount: Number(usedAmountByMachine.get(m.machine_id)) || 0,
-      prNo: m.pr_no,
-      prStatus: m.pr_status,
-      notes: m.notes,
-      isFilled: Boolean(m.order_no && m.order_no.trim().length > 0)
-    })),
+    machines: machines.map(m => {
+      const planned = plannedByMachine.get(m.machine_id);
+      return {
+        machineId: m.machine_id,
+        machineCode: m.machine_code,
+        machineName: m.machine_name,
+        orderNo: m.order_no,
+        budgetAmount: Number(m.budget_amount) || 0,
+        usedAmount: Number(usedAmountByMachine.get(m.machine_id)) || 0,
+        plannedCount: planned ? planned.count : 0,
+        plannedAmount: planned ? planned.amount : 0,
+        prNo: m.pr_no,
+        prStatus: m.pr_status,
+        notes: m.notes,
+        isFilled: Boolean(m.order_no && m.order_no.trim().length > 0)
+      };
+    }),
     yearRounds
   };
 }

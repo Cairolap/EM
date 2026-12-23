@@ -10,6 +10,7 @@ import {
   savePMCycleOrders,
   listPMOverview
 } from '../src/pm-service.js';
+import { savePRItem } from '../src/pr-service.js';
 
 function createD1LikeDb(db) {
   const wrap = (sql, args = []) => {
@@ -249,4 +250,117 @@ test('PM Orders service: lifecycle, validation, and machine orders', async () =>
   assert.equal(exp3.machineId, 'M04');
   assert.equal(exp3.machineCode, 'MX1000');
   assert.equal(exp3.amount, 200);
+});
+
+test('PM Orders service: plannedCount and plannedAmount aggregation from pr_tracker_items', async () => {
+  const baseDb = database();
+  seed(baseDb);
+  const db = createD1LikeDb(baseDb);
+
+  db.raw.exec(`
+    INSERT INTO machines (
+      id, code, normalized_code, name, department_id, line_id,
+      criticality, status, created_at, created_by, updated_at, updated_by, is_active, version, request_id
+    ) VALUES
+      ('M01', 'RB2', 'rb2', 'ROBOT PALLETZER', 'D01', 'L01', 'สูง', 'ใช้งาน', '2026-01-01', 'sys', '2026-01-01', 'sys', 1, 1, 'r1'),
+      ('M02', 'AP301', 'ap301', 'Auto Packing 301', 'D01', 'L01', 'กลาง', 'ใช้งาน', '2026-01-01', 'sys', '2026-01-01', 'sys', 1, 1, 'r2'),
+      ('M04', 'MX1000', 'mx1000', 'MAXI : Center', 'D01', 'L01', 'สูง', 'ใช้งาน', '2026-01-01', 'sys', '2026-01-01', 'sys', 1, 1, 'r4');
+  `);
+
+  const env = { DB: db, MAINTENANCE_MODE: 'false' };
+  const actor = { id: 'test-admin', username: 'admin', role: 'admin' };
+
+  await savePMCycleOrders(env, actor, {
+    lineId: 'L01',
+    year: 2026,
+    roundNo: 1,
+    targetMonth: '2026-10',
+    orders: [
+      { machineId: 'M01', orderNo: '13118513', budgetAmount: 50000 },
+      { machineId: 'M02', orderNo: '13118514', budgetAmount: 25000 },
+      { machineId: 'M04', orderNo: '', budgetAmount: 10000 }
+    ]
+  });
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Seed pr_tracker_items directly to test filtering:
+  // - M01 (orderNo 13118513):
+  //   * PRT-P1: is_archived=2, qty=2, price=1500 => 3000 (INCLUDED)
+  //   * PRT-P2: is_archived=2, qty=3, price=NULL => 0 amount, still counts (INCLUDED)
+  //   * PRT-INBOX: is_archived=0, same orderNo => IGNORED
+  //   * PRT-ARCH: is_archived=1, same orderNo => IGNORED
+  //   * PRT-OTHER-ROUND: is_archived=2, same machine M01 but different orderNo 99999999 => IGNORED
+  // - M04 (empty orderNo):
+  //   * PRT-EMPTY-1: is_archived=2, empty order_no, machine_id='M04', qty=4, price=250 => 1000 (INCLUDED)
+  //   * PRT-EMPTY-WITH-ORDER: is_archived=2, non-empty order_no='13999999', machine_id='M04' => IGNORED
+  //   * PRT-EMPTY-INBOX: is_archived=0, empty order_no, machine_id='M04' => IGNORED
+  db.raw.exec(`
+    INSERT INTO pr_tracker_items (
+      id, created_date, doc_type, doc_no, department_id, line_id, machine_id, machine_code,
+      order_no, description, qty, unit, price, po_no, delivery_date,
+      is_archived, archived_at, archived_by, notes, created_at, created_by, updated_at, updated_by
+    ) VALUES
+      ('PRT-P1', '${today}', 'PR', '', 'D01', 'L01', 'M01', 'RB2', ' 13118513 ', 'Bearing', 2, 'ชิ้น', 1500, '', '', 2, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-P2', '${today}', 'STORE', '', 'D01', 'L01', 'M01', 'RB2', '13118513', 'Grease', 3, 'กระป๋อง', NULL, '', '', 2, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-INBOX', '${today}', 'PR', 'PR01', 'D01', 'L01', 'M01', 'RB2', '13118513', 'Inbox Item', 1, 'ชิ้น', 9999, '', '', 0, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-ARCH', '${today}', 'PR', 'PR02', 'D01', 'L01', 'M01', 'RB2', '13118513', 'Archive Item', 1, 'ชิ้น', 8888, '', '', 1, '${today}', 'sys', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-OTHER-ROUND', '${today}', 'PR', '', 'D01', 'L01', 'M01', 'RB2', '99999999', 'Other Round Part', 5, 'ชิ้น', 1000, '', '', 2, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-EMPTY-1', '${today}', 'PR', '', 'D01', 'L01', 'M04', 'MX1000', '', 'Seal Kit', 4, 'ชุด', 250, '', '', 2, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-EMPTY-WITH-ORDER', '${today}', 'PR', '', 'D01', 'L01', 'M04', 'MX1000', '13999999', 'Other Order On M04', 1, 'ชุด', 777, '', '', 2, NULL, '', '', '${today}', 'sys', '${today}', 'sys'),
+      ('PRT-EMPTY-INBOX', '${today}', 'PR', '', 'D01', 'L01', 'M04', 'MX1000', '', 'Inbox On M04', 1, 'ชุด', 666, '', '', 0, NULL, '', '', '${today}', 'sys', '${today}', 'sys');
+  `);
+
+  const beforeSave = await getPMCycleData(env, { lineId: 'L01', year: 2026, roundNo: 1 });
+  const m1Before = beforeSave.machines.find(m => m.machineId === 'M01');
+  const m2Before = beforeSave.machines.find(m => m.machineId === 'M02');
+  const m4Before = beforeSave.machines.find(m => m.machineId === 'M04');
+
+  assert.equal(m1Before.plannedCount, 2);
+  assert.equal(m1Before.plannedAmount, 3000);
+  assert.equal(m2Before.plannedCount, 0);
+  assert.equal(m2Before.plannedAmount, 0);
+  assert.equal(m4Before.plannedCount, 1);
+  assert.equal(m4Before.plannedAmount, 1000);
+
+  // Create a planned item via savePRItem with isPlanning: true and PM Order context
+  const created = await savePRItem(env, actor, {
+    createdDate: today,
+    docType: 'PR',
+    departmentId: 'D01',
+    lineId: 'L01',
+    machineId: 'M01',
+    machineCode: 'RB2',
+    orderNo: '13118513',
+    description: 'Servo Belt PM R1',
+    qty: 2,
+    unit: 'เส้น',
+    price: 750,
+    isPlanning: true,
+    moveToInbox: false
+  });
+  assert.equal(created.success, true);
+
+  const persistedRow = await env.DB.prepare(
+    'SELECT is_archived, order_no, machine_id, machine_code, department_id, line_id FROM pr_tracker_items WHERE id = ?'
+  ).bind(created.id).first();
+  assert.equal(persistedRow.is_archived, 2);
+  assert.equal(persistedRow.order_no, '13118513');
+  assert.equal(persistedRow.machine_id, 'M01');
+  assert.equal(persistedRow.machine_code, 'RB2');
+  assert.equal(persistedRow.department_id, 'D01');
+  assert.equal(persistedRow.line_id, 'L01');
+
+  // Verify immediately reflected in getPMCycleData
+  const afterSave = await getPMCycleData(env, { lineId: 'L01', year: 2026, roundNo: 1 });
+  const m1After = afterSave.machines.find(m => m.machineId === 'M01');
+  assert.equal(m1After.plannedCount, 3);
+  assert.equal(m1After.plannedAmount, 4500);
+
+  // Graceful degradation when pr_tracker_items table does not exist
+  db.raw.exec('DROP TABLE pr_tracker_items;');
+  const degraded = await getPMCycleData(env, { lineId: 'L01', year: 2026, roundNo: 1 });
+  const m1Degraded = degraded.machines.find(m => m.machineId === 'M01');
+  assert.equal(m1Degraded.plannedCount, 0);
+  assert.equal(m1Degraded.plannedAmount, 0);
 });

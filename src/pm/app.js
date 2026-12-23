@@ -65,6 +65,14 @@
 
   const ICON_COPY_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
   const ICON_CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const ICON_CART_PLUS_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>';
+
+  const planModalState = {
+    isOpen: false,
+    isSubmitting: false,
+    machineId: '',
+    triggerEl: null
+  };
 
   function copyTextToClipboard(text) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -152,17 +160,23 @@
 
   // Toast Helper
   let toastTimer = null;
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false, options = {}) {
     const toast = document.getElementById('toast');
     if (!toast) return;
     if (toastTimer) clearTimeout(toastTimer);
-    toast.textContent = message;
+    const { actionText = '', actionHref = '', duration } = options || {};
+    if (actionText && actionHref) {
+      toast.innerHTML = `<span class="pm-toast-inner"><span>${escapeHtml(message)}</span><a href="${escapeHtml(actionHref)}" target="_blank" rel="noopener" class="pm-toast-link">${escapeHtml(actionText)}</a></span>`;
+    } else {
+      toast.textContent = message;
+    }
     toast.style.background = isError ? '#b3261e' : '#14566f';
     toast.style.display = 'block';
+    const timeoutMs = Number(duration) || (actionHref ? 6000 : 3500);
     toastTimer = setTimeout(() => {
       toast.style.display = 'none';
       toastTimer = null;
-    }, 3500);
+    }, timeoutMs);
   }
 
   // RPC Caller
@@ -178,6 +192,50 @@
       throw new Error(result.error?.message || 'การดำเนินการไม่สำเร็จ');
     }
     return result.data;
+  }
+
+  async function rpcPRTracker(method, ...args) {
+    const res = await fetch('/api/v1/pr-tracker/rpc', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ method, args })
+    });
+    let result = null;
+    try {
+      result = await res.json();
+    } catch {
+      result = null;
+    }
+    if (res.status === 401) {
+      throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่เพื่อบันทึกรายการวางแผน');
+    }
+    if (res.status === 403) {
+      throw new Error(result?.error?.message || 'คุณไม่มีสิทธิ์บันทึกรายการวางแผนสั่งซื้อ');
+    }
+    if (!res.ok || !result?.ok) {
+      throw new Error(result?.error?.message || 'บันทึกรายการวางแผนไม่สำเร็จ');
+    }
+    return result.data;
+  }
+
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function isValidIsoDate(val) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(val || '').trim());
+  }
+
+  function buildPlanningUrl(searchTerm) {
+    const q = String(searchTerm || '').trim();
+    return q
+      ? `/pr-tracker/?folder=planning&search=${encodeURIComponent(q)}`
+      : '/pr-tracker/?folder=planning';
   }
 
   function checkUrlTab() {
@@ -257,7 +315,7 @@
         if (saveBtn) saveBtn.disabled = true;
         const tbody = document.getElementById('machines-tbody');
         if (tbody) {
-          tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
         }
         const reqSeq = ++cycleLoadSeq;
 
@@ -301,7 +359,7 @@
       } else {
         const tbody = document.getElementById('machines-tbody');
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
         }
       }
     }
@@ -453,6 +511,51 @@
       loadCycleData();
       showToast('ยกเลิกการแก้ไขและคืนค่าข้อมูลเดิมเรียบร้อย');
     });
+
+    // Delegated click handler for per-row "วางแผนซื้อ" button
+    document.getElementById('machines-tbody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-plan-purchase');
+      if (!btn || btn.disabled) return;
+      const machineId = btn.getAttribute('data-machine-id');
+      if (machineId) {
+        openPlanPurchaseModal(machineId, btn);
+      }
+    });
+
+    // Quick Plan Purchase Modal listeners
+    const planModal = document.getElementById('plan-purchase-modal');
+    planModal?.addEventListener('click', (e) => {
+      if (e.target === planModal && !planModalState.isSubmitting) {
+        closePlanPurchaseModal();
+      }
+    });
+    document.getElementById('btn-plan-modal-close')?.addEventListener('click', () => {
+      if (!planModalState.isSubmitting) closePlanPurchaseModal();
+    });
+    document.getElementById('btn-plan-cancel')?.addEventListener('click', () => {
+      if (!planModalState.isSubmitting) closePlanPurchaseModal();
+    });
+    document.getElementById('plan-input-qty')?.addEventListener('input', updatePlanModalTotal);
+    document.getElementById('plan-input-price')?.addEventListener('input', updatePlanModalTotal);
+    document.getElementById('btn-plan-save-continue')?.addEventListener('click', () => {
+      submitPlanPurchase({ keepOpen: true });
+    });
+    document.getElementById('plan-purchase-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitPlanPurchase({ keepOpen: false });
+    });
+    document.getElementById('plan-input-description')?.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        submitPlanPurchase({ keepOpen: false });
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && planModalState.isOpen && !planModalState.isSubmitting) {
+        e.preventDefault();
+        closePlanPurchaseModal();
+      }
+    });
   }
 
   function applyTabUI(tab) {
@@ -536,7 +639,7 @@
       state.selectedLine = '';
       state.cycleData = null;
       const tbody = document.getElementById('machines-tbody');
-      if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">ไม่พบสายการผลิตในแผนกที่เลือก</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">ไม่พบสายการผลิตในแผนกที่เลือก</td></tr>';
       const pills = document.getElementById('rounds-pills-container');
       if (pills) pills.innerHTML = '';
       const saveBtn = document.getElementById('btn-save-all');
@@ -602,7 +705,7 @@
 
     const tbody = document.getElementById('machines-tbody');
     if (tbody) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">กำลังโหลดข้อมูลรอบ PM...</td></tr>';
     }
 
     try {
@@ -617,7 +720,7 @@
       if (reqSeq !== cycleLoadSeq) return;
       showToast(err.message, true);
       if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8" style="color:#dc2626">${escapeHtml(err.message)}</td></tr>`;
       }
     }
   }
@@ -722,7 +825,7 @@
     updateSummaryRow();
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-muted">ไม่พบเครื่องจักรที่ตรงกับคำค้นหา</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-muted">ไม่พบเครื่องจักรที่ตรงกับคำค้นหา</td></tr>';
       return;
     }
 
@@ -834,6 +937,9 @@
           <td class="col-status" data-label="สถานะ">
             ${statusBadge}
           </td>
+          <td class="col-plan" data-label="วางแผนสั่งซื้อ">
+            ${renderPlanActionCellHtml(m)}
+          </td>
         </tr>
       `;
     }).join('');
@@ -870,7 +976,9 @@
 
         state.isDirty = true;
         updateProgressCounter();
-        refreshRowStatus(e.target.closest('tr'), machine);
+        const tr = e.target.closest('tr');
+        refreshRowStatus(tr, machine);
+        if (machine) refreshRowPlanCell(machine.machineId);
       });
     });
 
@@ -916,15 +1024,319 @@
     }
   }
 
+  function renderPlanActionCellHtml(m) {
+    const orderNoTrimmed = (m.orderNo || '').trim();
+    const plannedCount = Number(m.plannedCount) || 0;
+    const plannedAmount = Number(m.plannedAmount) || 0;
+    const searchTerm = orderNoTrimmed || (m.machineCode || '').trim();
+    const planLink = buildPlanningUrl(searchTerm);
+    const pillTitle = plannedAmount > 0
+      ? `ดูรายการวางแผน ${plannedCount} รายการ (ประมาณ ฿${formatMoney(plannedAmount)})`
+      : `ดูรายการวางแผน ${plannedCount} รายการในหน้าวางแผนซื้อ`;
+    const btnTitle = orderNoTrimmed
+      ? `วางแผนสั่งซื้อสำหรับ ${m.machineCode} (Order ${orderNoTrimmed})`
+      : `วางแผนสั่งซื้อสำหรับ ${m.machineCode}`;
+
+    return `<div class="plan-action-cell">
+      <button type="button" class="btn-plan-purchase" data-machine-id="${escapeHtml(m.machineId)}" title="${escapeHtml(btnTitle)}">
+        ${ICON_CART_PLUS_SVG}
+        <span>วางแผนซื้อ</span>
+      </button>
+      ${plannedCount > 0
+        ? `<a href="${escapeHtml(planLink)}" target="_blank" rel="noopener" class="planned-count-pill" title="${escapeHtml(pillTitle)}">วางแผน ${plannedCount}</a>`
+        : ''
+      }
+    </div>`;
+  }
+
+  function refreshRowPlanCell(machineId) {
+    if (!state.cycleData) return;
+    const machine = (state.cycleData.machines || []).find(item => item.machineId === machineId);
+    if (!machine) return;
+    const row = Array.from(document.querySelectorAll('#machines-tbody tr[data-machine-id]'))
+      .find(tr => tr.getAttribute('data-machine-id') === machineId);
+    const planCol = row?.querySelector('.col-plan');
+    if (planCol) {
+      planCol.innerHTML = renderPlanActionCellHtml(machine);
+    }
+  }
+
+  function updatePlanModalTotal() {
+    const totalEl = document.getElementById('plan-calc-total');
+    if (!totalEl) return;
+    const qty = parseFloat(document.getElementById('plan-input-qty')?.value);
+    const priceRaw = document.getElementById('plan-input-price')?.value;
+    const price = priceRaw === '' || priceRaw === undefined ? 0 : parseFloat(priceRaw);
+    const total = (Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price > 0)
+      ? qty * price
+      : 0;
+    totalEl.textContent = `฿${formatMoney(total)}`;
+  }
+
+  function openPlanPurchaseModal(machineId, triggerEl = null) {
+    const cycle = state.cycleData;
+    if (!cycle) return;
+    const machine = (cycle.machines || []).find(m => m.machineId === machineId);
+    if (!machine) return;
+
+    const modal = document.getElementById('plan-purchase-modal');
+    if (!modal) return;
+
+    planModalState.isOpen = true;
+    planModalState.isSubmitting = false;
+    planModalState.machineId = machineId;
+    planModalState.triggerEl = triggerEl || document.activeElement;
+
+    const orderNoTrimmed = (machine.orderNo || '').trim();
+    const orderBadge = document.getElementById('plan-ctx-order-badge');
+    const orderInput = document.getElementById('plan-input-order-no');
+    if (orderNoTrimmed) {
+      if (orderBadge) {
+        orderBadge.textContent = orderNoTrimmed;
+        orderBadge.hidden = false;
+      }
+      if (orderInput) {
+        orderInput.value = '';
+        orderInput.hidden = true;
+      }
+    } else {
+      if (orderBadge) {
+        orderBadge.textContent = '';
+        orderBadge.hidden = true;
+      }
+      if (orderInput) {
+        orderInput.value = '';
+        orderInput.hidden = false;
+      }
+    }
+
+    const codeEl = document.getElementById('plan-ctx-machine-code');
+    const nameEl = document.getElementById('plan-ctx-machine-name');
+    if (codeEl) codeEl.textContent = machine.machineCode || machine.machineId;
+    if (nameEl) nameEl.textContent = machine.machineName || '-';
+
+    const deptId = cycle.departmentId || state.selectedDept || '';
+    const deptName = cycle.departmentName
+      || state.departments.find(d => d.deptId === deptId)?.deptName
+      || deptId
+      || '-';
+    const lineName = cycle.lineName || cycle.lineId || '-';
+    const deptLineEl = document.getElementById('plan-ctx-dept-line');
+    if (deptLineEl) deptLineEl.textContent = `${deptName} / ${lineName}`;
+
+    const targetMonth = document.getElementById('input-target-month')?.value || cycle.targetMonth || '';
+    const thaiMonth = formatThaiMonth(targetMonth);
+    const roundEl = document.getElementById('plan-ctx-round');
+    if (roundEl) {
+      roundEl.textContent = `PM รอบที่ ${cycle.roundNo}/5 · ${thaiMonth || `ปี ${cycle.year}`}`;
+    }
+
+    const budgetRow = document.getElementById('plan-ctx-budget-row');
+    const budgetText = document.getElementById('plan-ctx-budget-text');
+    const budget = Number(machine.budgetAmount) || 0;
+    const used = Number(machine.usedAmount) || 0;
+    if (budgetRow && budgetText) {
+      if (budget > 0) {
+        const remaining = budget - used;
+        budgetText.textContent = remaining >= 0
+          ? `งบประมาณ ฿${formatMoney(budget)} · ใช้ไป ฿${formatMoney(used)} · คงเหลือ ฿${formatMoney(remaining)}`
+          : `งบประมาณ ฿${formatMoney(budget)} · ใช้ไป ฿${formatMoney(used)} · เกินงบ ฿${formatMoney(Math.abs(remaining))}`;
+        budgetText.classList.toggle('is-over', remaining < 0);
+        budgetRow.hidden = false;
+      } else {
+        budgetRow.hidden = true;
+      }
+    }
+
+    // Reset form fields for fresh entry
+    const prRadio = modal.querySelector('input[name="planDocType"][value="PR"]');
+    if (prRadio) prRadio.checked = true;
+
+    const descInput = document.getElementById('plan-input-description');
+    const qtyInput = document.getElementById('plan-input-qty');
+    const unitInput = document.getElementById('plan-input-unit');
+    const priceInput = document.getElementById('plan-input-price');
+    const deliveryInput = document.getElementById('plan-input-delivery-date');
+    const notesInput = document.getElementById('plan-input-notes');
+
+    if (descInput) descInput.value = '';
+    if (qtyInput) qtyInput.value = '1';
+    if (unitInput) unitInput.value = 'ชิ้น';
+    if (priceInput) priceInput.value = '';
+
+    const cyclePlanDate = document.getElementById('input-plan-date')?.value || cycle.planDate || '';
+    if (deliveryInput) {
+      deliveryInput.value = isValidIsoDate(cyclePlanDate) ? cyclePlanDate : '';
+    }
+    if (notesInput) {
+      notesInput.value = `PM รอบที่ ${cycle.roundNo}${thaiMonth ? ` (${thaiMonth})` : ` (ปี ${cycle.year})`}`;
+    }
+
+    updatePlanModalTotal();
+    modal.hidden = false;
+    document.body.classList.add('pm-modal-open');
+
+    requestAnimationFrame(() => {
+      descInput?.focus();
+    });
+  }
+
+  function closePlanPurchaseModal() {
+    const modal = document.getElementById('plan-purchase-modal');
+    if (modal) modal.hidden = true;
+    document.body.classList.remove('pm-modal-open');
+    planModalState.isOpen = false;
+    planModalState.machineId = '';
+    const trigger = planModalState.triggerEl;
+    planModalState.triggerEl = null;
+    if (trigger && typeof trigger.focus === 'function' && document.contains(trigger)) {
+      trigger.focus();
+    }
+  }
+
+  async function submitPlanPurchase({ keepOpen = false } = {}) {
+    if (planModalState.isSubmitting || !state.cycleData) return;
+    const cycle = state.cycleData;
+    const machine = (cycle.machines || []).find(m => m.machineId === planModalState.machineId);
+    if (!machine) return;
+
+    const modal = document.getElementById('plan-purchase-modal');
+    const descInput = document.getElementById('plan-input-description');
+    const qtyInput = document.getElementById('plan-input-qty');
+    const unitInput = document.getElementById('plan-input-unit');
+    const priceInput = document.getElementById('plan-input-price');
+    const deliveryInput = document.getElementById('plan-input-delivery-date');
+    const notesInput = document.getElementById('plan-input-notes');
+    const orderInlineInput = document.getElementById('plan-input-order-no');
+
+    const description = (descInput?.value || '').trim();
+    if (!description) {
+      showToast('กรุณากรอกรายละเอียดสินค้า / อุปกรณ์ / อะไหล่', true);
+      descInput?.focus();
+      return;
+    }
+
+    const parsedQty = parseFloat(qtyInput?.value);
+    if (!Number.isFinite(parsedQty) || parsedQty < 0.01) {
+      showToast('กรุณาระบุจำนวนตั้งแต่ 0.01 ขึ้นไป', true);
+      qtyInput?.focus();
+      return;
+    }
+
+    const priceRaw = (priceInput?.value || '').trim();
+    let parsedPrice = null;
+    if (priceRaw !== '') {
+      const p = parseFloat(priceRaw);
+      if (!Number.isFinite(p) || p < 0) {
+        showToast('ราคาต่อหน่วยต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป', true);
+        priceInput?.focus();
+        return;
+      }
+      parsedPrice = p;
+    }
+
+    const docType = modal?.querySelector('input[name="planDocType"]:checked')?.value === 'STORE'
+      ? 'STORE'
+      : 'PR';
+    const unit = (unitInput?.value || '').trim() || 'ชิ้น';
+    const deliveryDateRaw = (deliveryInput?.value || '').trim();
+    const notes = (notesInput?.value || '').trim();
+    const machineOrderNo = (machine.orderNo || '').trim();
+    const orderNo = machineOrderNo || (orderInlineInput?.value || '').trim();
+
+    const payload = {
+      createdDate: getTodayIsoDate(),
+      docType,
+      docNo: '',
+      departmentId: cycle.departmentId || state.selectedDept || '',
+      lineId: cycle.lineId || state.selectedLine || '',
+      machineId: machine.machineId,
+      machineCode: machine.machineCode || '',
+      orderNo,
+      description,
+      qty: parsedQty,
+      unit,
+      price: parsedPrice,
+      poNo: '',
+      deliveryDate: isValidIsoDate(deliveryDateRaw) ? deliveryDateRaw : '',
+      notes,
+      isPlanning: true,
+      moveToInbox: false
+    };
+
+    const btnSaveContinue = document.getElementById('btn-plan-save-continue');
+    const btnSaveClose = document.getElementById('btn-plan-save-close');
+    const btnCancel = document.getElementById('btn-plan-cancel');
+    const btnClose = document.getElementById('btn-plan-modal-close');
+
+    planModalState.isSubmitting = true;
+    if (btnSaveContinue) btnSaveContinue.disabled = true;
+    if (btnSaveClose) btnSaveClose.disabled = true;
+    if (btnCancel) btnCancel.disabled = true;
+    if (btnClose) btnClose.disabled = true;
+    if (keepOpen && btnSaveContinue) btnSaveContinue.textContent = 'กำลังบันทึก...';
+    if (!keepOpen && btnSaveClose) btnSaveClose.textContent = 'กำลังบันทึก...';
+
+    try {
+      await rpcPRTracker('saveItem', payload);
+
+      machine.plannedCount = (Number(machine.plannedCount) || 0) + 1;
+      const itemAmount = parsedPrice !== null ? parsedQty * parsedPrice : 0;
+      machine.plannedAmount = (Number(machine.plannedAmount) || 0) + itemAmount;
+
+      refreshRowPlanCell(machine.machineId);
+      updateSummaryRow();
+
+      const planUrl = buildPlanningUrl(orderNo || machine.machineCode);
+
+      if (keepOpen) {
+        if (descInput) descInput.value = '';
+        if (qtyInput) qtyInput.value = '1';
+        if (priceInput) priceInput.value = '';
+        updatePlanModalTotal();
+        showToast(
+          `บันทึกรายการวางแผน (${machine.machineCode}) แล้ว — กรอกรายการถัดไปได้เลย`,
+          false,
+          { actionText: 'ดูในหน้าวางแผน →', actionHref: planUrl }
+        );
+        requestAnimationFrame(() => descInput?.focus());
+      } else {
+        closePlanPurchaseModal();
+        showToast(
+          `บันทึกลงรายการวางแผนสำเร็จ (${machine.machineCode})`,
+          false,
+          { actionText: 'ดูในหน้าวางแผน →', actionHref: planUrl }
+        );
+      }
+    } catch (err) {
+      showToast(err.message || 'บันทึกรายการวางแผนไม่สำเร็จ', true);
+    } finally {
+      planModalState.isSubmitting = false;
+      if (btnSaveContinue) {
+        btnSaveContinue.disabled = false;
+        btnSaveContinue.textContent = 'บันทึก & เพิ่มรายการต่อ';
+      }
+      if (btnSaveClose) {
+        btnSaveClose.disabled = false;
+        btnSaveClose.textContent = 'บันทึกลงรายการวางแผน';
+      }
+      if (btnCancel) btnCancel.disabled = false;
+      if (btnClose) btnClose.disabled = false;
+    }
+  }
+
   function updateSummaryRow() {
     if (!state.cycleData) return;
     const machines = state.cycleData.machines || [];
     const totalBudget = machines.reduce((sum, m) => sum + (Number(m.budgetAmount) || 0), 0);
     const totalUsed = machines.reduce((sum, m) => sum + (Number(m.usedAmount) || 0), 0);
+    const totalPlannedCount = machines.reduce((sum, m) => sum + (Number(m.plannedCount) || 0), 0);
+    const totalPlannedAmount = machines.reduce((sum, m) => sum + (Number(m.plannedAmount) || 0), 0);
 
     const budgetEl = document.getElementById('summary-total-budget');
     const usedEl = document.getElementById('summary-total-used');
     const diffEl = document.getElementById('summary-budget-diff');
+    const plannedEl = document.getElementById('summary-planned-total');
 
     if (budgetEl) budgetEl.textContent = '฿' + formatMoney(totalBudget);
     if (usedEl) usedEl.textContent = '฿' + formatMoney(totalUsed);
@@ -942,6 +1354,18 @@
       } else {
         diffEl.className = 'summary-diff-badge neutral';
         diffEl.textContent = totalUsed > 0 ? `ใช้ไป ฿${formatMoney(totalUsed)}` : '-';
+      }
+    }
+
+    if (plannedEl) {
+      if (totalPlannedCount > 0) {
+        plannedEl.textContent = `วางแผน ${totalPlannedCount} รายการ`;
+        plannedEl.title = totalPlannedAmount > 0
+          ? `รวมมูลค่าวางแผนประมาณ ฿${formatMoney(totalPlannedAmount)}`
+          : `รวมรายการวางแผน ${totalPlannedCount} รายการ`;
+      } else {
+        plannedEl.textContent = '';
+        plannedEl.title = '';
       }
     }
   }

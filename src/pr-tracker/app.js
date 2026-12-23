@@ -1652,7 +1652,38 @@
   }
 
   // Initialization
+  function applyUrlQueryParams() {
+    const params = new URLSearchParams(window.location.search);
+    const folderParam = String(params.get('folder') || '').trim().toLowerCase();
+    if (['inbox', 'planning', 'archive', 'all'].includes(folderParam)) {
+      state.folder = folderParam;
+      document.querySelectorAll('.nav-folder-item').forEach(li => {
+        li.classList.toggle('active', li.dataset.folder === state.folder);
+      });
+      if (el.currentFolderPill) {
+        if (state.folder === 'inbox') el.currentFolderPill.textContent = 'กล่องงาน (Inbox)';
+        else if (state.folder === 'planning') el.currentFolderPill.textContent = 'วางแผน';
+        else if (state.folder === 'archive') el.currentFolderPill.textContent = 'รายการที่เก็บ (Archive)';
+        else el.currentFolderPill.textContent = 'รายการทั้งหมด (All)';
+      }
+      if (el.btnBulkArchiveText) {
+        el.btnBulkArchiveText.textContent = state.folder === 'archive' ? 'กู้คืนกลับหน้าหลัก' : 'จัดเก็บพร้อมกัน';
+      }
+      if (el.thArchivedDate) {
+        el.thArchivedDate.style.display = state.folder === 'archive' ? 'table-cell' : 'none';
+      }
+    }
+
+    const searchParam = String(params.get('search') || '').trim();
+    if (searchParam) {
+      state.search = searchParam;
+      if (el.globalSearch) el.globalSearch.value = searchParam;
+      if (el.btnClearSearch) el.btnClearSearch.style.display = 'flex';
+    }
+  }
+
   async function init() {
+    applyUrlQueryParams();
     setupEventListeners();
     await loadReferences();
     await loadItems();

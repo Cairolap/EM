@@ -220,12 +220,13 @@
                 <th class="col-budget">งบประมาณ</th>
                 <th class="col-used">ยอดที่ใช้ (ค่าใช้จ่าย PM)</th>
                 <th class="col-status">สถานะ</th>
+                <th class="col-plan">วางแผนสั่งซื้อ</th>
               </tr>
             </thead>
             <tbody id="machines-tbody">
               <!-- Dynamically rendered rows -->
               <tr>
-                <td colspan="7" class="text-center py-8 text-muted">
+                <td colspan="8" class="text-center py-8 text-muted">
                   กำลังโหลดข้อมูลเครื่องจักร...
                 </td>
               </tr>
@@ -236,6 +237,7 @@
                 <td class="col-budget" data-label="งบประมาณรวม"><strong id="summary-total-budget">฿0.00</strong></td>
                 <td class="col-used" data-label="ยอดใช้รวม"><strong id="summary-total-used">฿0.00</strong></td>
                 <td class="col-status" data-label="สถานะงบ"><span id="summary-budget-diff" class="summary-diff-badge">-</span></td>
+                <td class="col-plan" data-label="วางแผนซื้อ"><span id="summary-planned-total" class="summary-planned-badge"></span></td>
               </tr>
             </tfoot>
           </table>
@@ -302,6 +304,149 @@
 
     </main>
 
+  </div>
+
+  <!-- Quick Plan Purchase Modal -->
+  <div id="plan-purchase-modal" class="pm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title" hidden>
+    <div class="pm-modal-dialog">
+      <div class="pm-modal-header">
+        <div class="pm-modal-title-group">
+          <h3 id="plan-modal-title" class="pm-modal-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            วางแผนสั่งซื้อ / เบิกอะไหล่
+          </h3>
+          <span class="pm-modal-subtitle-pill">บันทึกลงรายการวางแผน (PR &amp; Store)</span>
+        </div>
+        <button type="button" id="btn-plan-modal-close" class="pm-modal-close" aria-label="ปิดหน้าต่าง" title="ปิด (Esc)">×</button>
+      </div>
+
+      <form id="plan-purchase-form" class="pm-modal-body" novalidate>
+        <!-- Auto-filled Context Card -->
+        <div class="plan-context-card">
+          <div class="plan-context-header">
+            <span class="plan-context-tag">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              ข้อมูลที่ดึงมาอัตโนมัติ
+            </span>
+            <span class="plan-context-round" id="plan-ctx-round">PM รอบที่ 1/5</span>
+          </div>
+
+          <div class="plan-context-grid">
+            <div class="plan-ctx-item plan-ctx-order-item">
+              <span class="plan-ctx-label">Order No.</span>
+              <div class="plan-ctx-value">
+                <span id="plan-ctx-order-badge" class="plan-order-badge"></span>
+                <input type="text" id="plan-input-order-no" class="plan-order-inline-input" placeholder="ยังไม่ระบุ Order No. (กรอกเพิ่มได้)" autocomplete="off" hidden>
+              </div>
+            </div>
+
+            <div class="plan-ctx-item">
+              <span class="plan-ctx-label">เครื่องจักร</span>
+              <div class="plan-ctx-value plan-ctx-machine">
+                <strong id="plan-ctx-machine-code" class="font-mono">-</strong>
+                <span class="plan-ctx-sep">—</span>
+                <span id="plan-ctx-machine-name">-</span>
+              </div>
+            </div>
+
+            <div class="plan-ctx-item">
+              <span class="plan-ctx-label">แผนก / สายการผลิต</span>
+              <div class="plan-ctx-value" id="plan-ctx-dept-line">-</div>
+            </div>
+          </div>
+
+          <div class="plan-context-budget" id="plan-ctx-budget-row" hidden>
+            <span class="plan-budget-chip" id="plan-ctx-budget-text"></span>
+          </div>
+        </div>
+
+        <!-- Equipment / Item Form Fields -->
+        <div class="plan-form-section">
+          <div class="plan-field">
+            <span class="plan-field-label">ประเภทคำขอ</span>
+            <div class="doc-type-toggle" role="radiogroup" aria-label="ประเภทคำขอ">
+              <label class="doc-type-option">
+                <input type="radio" name="planDocType" value="PR" checked>
+                <span>ซื้อ (PR)</span>
+              </label>
+              <label class="doc-type-option">
+                <input type="radio" name="planDocType" value="STORE">
+                <span>เบิกสโตร์ (STORE)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="plan-field">
+            <label for="plan-input-description" class="plan-field-label">
+              รายละเอียดสินค้า / อุปกรณ์ / อะไหล่ <span class="plan-req">*</span>
+            </label>
+            <textarea id="plan-input-description" class="plan-textarea" rows="2" required placeholder="ระบุชื่ออุปกรณ์ อะไหล่ สเปก ขนาด หรือรุ่นที่ต้องการสั่งซื้อ..."></textarea>
+          </div>
+
+          <div class="plan-form-grid-4">
+            <div class="plan-field">
+              <label for="plan-input-qty" class="plan-field-label">จำนวน <span class="plan-req">*</span></label>
+              <input type="number" id="plan-input-qty" class="plan-input font-mono text-right" step="any" min="0.01" value="1" required>
+            </div>
+
+            <div class="plan-field">
+              <label for="plan-input-unit" class="plan-field-label">หน่วยนับ</label>
+              <input type="text" id="plan-input-unit" class="plan-input" value="ชิ้น" list="plan-units-datalist" autocomplete="off">
+              <datalist id="plan-units-datalist">
+                <option value="ชิ้น">
+                <option value="อัน">
+                <option value="ชุด">
+                <option value="เส้น">
+                <option value="เมตร">
+                <option value="กล่อง">
+                <option value="ตัว">
+                <option value="ลิตร">
+                <option value="กก.">
+                <option value="งาน">
+                <option value="ม้วน">
+                <option value="ตลับ">
+              </datalist>
+            </div>
+
+            <div class="plan-field">
+              <label for="plan-input-price" class="plan-field-label">ราคา/หน่วย (฿)</label>
+              <input type="number" id="plan-input-price" class="plan-input font-mono text-right" step="any" min="0" placeholder="0.00">
+            </div>
+
+            <div class="plan-field">
+              <span class="plan-field-label">ราคารวม (฿)</span>
+              <div id="plan-calc-total" class="plan-total-display font-mono">฿0.00</div>
+            </div>
+          </div>
+
+          <div class="plan-form-grid-2">
+            <div class="plan-field">
+              <label for="plan-input-delivery-date" class="plan-field-label">กำหนดส่งมอบ (ถ้ามี)</label>
+              <input type="date" id="plan-input-delivery-date" class="plan-input">
+            </div>
+
+            <div class="plan-field">
+              <label for="plan-input-notes" class="plan-field-label">หมายเหตุ</label>
+              <input type="text" id="plan-input-notes" class="plan-input" placeholder="หมายเหตุเพิ่มเติม...">
+            </div>
+          </div>
+        </div>
+
+        <div class="pm-modal-footer">
+          <button type="button" id="btn-plan-cancel" class="btn btn-secondary btn-sm">ยกเลิก</button>
+          <div class="plan-footer-actions">
+            <button type="button" id="btn-plan-save-continue" class="btn btn-outline-primary btn-sm">บันทึก &amp; เพิ่มรายการต่อ</button>
+            <button type="submit" id="btn-plan-save-close" class="btn btn-primary btn-sm">บันทึกลงรายการวางแผน</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Global Toast Notification -->
